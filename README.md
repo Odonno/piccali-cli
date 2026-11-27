@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="images/logo.png" alt="piccali-cli logo" width="160" />
+  <img src="images/logo.svg" alt="piccali-cli logo" width="64" />
 
 # piccali-cli
 
@@ -165,11 +165,11 @@ All files are parsed first; if any fails to parse, nothing is written.
 Style is read from [`.editorconfig`](https://editorconfig.org/) files
 (`[*.feature]` sections apply), so your editor and piccali agree:
 
-| Key | Effect | Default |
-| --- | --- | --- |
-| `indent_style` | `space` or `tab` | `space` |
-| `indent_size` (or `tab_width`) | Spaces per nesting level | `2` |
-| `piccali_table_cell_right_align_numeric_content` | Right-align numeric table cells (Reqnroll-style) | `true` |
+| Key                                              | Effect                                           | Default |
+| ------------------------------------------------ | ------------------------------------------------ | ------- |
+| `indent_style`                                   | `space` or `tab`                                 | `space` |
+| `indent_size` (or `tab_width`)                   | Spaces per nesting level                         | `2`     |
+| `piccali_table_cell_right_align_numeric_content` | Right-align numeric table cells (Reqnroll-style) | `true`  |
 
 Example:
 
@@ -208,8 +208,20 @@ run them on the current file. Add to your project's `.zed/tasks.json`:
 
 ```json
 [
-  { "label": "piccali: check", "command": "piccali", "args": ["check", "$ZED_FILE"], "use_new_terminal": true, "allow_concurrent_runs": false },
-  { "label": "piccali: fix", "command": "piccali", "args": ["fix", "$ZED_FILE"], "use_new_terminal": true, "allow_concurrent_runs": false }
+  {
+    "label": "piccali: check",
+    "command": "piccali",
+    "args": ["check", "$ZED_FILE"],
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "piccali: fix",
+    "command": "piccali",
+    "args": ["fix", "$ZED_FILE"],
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false
+  }
 ]
 ```
 
