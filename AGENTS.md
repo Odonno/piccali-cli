@@ -3,10 +3,10 @@
 ## Project Summary
 
 `piccali-cli` Rust CLI parse Gherkin `.feature` files, output JSON, Markdown, or HTML.
-Embed React/Vite viewer, serve via built-in HTTP server.
+Embed Solid/Vite viewer, serve via built-in HTTP server.
 
 - Rust code: `src/`, `tests/`
-- Frontend code: `template/` (React 19, Vite 8, TanStack Router, shadcn/ui)
+- Frontend code: `template/` (Solid 1.9, Vite 8, TanStack Router, solid-ui v1 on Kobalte)
 - Gherkin samples: `features/`
 
 ## Repo Layout
@@ -110,19 +110,33 @@ Snapshots stored in `tests/snapshots/`. Commit updated `.snap` files when behavi
 - Pass `cargo fmt --check` and `cargo clippy` before finalizing.
 - Do not suppress Clippy warnings without strong documented reason.
 
-### TypeScript/React Style (`template/`)
+### TypeScript/Solid Style (`template/`)
 
 #### Compiler constraints
 
 - `strict: true`, `noUnusedLocals: true`, `noUnusedParameters: true`.
 - `verbatimModuleSyntax: true`: use type-only imports where appropriate.
 - `erasableSyntaxOnly: true`: avoid `enum`/`namespace`; use unions/const objects.
+- `jsx: "preserve"` + `jsxImportSource: "solid-js"`; JSX is compiled by `vite-plugin-solid`.
 
 #### Naming
 
 - Components: `PascalCase.tsx`.
 - Non-component modules: `camelCase.ts`.
-- Variables/functions/hooks: `camelCase`.
+- Variables/functions and `create*` primitives: `camelCase`.
+
+#### Reactivity
+
+- Never destructure `props`; read `props.x` where the value is used so it stays reactive.
+- A component body runs once: use `createMemo`, `<Show>`, `<Switch>`/`<Match>`, `<For>` (reference keyed) and `<Index>` (index keyed) instead of early returns, `&&` and `.map`.
+- `createEffect` (+ `onCleanup`) replaces `useEffect`; `onInput` replaces `onChange` on inputs, `value` stays controlled by a signal.
+- State lives in `@tanstack/store` atoms under `src/atoms/`, read through `@tanstack/solid-store` (`useSelector`/`useAtom` return accessors).
+- Kobalte components are polymorphic through `as={Component}` (there is no `asChild`); TanStack `Link` composes with `createLink(Component)`.
+
+#### UI components
+
+- `src/components/ui/` comes from solid-ui v1 (`stefan-karger/solid-ui`, Kobalte based) via `bunx solidui-cli@0.7.2 add <name>` configured by `template/ui.config.json`. Do not run its `init` (it overwrites `index.css` and `lib/utils.ts` with a Tailwind v3 template).
+- Keep registry files as shipped; adapt them only where a before/after smoke run shows a visible diff. `scroll-area.tsx`, `kbd.tsx` and `input.tsx` are the app's own.
 
 #### Imports and paths
 
@@ -138,7 +152,7 @@ Snapshots stored in `tests/snapshots/`. Commit updated `.snap` files when behavi
 
 #### Routing
 
-- TanStack Router file-based routes live in `template/src/routes/`.
+- TanStack Router file-based routes live in `template/src/routes/`; `template/tsr.config.json` sets `target: "solid"` for both `tsr generate` and the Vite plugin.
 - `template/src/routeTree.gen.ts` is generated; do not hand-edit.
 
 ## Testing Guidelines

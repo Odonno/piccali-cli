@@ -1,75 +1,52 @@
-# React + TypeScript + Vite
+# piccali viewer template
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The static viewer that `piccali-cli --format html` embeds: a single-page app that
+loads `data.json` and `metadata.json` next to it and renders features, scenarios,
+steps and step definitions.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- [Solid 1.9](https://solidjs.com/) with `vite-plugin-solid` (`jsxImportSource: "solid-js"`)
+- [Vite 8](https://vite.dev/) and [Tailwind CSS 4](https://tailwindcss.com/) (CSS-first config in `src/index.css`)
+- [TanStack Router](https://tanstack.com/router) for Solid: file-based routes in `src/routes/`,
+  generated tree in `src/routeTree.gen.ts` (`target: "solid"` in `tsr.config.json`)
+- [solid-ui v1](https://www.solid-ui.com/) components on [Kobalte](https://kobalte.dev/) in `src/components/ui/`
+- [`@tanstack/store`](https://tanstack.com/store) atoms (`src/atoms/`) read through `@tanstack/solid-store`
+- [`solid-markdown`](https://github.com/andi23rosca/solid-markdown) for Gherkin descriptions and doc strings
+- Biome for formatting and linting, Vitest + `@solidjs/testing-library` for tests
 
-## React Compiler
+## Commands
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
-
-Note: This will impact Vite dev & build performances.
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-	globalIgnores(["dist"]),
-	{
-		files: ["**/*.{ts,tsx}"],
-		extends: [
-			// Other configs...
-
-			// Remove tseslint.configs.recommended and replace with this
-			tseslint.configs.recommendedTypeChecked,
-			// Alternatively, use this for stricter rules
-			tseslint.configs.strictTypeChecked,
-			// Optionally, add this for stylistic rules
-			tseslint.configs.stylisticTypeChecked,
-
-			// Other configs...
-		],
-		languageOptions: {
-			parserOptions: {
-				project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-				tsconfigRootDir: import.meta.dirname,
-			},
-			// other options...
-		},
-	},
-]);
+```bash
+bun install
+bun run start        # dev server
+bun run build        # production build in dist/
+bun run check:types  # tsc -b (CI runs it through turbo, which regenerates the route tree first)
+bun run lint         # biome lint .
+bun run format       # biome format .
+bun run test         # vitest run
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+`data.json` and `metadata.json` are not committed. Generate them in `public/` with
+`bun run generate:data` from the repository root, or use the CLI's built-in server.
 
-```js
-// eslint.config.js
-import reactX from "eslint-plugin-react-x";
-import reactDom from "eslint-plugin-react-dom";
+## Conventions
 
-export default defineConfig([
-	globalIgnores(["dist"]),
-	{
-		files: ["**/*.{ts,tsx}"],
-		extends: [
-			// Other configs...
-			// Enable lint rules for React
-			reactX.configs["recommended-typescript"],
-			// Enable lint rules for React DOM
-			reactDom.configs.recommended,
-		],
-		languageOptions: {
-			parserOptions: {
-				project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-				tsconfigRootDir: import.meta.dirname,
-			},
-			// other options...
-		},
-	},
-]);
+- Props are never destructured (`props.title` keeps reactivity); a component body
+  runs once, so use `createMemo`, `<Show>`, `<Switch>`, `<For>` and `<Index>`
+  instead of early returns, `&&` and `.map`.
+- Kobalte components are polymorphic through `as={Component}` rather than `asChild`.
+
+## Adding UI components
+
+Components in `src/components/ui/` come from the solid-ui registry. Add one with:
+
+```bash
+bunx solidui-cli@0.7.2 add <component> --overwrite
 ```
+
+`ui.config.json` holds the aliases (`@/components/ui`, `@/lib/utils`). Do not run
+`solidui-cli init`: at 0.7.2 it overwrites `src/index.css`, writes a Tailwind v3
+`tailwind.config.cjs` and replaces `src/lib/utils.ts`. The CLI also calls
+`bun add '' …` for non-deno package managers, which bun rejects; run
+`bun add @kobalte/core` yourself if a new component needs it.

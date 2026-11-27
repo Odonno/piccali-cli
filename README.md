@@ -8,7 +8,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Odonno/piccali-cli/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Odonno/piccali-cli/actions)
 [![crates.io](https://img.shields.io/crates/v/piccali-cli?style=flat-square)](https://crates.io/crates/piccali-cli)
 [![Rust](https://img.shields.io/badge/rust-2024_edition-orange?style=flat-square&logo=rust)](https://www.rust-lang.org/)
-[![React](https://img.shields.io/badge/react-19-61DAFB?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
+[![Solid](https://img.shields.io/badge/solid-1.9-2C4F7C?style=flat-square&logo=solid&logoColor=white)](https://solidjs.com/)
 [![TanStack Router](https://img.shields.io/badge/TanStack_Router-v1-FF4154?style=flat-square)](https://tanstack.com/router)
 [![Biome](https://img.shields.io/badge/biome-2-60A5FA?style=flat-square&logo=biome&logoColor=white)](https://biomejs.dev/)
 [![Gherkin](https://img.shields.io/badge/gherkin-.feature-23D96C?style=flat-square)](https://cucumber.io/docs/gherkin/)
@@ -21,7 +21,7 @@
 ## Features
 
 - **JSON output** — Export your full feature tree as structured JSON, ready to integrate with any pipeline or documentation system
-- **HTML output** — Generate a self-contained static site (React SPA + data files) you can host anywhere, no server required
+- **HTML output** — Generate a self-contained static site (Solid SPA + data files) you can host anywhere, no server required
 - **Interactive viewer** — Serve the documentation locally with a single command; your browser becomes a fully functional feature explorer
 - **Folder-aware tree** — Mirrors your feature file hierarchy in the sidebar, with collapsible folders and scenario count badges
 - **Feature pages** — Browse individual feature files with keyword, description, tags, background steps, rules, and scenarios
@@ -81,7 +81,7 @@ cargo install piccali-cli
 git clone https://github.com/Odonno/piccali-cli
 cd piccali-cli
 cd template
-npm install
+bun install
 bun run build
 cd ..
 cargo build --release
@@ -114,7 +114,7 @@ piccali-cli -p 8080
 piccali-cli --formatter html --output ./docs/features
 ```
 
-The output directory contains the full React SPA and two data files (`data.json`, `metadata.json`). Drop it on any static host (GitHub Pages, Netlify, S3, etc.).
+The output directory contains the full Solid SPA and two data files (`data.json`, `metadata.json`). Drop it on any static host (GitHub Pages, Netlify, S3, etc.).
 
 ---
 
