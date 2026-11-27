@@ -1,11 +1,12 @@
 import {
 	createContext,
-	useCallback,
+	createEffect,
+	createMemo,
+	createSignal,
+	type JSX,
+	onCleanup,
 	useContext,
-	useEffect,
-	useRef,
-	useState,
-} from "react";
+} from "solid-js";
 import {
 	CUSTOM_THEME_STORAGE_KEY,
 	THEME_STORAGE_KEY,
@@ -20,7 +21,6 @@ import {
 	NIGHTFALL_CYAN_COLORS,
 } from "@/constants/themes/palettes";
 import { DEFAULT_CUSTOM_THEME, initialState } from "@/constants/themes/state";
-import { getSystemTheme } from "@/functions/colors";
 import { applyColors } from "@/functions/themes";
 import type {
 	AppTheme,
@@ -116,56 +116,58 @@ export const COLOR_KEYS_ORDER: ThemeColorKey[] = [
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 
 type ThemeProviderProps = {
-	children: React.ReactNode;
+	children: JSX.Element;
 };
 
-export function ThemeProvider({ children }: ThemeProviderProps) {
-	const [theme, setThemeState] = useState<AppTheme>(() => {
-		const stored = localStorage.getItem(THEME_STORAGE_KEY) as AppTheme | null;
-		return stored ?? "system";
+const readStoredTheme = (): AppTheme =>
+	(localStorage.getItem(THEME_STORAGE_KEY) as AppTheme | null) ?? "system";
+
+const readStoredCustomTheme = (): CustomThemeOptions => {
+	try {
+		const stored = localStorage.getItem(CUSTOM_THEME_STORAGE_KEY);
+		if (stored) {
+			return JSON.parse(stored) as CustomThemeOptions;
+		}
+	} catch {
+		// ignore
+	}
+	return DEFAULT_CUSTOM_THEME;
+};
+
+export function ThemeProvider(props: ThemeProviderProps) {
+	const [theme, setThemeState] = createSignal<AppTheme>(readStoredTheme());
+
+	const [customTheme, setCustomThemeState] = createSignal<CustomThemeOptions>(
+		readStoredCustomTheme(),
+	);
+
+	// Track the system preference so "system" re-resolves when it changes.
+	const mql = window.matchMedia("(prefers-color-scheme: dark)");
+	const [prefersDark, setPrefersDark] = createSignal(mql.matches);
+	createEffect(() => {
+		const onChange = (e: MediaQueryListEvent) => setPrefersDark(e.matches);
+		mql.addEventListener("change", onChange);
+		onCleanup(() => mql.removeEventListener("change", onChange));
 	});
 
-	const [customTheme, setCustomThemeState] = useState<CustomThemeOptions>(
-		() => {
-			try {
-				const stored = localStorage.getItem(CUSTOM_THEME_STORAGE_KEY);
-				if (stored) {
-					return JSON.parse(stored) as CustomThemeOptions;
-				}
-			} catch {
-				// ignore
-			}
-			return DEFAULT_CUSTOM_THEME;
-		},
-	);
+	const getThemeColors = (t: Exclude<AppTheme, "system">): ThemeColors => {
+		if (t === "custom") {
+			return customTheme().colors;
+		}
+		return THEME_COLORS_MAP[t];
+	};
 
-	const customThemeRef = useRef(customTheme);
-	customThemeRef.current = customTheme;
+	const resolveTheme = (t: AppTheme): Exclude<AppTheme, "system"> => {
+		if (t === "system") {
+			return prefersDark() ? "dark" : "light";
+		}
+		return t;
+	};
 
-	const getThemeColors = useCallback(
-		(t: Exclude<AppTheme, "system">): ThemeColors => {
-			if (t === "custom") {
-				return customThemeRef.current.colors;
-			}
-			return THEME_COLORS_MAP[t];
-		},
-		[],
-	);
-
-	const resolveTheme = useCallback(
-		(t: AppTheme): Exclude<AppTheme, "system"> => {
-			if (t === "system") {
-				return getSystemTheme();
-			}
-			return t;
-		},
-		[],
-	);
-
-	const resolvedTheme = resolveTheme(theme);
+	const resolvedTheme = createMemo(() => resolveTheme(theme()));
 
 	// Apply theme class + CSS variables to document
-	useEffect(() => {
+	createEffect(() => {
 		const root = document.documentElement;
 
 		// Remove all theme-related classes
@@ -180,7 +182,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 			"custom",
 		);
 
-		const resolved = resolveTheme(theme);
+		const resolved = resolvedTheme();
 
 		// Determine dark/light class for shadcn components
 		const isDark = resolved !== "light" && resolved !== "catppuccin-latte";
@@ -190,41 +192,18 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 		root.classList.add(resolved);
 
 		// Apply CSS variable overrides
-		const colors = getThemeColors(resolved);
-		applyColors(colors);
-	}, [theme, resolveTheme, getThemeColors]);
+		applyColors(getThemeColors(resolved));
+	});
 
-	// Watch system preference changes when on "system" theme
-	useEffect(() => {
-		if (theme !== "system") {
-			return;
-		}
-
-		const mq = window.matchMedia("(prefers-color-scheme: dark)");
-
-		const handler = () => {
-			const root = document.documentElement;
-			root.classList.remove("light", "dark");
-			root.classList.add(mq.matches ? "dark" : "light");
-			const colors = getThemeColors(mq.matches ? "dark" : "light");
-			applyColors(colors);
-		};
-
-		mq.addEventListener("change", handler);
-		return () => {
-			mq.removeEventListener("change", handler);
-		};
-	}, [theme, getThemeColors]);
-
-	const setTheme = useCallback((t: AppTheme) => {
+	const setTheme = (t: AppTheme) => {
 		localStorage.setItem(THEME_STORAGE_KEY, t);
 		setThemeState(t);
-	}, []);
+	};
 
-	const setCustomTheme = useCallback((opts: CustomThemeOptions) => {
+	const setCustomTheme = (opts: CustomThemeOptions) => {
 		localStorage.setItem(CUSTOM_THEME_STORAGE_KEY, JSON.stringify(opts));
 		setCustomThemeState(opts);
-	}, []);
+	};
 
 	return (
 		<ThemeProviderContext.Provider
@@ -237,7 +216,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 				getThemeColors,
 			}}
 		>
-			{children}
+			{props.children}
 		</ThemeProviderContext.Provider>
 	);
 }

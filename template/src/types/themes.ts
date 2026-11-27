@@ -1,3 +1,5 @@
+import type { Accessor } from "solid-js";
+
 export type AppTheme =
 	| "system"
 	| "light"
@@ -49,10 +51,10 @@ export type CustomThemeOptions = {
 };
 
 export type ThemeProviderState = {
-	theme: AppTheme;
-	resolvedTheme: Exclude<AppTheme, "system">;
+	theme: Accessor<AppTheme>;
+	resolvedTheme: Accessor<Exclude<AppTheme, "system">>;
 	setTheme: (theme: AppTheme) => void;
-	customTheme: CustomThemeOptions;
+	customTheme: Accessor<CustomThemeOptions>;
 	setCustomTheme: (opts: CustomThemeOptions) => void;
 	getThemeColors: (theme: Exclude<AppTheme, "system">) => ThemeColors;
 };

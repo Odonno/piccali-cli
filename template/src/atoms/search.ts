@@ -1,5 +1,5 @@
-import { atom } from "jotai";
+import { createAtom } from "@tanstack/store";
 
-export const searchQueryAtom = atom("");
-export const searchIsOpenAtom = atom(false);
-export const searchActiveIndexAtom = atom(0);
+export const searchQueryAtom = createAtom("");
+export const searchIsOpenAtom = createAtom(false);
+export const searchActiveIndexAtom = createAtom(0);

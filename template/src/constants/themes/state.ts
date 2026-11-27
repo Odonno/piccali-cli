@@ -7,10 +7,10 @@ export const DEFAULT_CUSTOM_THEME: CustomThemeOptions = {
 };
 
 export const initialState: ThemeProviderState = {
-	theme: "system",
-	resolvedTheme: "dark",
+	theme: () => "system",
+	resolvedTheme: () => "dark",
 	setTheme: () => null,
-	customTheme: DEFAULT_CUSTOM_THEME,
+	customTheme: () => DEFAULT_CUSTOM_THEME,
 	setCustomTheme: () => null,
 	getThemeColors: () => DARK_COLORS,
 };

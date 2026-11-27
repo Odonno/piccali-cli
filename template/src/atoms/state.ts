@@ -1,5 +1,4 @@
-import { atom } from "jotai";
-import { unwrap } from "jotai/utils";
+import { createAsyncAtom, createAtom } from "@tanstack/store";
 import * as v from "valibot";
 import { isScenarioOutline } from "@/functions/scenario";
 import { collectFeatures, collectScenarios } from "@/functions/state";
@@ -7,50 +6,61 @@ import { collectUniqueSteps } from "@/functions/steps";
 import { DataSchema, type PiccaliData } from "@/schemas/data";
 import { MetadataSchema, type PiccaliMetadata } from "@/schemas/metadata";
 
-const dataAsyncAtom = atom(async () => {
+const dataAsyncAtom = createAsyncAtom(async () => {
 	const res = await fetch("./data.json");
 	const data = await res.json();
 
 	return v.parse(DataSchema, data) as PiccaliData;
 });
 
-const metadataAsyncAtom = atom(async () => {
+const metadataAsyncAtom = createAsyncAtom(async () => {
 	const res = await fetch("./metadata.json");
 	const data = await res.json();
 
 	return v.parse(MetadataSchema, data) as PiccaliMetadata;
 });
 
-export const dataAtom = unwrap(dataAsyncAtom, () => null);
-export const metadataAtom = unwrap(metadataAsyncAtom, () => null);
-
-export const isLoadingAtom = atom((get) => {
-	const data = get(dataAtom);
-	const metadata = get(metadataAtom);
-	return data === null || metadata === null;
+/** Error of a failed data/metadata fetch, or null while loading / once loaded. */
+export const loadErrorAtom = createAtom<Error | null>(() => {
+	for (const asyncAtom of [dataAsyncAtom, metadataAsyncAtom]) {
+		const snapshot = asyncAtom.get();
+		if (snapshot.status === "error") {
+			return snapshot.error as Error;
+		}
+	}
+	return null;
 });
 
-export const foldersAtom = atom((get) => {
-	const data = get(dataAtom);
-	return data?.folders ?? [];
+export const dataAtom = createAtom<PiccaliData | null>(() => {
+	const snapshot = dataAsyncAtom.get();
+	return snapshot.status === "done" ? snapshot.data : null;
 });
 
-export const uniqueStepsAtom = atom((get) => {
-	const folders = get(foldersAtom);
-	return collectUniqueSteps(folders);
+export const metadataAtom = createAtom<PiccaliMetadata | null>(() => {
+	const snapshot = metadataAsyncAtom.get();
+	return snapshot.status === "done" ? snapshot.data : null;
 });
 
-export const featuresAtom = atom((get) => {
-	const folders = get(foldersAtom);
-	return collectFeatures(folders);
+export const isLoadingAtom = createAtom(() => {
+	return dataAtom.get() === null || metadataAtom.get() === null;
 });
 
-export const scenariosAtom = atom((get) => {
-	const features = get(featuresAtom);
-	return collectScenarios(features);
+export const foldersAtom = createAtom(() => {
+	return dataAtom.get()?.folders ?? [];
 });
 
-export const scenarioOutlinesAtom = atom((get) => {
-	const scenarios = get(scenariosAtom);
-	return scenarios.filter(isScenarioOutline);
+export const uniqueStepsAtom = createAtom(() => {
+	return collectUniqueSteps(foldersAtom.get());
+});
+
+export const featuresAtom = createAtom(() => {
+	return collectFeatures(foldersAtom.get());
+});
+
+export const scenariosAtom = createAtom(() => {
+	return collectScenarios(featuresAtom.get());
+});
+
+export const scenarioOutlinesAtom = createAtom(() => {
+	return scenariosAtom.get().filter(isScenarioOutline);
 });

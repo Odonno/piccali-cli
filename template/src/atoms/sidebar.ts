@@ -1,3 +1,5 @@
-import { atom } from "jotai";
+import { createAtom } from "@tanstack/store";
 
-export const sidebarOpenKeysAtom = atom<Record<string, boolean>>({ "0": true });
+export const sidebarOpenKeysAtom = createAtom<Record<string, boolean>>({
+	"0": true,
+});

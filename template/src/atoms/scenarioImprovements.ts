@@ -1,4 +1,4 @@
-import { atom } from "jotai";
+import { createAtom } from "@tanstack/store";
 import { metadataAtom, scenariosAtom } from "@/atoms/state";
 import { analyzeScenarioOutlineImprovements } from "@/functions/scenarioImprovements";
 import type { PiccaliMetadata } from "@/schemas/metadata";
@@ -11,15 +11,15 @@ export const scenarioOutlineImprovementsEnabled = (
 	metadata: PiccaliMetadata | null,
 ): boolean => metadata?.features.scenarioOutlineImprovements === true;
 
-export const scenarioImprovementsAtom = atom((get) => {
-	if (!scenarioOutlineImprovementsEnabled(get(metadataAtom))) {
+export const scenarioImprovementsAtom = createAtom(() => {
+	if (!scenarioOutlineImprovementsEnabled(metadataAtom.get())) {
 		return [];
 	}
-	const scenarios = get(scenariosAtom);
+	const scenarios = scenariosAtom.get();
 	return analyzeScenarioOutlineImprovements(scenarios);
 });
 
-export const warningScenariosAtom = atom((get) => {
-	const improvements = get(scenarioImprovementsAtom);
+export const warningScenariosAtom = createAtom(() => {
+	const improvements = scenarioImprovementsAtom.get();
 	return new Set(improvements.map((i) => i.scenarioId));
 });
