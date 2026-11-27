@@ -1,29 +1,22 @@
+import { type Component, createMemo, Index, Show } from "solid-js";
 import { highlightMatches } from "@/functions/search";
 
-export const HighlightedText = ({
-	text,
-	query,
-}: {
-	text: string;
-	query: string;
-}) => {
-	const parts = highlightMatches(text, query);
+export const HighlightedText: Component<{ text: string; query: string }> = (
+	props,
+) => {
+	const parts = createMemo(() => highlightMatches(props.text, props.query));
+
 	return (
 		<span>
-			{parts.map((part, index) =>
-				part.highlight ? (
-					<mark
-						// biome-ignore lint/suspicious/noArrayIndexKey: required
-						key={index}
-						className="bg-primary/20 text-primary font-semibold rounded-[2px] px-px"
-					>
-						{part.text}
-					</mark>
-				) : (
-					// biome-ignore lint/suspicious/noArrayIndexKey: required
-					<span key={index}>{part.text}</span>
-				),
-			)}
+			<Index each={parts()}>
+				{(part) => (
+					<Show when={part().highlight} fallback={<span>{part().text}</span>}>
+						<mark class="bg-primary/20 text-primary font-semibold rounded-[2px] px-px">
+							{part().text}
+						</mark>
+					</Show>
+				)}
+			</Index>
 		</span>
 	);
 };

@@ -1,6 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useAtomValue } from "jotai";
-import { BookOpen, FileText, ListChecks, TriangleAlert } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/solid-router";
+import { useSelector } from "@tanstack/solid-store";
+import { BookOpen, FileText, ListChecks, TriangleAlert } from "lucide-solid";
+import { Show } from "solid-js";
 import { scenarioImprovementsAtom } from "@/atoms/scenarioImprovements";
 import {
 	featuresAtom,
@@ -11,88 +12,84 @@ import {
 import { StatCard } from "@/components/StatCard";
 
 const IndexPage = () => {
-	const uniqueSteps = useAtomValue(uniqueStepsAtom);
-	const features = useAtomValue(featuresAtom);
-	const scenarios = useAtomValue(scenariosAtom);
-	const outlines = useAtomValue(scenarioOutlinesAtom);
-	const improvements = useAtomValue(scenarioImprovementsAtom);
+	const uniqueSteps = useSelector(uniqueStepsAtom);
+	const features = useSelector(featuresAtom);
+	const scenarios = useSelector(scenariosAtom);
+	const outlines = useSelector(scenarioOutlinesAtom);
+	const improvements = useSelector(scenarioImprovementsAtom);
 
-	const scenariosMatchingOutline = improvements.filter(
-		(i) => i.outlineId !== undefined,
-	).length;
-	const scenariosGroupableIntoOutline = improvements.filter(
-		(i) => i.outlineId === undefined,
-	).length;
-	const totalWarnings = improvements.length;
-	const hasWarnings = totalWarnings > 0;
+	const scenariosMatchingOutline = () =>
+		improvements().filter((i) => i.outlineId !== undefined).length;
+	const scenariosGroupableIntoOutline = () =>
+		improvements().filter((i) => i.outlineId === undefined).length;
+	const totalWarnings = () => improvements().length;
+	const hasWarnings = () => totalWarnings() > 0;
 
 	return (
-		<div className="max-w-4xl mx-auto px-6 py-10">
-			<div className="mb-8">
-				<h1 className="text-2xl font-bold tracking-tight">Overview</h1>
-				<p className="text-muted-foreground text-sm mt-1">
+		<div class="max-w-4xl mx-auto px-6 py-10">
+			<div class="mb-8">
+				<h1 class="text-2xl font-bold tracking-tight">Overview</h1>
+				<p class="text-muted-foreground text-sm mt-1">
 					A summary of all feature files in this project.
 				</p>
 			</div>
 
-			<div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+			<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 				<StatCard
-					icon={<FileText className="size-4" />}
-					value={features.length}
-					label={features.length <= 1 ? "feature file" : "feature files"}
+					icon={<FileText class="size-4" />}
+					value={features().length}
+					label={features().length <= 1 ? "feature file" : "feature files"}
 				/>
 
 				<StatCard
-					icon={<ListChecks className="size-4" />}
-					value={scenarios.length}
+					icon={<ListChecks class="size-4" />}
+					value={scenarios().length}
 					label=""
 				>
-					<p className="text-sm text-muted-foreground">
-						{scenarios.length <= 1 ? "scenario" : "scenarios"}
-						{outlines.length > 0 && (
-							<>
-								{" "}
-								<span className="text-foreground/50 text-xs">
-									({outlines.length} outline{outlines.length > 1 ? "s" : ""})
-								</span>
-							</>
-						)}
+					<p class="text-sm text-muted-foreground">
+						{scenarios().length <= 1 ? "scenario" : "scenarios"}
+						<Show when={outlines().length > 0}>
+							{" "}
+							<span class="text-foreground/50 text-xs">
+								({outlines().length} outline{outlines().length > 1 ? "s" : ""})
+							</span>
+						</Show>
 					</p>
 				</StatCard>
 
 				<StatCard
-					icon={<BookOpen className="size-4" />}
-					value={uniqueSteps.length}
+					icon={<BookOpen class="size-4" />}
+					value={uniqueSteps().length}
 					label=""
 				>
 					<Link
 						to="/steps"
-						className="text-sm text-primary underline-offset-4 hover:underline"
+						class="text-sm text-primary underline-offset-4 hover:underline"
 					>
-						{uniqueSteps.length <= 1 ? "step" : "steps"} — view definitions
+						{uniqueSteps().length <= 1 ? "step" : "steps"} — view definitions
 					</Link>
 				</StatCard>
 			</div>
 
-			{hasWarnings ? (
-				<div className="mt-6 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 dark:border-amber-900/70 dark:bg-amber-950/20">
-					<div className="flex items-start gap-2">
-						<TriangleAlert className="mt-0.5 size-4 text-amber-700 dark:text-amber-400 shrink-0" />
-						<div className="min-w-0 space-y-1">
-							<p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
+			<Show when={hasWarnings()}>
+				<div class="mt-6 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 dark:border-amber-900/70 dark:bg-amber-950/20">
+					<div class="flex items-start gap-2">
+						<TriangleAlert class="mt-0.5 size-4 text-amber-700 dark:text-amber-400 shrink-0" />
+						<div class="min-w-0 space-y-1">
+							<p class="text-sm font-semibold text-amber-900 dark:text-amber-200">
 								Scenario outline improvements detected
 							</p>
-							<p className="text-xs text-amber-800/90 dark:text-amber-300/90">
-								{scenariosMatchingOutline} scenario
-								{scenariosMatchingOutline !== 1 ? "s" : ""} can join an existing
-								outline, {scenariosGroupableIntoOutline} scenario
-								{scenariosGroupableIntoOutline !== 1 ? "s" : ""} can be grouped
-								into new outlines.
+							<p class="text-xs text-amber-800/90 dark:text-amber-300/90">
+								{scenariosMatchingOutline()} scenario
+								{scenariosMatchingOutline() !== 1 ? "s" : ""} can join an
+								existing outline, {scenariosGroupableIntoOutline()} scenario
+								{scenariosGroupableIntoOutline() !== 1 ? "s" : ""} can be
+								grouped into new outlines.
 							</p>
 						</div>
 					</div>
 				</div>
-			) : null}
+			</Show>
 		</div>
 	);
 };

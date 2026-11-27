@@ -1,7 +1,8 @@
-import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
+import type { ParentProps } from "solid-js";
+import { SolidMarkdown } from "solid-markdown";
 
 /**
  * The Gherkin parser strips blank lines from description blocks, which causes
@@ -37,97 +38,95 @@ function normalizeGfmTableBoundaries(text: string): string {
 }
 
 /**
- * Renders a markdown string using react-markdown with GFM support.
+ * Renders a markdown string using solid-markdown with GFM support.
  * Applies prose-like styling consistent with the app design system.
  */
-export const MarkdownContent = ({ content }: { content: string }) => (
-	<ReactMarkdown
+export const MarkdownContent = (props: { content: string }) => (
+	<SolidMarkdown
 		remarkPlugins={[remarkGfm]}
 		rehypePlugins={[rehypeRaw, rehypeSanitize]}
 		components={{
-			h1: ({ children }) => (
-				<h1 className="text-base font-bold mt-3 mb-1 first:mt-0">{children}</h1>
+			h1: (p: ParentProps) => (
+				<h1 class="text-base font-bold mt-3 mb-1 first:mt-0">{p.children}</h1>
 			),
-			h2: ({ children }) => (
-				<h2 className="text-sm font-bold mt-3 mb-1 first:mt-0">{children}</h2>
+			h2: (p: ParentProps) => (
+				<h2 class="text-sm font-bold mt-3 mb-1 first:mt-0">{p.children}</h2>
 			),
-			h3: ({ children }) => (
-				<h3 className="text-sm font-semibold mt-2 mb-1 first:mt-0">
-					{children}
-				</h3>
+			h3: (p: ParentProps) => (
+				<h3 class="text-sm font-semibold mt-2 mb-1 first:mt-0">{p.children}</h3>
 			),
-			p: ({ children }) => (
-				<p className="text-sm leading-relaxed mb-2 last:mb-0">{children}</p>
+			p: (p: ParentProps) => (
+				<p class="text-sm leading-relaxed mb-2 last:mb-0">{p.children}</p>
 			),
-			ul: ({ children }) => (
-				<ul className="list-disc list-inside text-sm mb-2 last:mb-0 space-y-0.5">
-					{children}
+			ul: (p: ParentProps) => (
+				<ul class="list-disc list-inside text-sm mb-2 last:mb-0 space-y-0.5">
+					{p.children}
 				</ul>
 			),
-			ol: ({ children }) => (
-				<ol className="list-decimal list-inside text-sm mb-2 last:mb-0 space-y-0.5">
-					{children}
+			ol: (p: ParentProps) => (
+				<ol class="list-decimal list-inside text-sm mb-2 last:mb-0 space-y-0.5">
+					{p.children}
 				</ol>
 			),
-			li: ({ children }) => <li className="text-sm">{children}</li>,
-			blockquote: ({ children }) => (
-				<blockquote className="border-l-2 border-muted-foreground/40 pl-3 text-muted-foreground italic text-sm my-2">
-					{children}
+			li: (p: ParentProps) => <li class="text-sm">{p.children}</li>,
+			blockquote: (p: ParentProps) => (
+				<blockquote class="border-l-2 border-muted-foreground/40 pl-3 text-muted-foreground italic text-sm my-2">
+					{p.children}
 				</blockquote>
 			),
-			code: ({ children, className }) => {
-				const isBlock = className?.startsWith("language-");
+			code: (p: ParentProps<{ class?: string }>) => {
+				const isBlock = p.class?.startsWith("language-");
 				if (isBlock) {
 					return (
-						<code className="block bg-muted rounded-md px-3 py-2 font-mono text-xs whitespace-pre overflow-x-auto">
-							{children}
+						<code class="block bg-muted rounded-md px-3 py-2 font-mono text-xs whitespace-pre overflow-x-auto">
+							{p.children}
 						</code>
 					);
 				}
 				return (
-					<code className="bg-muted rounded px-1 py-0.5 font-mono text-xs">
-						{children}
+					<code class="bg-muted rounded px-1 py-0.5 font-mono text-xs">
+						{p.children}
 					</code>
 				);
 			},
-			pre: ({ children }) => <pre className="my-2 last:mb-0">{children}</pre>,
-			a: ({ href, children }) => (
+			pre: (p: ParentProps) => <pre class="my-2 last:mb-0">{p.children}</pre>,
+			a: (p: ParentProps<{ href?: string }>) => (
 				<a
-					href={href}
+					href={p.href}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="text-primary underline underline-offset-2 hover:opacity-80"
+					class="text-primary underline underline-offset-2 hover:opacity-80"
 				>
-					{children}
+					{p.children}
 				</a>
 			),
-			strong: ({ children }) => (
-				<strong className="font-semibold">{children}</strong>
+			strong: (p: ParentProps) => (
+				<strong class="font-semibold">{p.children}</strong>
 			),
-			em: ({ children }) => <em className="italic">{children}</em>,
-			hr: () => <hr className="border-border my-3" />,
-			table: ({ children }) => (
-				<div className="overflow-x-auto my-2">
-					<table className="text-xs border-collapse w-full">{children}</table>
+			em: (p: ParentProps) => <em class="italic">{p.children}</em>,
+			hr: () => <hr class="border-border my-3" />,
+			table: (p: ParentProps) => (
+				<div class="overflow-x-auto my-2">
+					<table class="text-xs border-collapse w-full">{p.children}</table>
 				</div>
 			),
-			thead: ({ children }) => (
-				<thead className="bg-muted font-semibold">{children}</thead>
+			thead: (p: ParentProps) => (
+				<thead class="bg-muted font-semibold">{p.children}</thead>
 			),
-			tbody: ({ children }) => <tbody>{children}</tbody>,
-			tr: ({ children }) => (
-				<tr className="border-b border-border">{children}</tr>
+			tbody: (p: ParentProps) => <tbody>{p.children}</tbody>,
+			tr: (p: ParentProps) => (
+				<tr class="border-b border-border">{p.children}</tr>
 			),
-			th: ({ children }) => (
-				<th className="px-3 py-1.5 text-left font-mono font-semibold text-[11px]">
-					{children}
+			th: (p: ParentProps) => (
+				<th class="px-3 py-1.5 text-left font-mono font-semibold text-[11px]">
+					{p.children}
 				</th>
 			),
-			td: ({ children }) => (
-				<td className="px-3 py-1.5 font-mono text-[11px]">{children}</td>
+			td: (p: ParentProps) => (
+				<td class="px-3 py-1.5 font-mono text-[11px]">{p.children}</td>
 			),
 		}}
 	>
-		{normalizeGfmTableBoundaries(content)}
-	</ReactMarkdown>
+		{normalizeGfmTableBoundaries(props.content)}
+	</SolidMarkdown>
 );

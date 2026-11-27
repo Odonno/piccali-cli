@@ -1,5 +1,5 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { useAtom, useAtomValue } from "jotai";
+import { createLink, useRouterState } from "@tanstack/solid-router";
+import { useAtom, useSelector } from "@tanstack/solid-store";
 import {
 	ChevronRight,
 	FileText,
@@ -8,7 +8,8 @@ import {
 	ListChecks,
 	Tag as TagIcon,
 	TriangleAlert,
-} from "lucide-react";
+} from "lucide-solid";
+import { type Component, createMemo, For, Show } from "solid-js";
 import { warningScenariosAtom } from "@/atoms/scenarioImprovements";
 import { sidebarOpenKeysAtom } from "@/atoms/sidebar";
 import { Badge } from "@/components/ui/badge";
@@ -44,6 +45,9 @@ import { cn } from "@/lib/utils";
 import type { FolderNode } from "@/schemas/data";
 import type { FeaturePath } from "@/types/navigation";
 
+/** Sidebar sub button that navigates client-side like a router `<Link>`. */
+const SidebarMenuSubLink = createLink(SidebarMenuSubButton);
+
 type FolderTreeProps = {
 	/** The current level's folders to render. */
 	folders: FolderNode[];
@@ -53,14 +57,9 @@ type FolderTreeProps = {
 	depth?: number;
 };
 
-export const FolderTree = ({
-	folders,
-	rootFolders,
-	folderPath,
-	depth = 0,
-}: FolderTreeProps) => {
+export const FolderTree: Component<FolderTreeProps> = (props) => {
 	const [openKeys, setOpenKeys] = useAtom(sidebarOpenKeysAtom);
-	const warningScenarioIds = useAtomValue(warningScenariosAtom);
+	const warningScenarioIds = useSelector(warningScenariosAtom);
 
 	const location = useRouterState({ select: (s) => s.location.pathname });
 
@@ -69,262 +68,269 @@ export const FolderTree = ({
 	};
 
 	return (
-		<>
-			{folders.map((folder, folderIdx) => {
-				const currentPath = [...folderPath, folderIdx];
-				const key = folderKey(currentPath);
-				const isOpen = openKeys[key] ?? false;
+		<For each={props.folders}>
+			{(folder, folderIdx) => {
+				const currentPath = createMemo(() => [
+					...props.folderPath,
+					folderIdx(),
+				]);
+				const key = createMemo(() => folderKey(currentPath()));
+				const isOpen = createMemo(() => openKeys()[key()] ?? false);
 				const count = folderTotalScenarioCount(folder);
 				const hasChildren =
 					(folder.folders?.length ?? 0) > 0 ||
 					(folder.features?.length ?? 0) > 0;
-				const hasWarning = folderHasWarnings(folder, warningScenarioIds);
+				const hasWarning = () =>
+					folderHasWarnings(folder, warningScenarioIds());
 
 				return (
 					<Collapsible
-						key={key}
-						open={isOpen}
-						onOpenChange={() => toggleKey(key)}
-						className="group/collapsible"
-						asChild
+						as={SidebarMenuItem}
+						open={isOpen()}
+						onOpenChange={() => toggleKey(key())}
+						class="group/collapsible"
 					>
-						<SidebarMenuItem>
-							<CollapsibleTrigger asChild>
-								<SidebarMenuButton
-									className={cn(depth > 0 && "pl-4")}
-									tooltip={folder.name}
+						<CollapsibleTrigger
+							as={SidebarMenuButton}
+							class={cn((props.depth ?? 0) > 0 && "pl-4")}
+							tooltip={folder.name}
+						>
+							<Show
+								when={isOpen()}
+								fallback={<Folder class="shrink-0 text-muted-foreground" />}
+							>
+								<FolderOpen class="shrink-0 text-muted-foreground" />
+							</Show>
+							<span class="truncate font-medium">{folder.name}</span>
+							<Show when={count > 0}>
+								<Badge
+									variant="outline"
+									class={cn(
+										"ml-auto shrink-0 text-[10px] h-4 px-1.5",
+										"group-data-[expanded]/collapsible:hidden",
+									)}
 								>
-									{isOpen ? (
-										<FolderOpen className="shrink-0 text-muted-foreground" />
-									) : (
-										<Folder className="shrink-0 text-muted-foreground" />
+									{count}
+								</Badge>
+							</Show>
+							<Show when={!isOpen() && hasWarning()}>
+								<TriangleAlert class="size-3.5 shrink-0 text-yellow-500" />
+							</Show>
+							<Show when={hasChildren}>
+								<ChevronRight
+									class={cn(
+										"size-3.5 shrink-0 transition-transform duration-200",
+										"group-data-[expanded]/collapsible:rotate-90",
+										count > 0 && "group-data-[closed]/collapsible:hidden",
 									)}
-									<span className="truncate font-medium">{folder.name}</span>
-									{count > 0 && (
-										<Badge
-											variant="outline"
-											className={cn(
-												"ml-auto shrink-0 text-[10px] h-4 px-1.5",
-												"group-data-[state=open]/collapsible:hidden",
-											)}
-										>
-											{count}
-										</Badge>
-									)}
-									{!isOpen && hasWarning && (
-										<TriangleAlert className="size-3.5 shrink-0 text-yellow-500" />
-									)}
-									{hasChildren && (
-										<ChevronRight
-											className={cn(
-												"size-3.5 shrink-0 transition-transform duration-200",
-												"group-data-[state=open]/collapsible:rotate-90",
-												count > 0 &&
-													"group-data-[state=closed]/collapsible:hidden",
-											)}
-										/>
-									)}
-								</SidebarMenuButton>
-							</CollapsibleTrigger>
+								/>
+							</Show>
+						</CollapsibleTrigger>
 
-							<CollapsibleContent>
-								<SidebarMenuSub>
-									{/* Sub-folders */}
-									{(folder.folders?.length ?? 0) > 0 && (
-										<FolderTree
-											folders={folder.folders ?? []}
-											rootFolders={rootFolders}
-											folderPath={currentPath}
-											depth={depth + 1}
-										/>
-									)}
+						<CollapsibleContent>
+							<SidebarMenuSub>
+								{/* Sub-folders */}
+								<Show when={(folder.folders?.length ?? 0) > 0}>
+									<FolderTree
+										folders={folder.folders ?? []}
+										rootFolders={props.rootFolders}
+										folderPath={currentPath()}
+										depth={(props.depth ?? 0) + 1}
+									/>
+								</Show>
 
-									{/* Feature files in this folder */}
-									{folder.features?.map((feature, featureIdx) => {
-										const featurePath: FeaturePath = {
-											folderPath: currentPath,
-											featureIndex: featureIdx,
-										};
-										const featureUrl = buildFeatureUrl(
-											rootFolders,
-											featurePath,
+								{/* Feature files in this folder */}
+								<For each={folder.features}>
+									{(feature, featureIdx) => {
+										const featurePath = createMemo<FeaturePath>(() => ({
+											folderPath: currentPath(),
+											featureIndex: featureIdx(),
+										}));
+										const featureUrl = createMemo(() =>
+											buildFeatureUrl(props.rootFolders, featurePath()),
 										);
 										const hasRules = (feature.rules?.length ?? 0) > 0;
 										const featureCount = featureScenarioCount(feature);
-										const featureIsActive =
-											location === featureUrl ||
-											location.startsWith(`${featureUrl}/`);
-										const featureItemKey = `${key}.f${featureIdx}`;
-										const isFeatureOpen = openKeys[featureItemKey] ?? false;
-										const featureWarning = featureHasWarnings(
-											feature,
-											warningScenarioIds,
+										const featureIsActive = createMemo(
+											() =>
+												location() === featureUrl() ||
+												location().startsWith(`${featureUrl()}/`),
 										);
+										const featureItemKey = createMemo(
+											() => `${key()}.f${featureIdx()}`,
+										);
+										const isFeatureOpen = createMemo(
+											() => openKeys()[featureItemKey()] ?? false,
+										);
+										const featureWarning = () =>
+											featureHasWarnings(feature, warningScenarioIds());
 
-										if (!hasRules) {
-											return (
-												<SidebarMenuSubItem key={featureUrl}>
-													<Tooltip>
-														<TooltipTrigger asChild>
-															<SidebarMenuSubButton
-																isActive={featureIsActive}
-																asChild
-															>
-																<Link to={featureUrl}>
-																	<FileText className="shrink-0" />
-																	<span className="truncate">
-																		{featureLabel(feature)}
-																	</span>
-																	{featureCount > 0 && (
-																		<Badge
-																			variant="secondary"
-																			className="ml-auto shrink-0 text-[10px] h-4 px-1.5"
-																		>
-																			{featureCount}
-																		</Badge>
-																	)}
-																	{featureWarning && (
-																		<TriangleAlert className="size-3.5 shrink-0 text-yellow-500" />
-																	)}
-																</Link>
-															</SidebarMenuSubButton>
-														</TooltipTrigger>
-														<TooltipContent side="right">
-															<p className="font-medium">
+										return (
+											<Show
+												when={!hasRules}
+												fallback={
+													/* Feature with rules — nested collapsible inside the folder */
+													<Collapsible
+														as={SidebarMenuSubItem}
+														open={isFeatureOpen()}
+														onOpenChange={() => toggleKey(featureItemKey())}
+														class="group/feature-collapsible"
+													>
+														<CollapsibleTrigger
+															as={SidebarMenuSubLink}
+															to={featureUrl()}
+															isActive={featureIsActive()}
+														>
+															<FileText class="shrink-0" />
+															<span class="truncate">
 																{featureLabel(feature)}
-															</p>
-															{feature.tags && feature.tags.length > 0 && (
-																<div className="flex flex-wrap gap-1 mt-1">
-																	{feature.tags.map((tag) => {
-																		const content = (
-																			<span
-																				key={tag.name}
-																				className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground"
-																			>
-																				<TagIcon className="size-2.5" />
-																				{tag.name}
-																			</span>
+															</span>
+															<Show when={featureCount > 0}>
+																<Badge
+																	variant="secondary"
+																	class={cn(
+																		"ml-auto shrink-0 text-[10px] h-4 px-1.5",
+																		"group-data-[expanded]/feature-collapsible:hidden",
+																	)}
+																>
+																	{featureCount}
+																</Badge>
+															</Show>
+															<Show when={!isFeatureOpen() && featureWarning()}>
+																<TriangleAlert class="size-3.5 shrink-0 text-yellow-500" />
+															</Show>
+															<ChevronRight
+																class={cn(
+																	"size-3.5 shrink-0 transition-transform duration-200",
+																	"group-data-[expanded]/feature-collapsible:rotate-90",
+																	featureCount > 0 &&
+																		"group-data-[closed]/feature-collapsible:hidden",
+																)}
+															/>
+														</CollapsibleTrigger>
+														<CollapsibleContent>
+															<SidebarMenuSub>
+																<For each={feature.rules}>
+																	{(rule) => {
+																		const ruleUrl = createMemo(() =>
+																			buildRuleUrl(
+																				props.rootFolders,
+																				featurePath(),
+																				feature,
+																				rule,
+																			),
 																		);
-																		return tag.url ? (
-																			<a
-																				key={tag.name}
-																				href={tag.url}
-																				target="_blank"
-																				rel="noopener noreferrer"
-																			>
-																				{content}
-																			</a>
-																		) : (
-																			content
+																		const ruleIsActive = createMemo(
+																			() => location() === ruleUrl(),
 																		);
-																	})}
+																		const hasWarnings = () =>
+																			ruleHasWarnings(
+																				rule,
+																				warningScenarioIds(),
+																			);
+
+																		return (
+																			<SidebarMenuSubItem>
+																				<SidebarMenuSubLink
+																					to={ruleUrl()}
+																					isActive={ruleIsActive()}
+																				>
+																					<ListChecks class="shrink-0" />
+																					<span class="truncate">
+																						{rule.name || rule.keyword}
+																					</span>
+																					<Show
+																						when={
+																							(rule.scenarios?.length ?? 0) > 0
+																						}
+																					>
+																						<Badge
+																							variant="secondary"
+																							class="ml-auto shrink-0 text-[10px] h-4 px-1.5"
+																						>
+																							{rule.scenarios?.length}
+																						</Badge>
+																					</Show>
+																					<Show when={hasWarnings()}>
+																						<TriangleAlert class="size-3.5 shrink-0 text-yellow-500" />
+																					</Show>
+																				</SidebarMenuSubLink>
+																			</SidebarMenuSubItem>
+																		);
+																	}}
+																</For>
+															</SidebarMenuSub>
+														</CollapsibleContent>
+													</Collapsible>
+												}
+											>
+												<SidebarMenuSubItem>
+													<Tooltip placement="right">
+														<TooltipTrigger
+															as={SidebarMenuSubLink}
+															to={featureUrl()}
+															isActive={featureIsActive()}
+														>
+															<FileText class="shrink-0" />
+															<span class="truncate">
+																{featureLabel(feature)}
+															</span>
+															<Show when={featureCount > 0}>
+																<Badge
+																	variant="secondary"
+																	class="ml-auto shrink-0 text-[10px] h-4 px-1.5"
+																>
+																	{featureCount}
+																</Badge>
+															</Show>
+															<Show when={featureWarning()}>
+																<TriangleAlert class="size-3.5 shrink-0 text-yellow-500" />
+															</Show>
+														</TooltipTrigger>
+														<TooltipContent>
+															<p class="font-medium">{featureLabel(feature)}</p>
+															<Show
+																when={feature.tags && feature.tags.length > 0}
+															>
+																<div class="flex flex-wrap gap-1 mt-1">
+																	<For each={feature.tags}>
+																		{(tag) => (
+																			<Show
+																				when={tag.url}
+																				fallback={
+																					<span class="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground">
+																						<TagIcon class="size-2.5" />
+																						{tag.name}
+																					</span>
+																				}
+																			>
+																				<a
+																					href={tag.url}
+																					target="_blank"
+																					rel="noopener noreferrer"
+																				>
+																					<span class="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground">
+																						<TagIcon class="size-2.5" />
+																						{tag.name}
+																					</span>
+																				</a>
+																			</Show>
+																		)}
+																	</For>
 																</div>
-															)}
+															</Show>
 														</TooltipContent>
 													</Tooltip>
 												</SidebarMenuSubItem>
-											);
-										}
-
-										// Feature with rules — nested collapsible inside the folder
-										return (
-											<Collapsible
-												key={featureUrl}
-												open={isFeatureOpen}
-												onOpenChange={() => toggleKey(featureItemKey)}
-												className="group/feature-collapsible"
-												asChild
-											>
-												<SidebarMenuSubItem>
-													<CollapsibleTrigger asChild>
-														<SidebarMenuSubButton
-															isActive={featureIsActive}
-															asChild
-														>
-															<Link to={featureUrl}>
-																<FileText className="shrink-0" />
-																<span className="truncate">
-																	{featureLabel(feature)}
-																</span>
-																{featureCount > 0 && (
-																	<Badge
-																		variant="secondary"
-																		className={cn(
-																			"ml-auto shrink-0 text-[10px] h-4 px-1.5",
-																			"group-data-[state=open]/feature-collapsible:hidden",
-																		)}
-																	>
-																		{featureCount}
-																	</Badge>
-																)}
-																{!isFeatureOpen && featureWarning && (
-																	<TriangleAlert className="size-3.5 shrink-0 text-yellow-500" />
-																)}
-																<ChevronRight
-																	className={cn(
-																		"size-3.5 shrink-0 transition-transform duration-200",
-																		"group-data-[state=open]/feature-collapsible:rotate-90",
-																		featureCount > 0 &&
-																			"group-data-[state=closed]/feature-collapsible:hidden",
-																	)}
-																/>
-															</Link>
-														</SidebarMenuSubButton>
-													</CollapsibleTrigger>
-													<CollapsibleContent>
-														<SidebarMenuSub>
-															{feature.rules?.map((rule) => {
-																const ruleUrl = buildRuleUrl(
-																	rootFolders,
-																	featurePath,
-																	feature,
-																	rule,
-																);
-																const ruleIsActive = location === ruleUrl;
-																const hasWarnings = ruleHasWarnings(
-																	rule,
-																	warningScenarioIds,
-																);
-
-																return (
-																	<SidebarMenuSubItem key={ruleUrl}>
-																		<SidebarMenuSubButton
-																			isActive={ruleIsActive}
-																			asChild
-																		>
-																			<Link to={ruleUrl}>
-																				<ListChecks className="shrink-0" />
-																				<span className="truncate">
-																					{rule.name || rule.keyword}
-																				</span>
-																				{(rule.scenarios?.length ?? 0) > 0 && (
-																					<Badge
-																						variant="secondary"
-																						className="ml-auto shrink-0 text-[10px] h-4 px-1.5"
-																					>
-																						{rule.scenarios?.length}
-																					</Badge>
-																				)}
-																				{hasWarnings ? (
-																					<TriangleAlert className="size-3.5 shrink-0 text-yellow-500" />
-																				) : null}
-																			</Link>
-																		</SidebarMenuSubButton>
-																	</SidebarMenuSubItem>
-																);
-															})}
-														</SidebarMenuSub>
-													</CollapsibleContent>
-												</SidebarMenuSubItem>
-											</Collapsible>
+											</Show>
 										);
-									})}
-								</SidebarMenuSub>
-							</CollapsibleContent>
-						</SidebarMenuItem>
+									}}
+								</For>
+							</SidebarMenuSub>
+						</CollapsibleContent>
 					</Collapsible>
 				);
-			})}
-		</>
+			}}
+		</For>
 	);
 };

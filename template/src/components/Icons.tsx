@@ -1,8 +1,8 @@
-import { Monitor, Moon, Sun } from "lucide-react";
-import type { ReactNode } from "react";
+import { Monitor, Moon, Sun } from "lucide-solid";
+import type { Component } from "solid-js";
 
-export const THEME_ICONS: Record<string, ReactNode> = {
-	system: <Monitor className="size-3.5" />,
-	light: <Sun className="size-3.5" />,
-	dark: <Moon className="size-3.5" />,
+export const THEME_ICONS: Record<string, Component<{ class?: string }>> = {
+	system: Monitor,
+	light: Sun,
+	dark: Moon,
 };

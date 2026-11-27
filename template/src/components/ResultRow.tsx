@@ -3,17 +3,30 @@ import {
 	FileText,
 	ListChecks,
 	Tag as TagIcon,
-} from "lucide-react";
+} from "lucide-solid";
+import type { Component } from "solid-js";
+import { Show } from "solid-js";
+import { Dynamic } from "solid-js/web";
 import { HighlightedText } from "@/components/HighlightedText";
 import { cn } from "@/lib/utils";
 import type { SearchResult, SearchResultKind } from "@/types/search";
 
-export const KIND_ICON: Record<SearchResultKind, React.ReactNode> = {
-	feature: <FileText className="size-3.5 shrink-0 text-primary" />,
-	scenario: <ListChecks className="size-3.5 shrink-0 text-emerald-500" />,
-	step: <ChevronRight className="size-3.5 shrink-0 text-amber-500" />,
-	tag: <TagIcon className="size-3.5 shrink-0 text-violet-500" />,
+const KIND_ICON: Record<
+	SearchResultKind,
+	{ icon: Component<{ class?: string }>; class: string }
+> = {
+	feature: { icon: FileText, class: "size-3.5 shrink-0 text-primary" },
+	scenario: { icon: ListChecks, class: "size-3.5 shrink-0 text-emerald-500" },
+	step: { icon: ChevronRight, class: "size-3.5 shrink-0 text-amber-500" },
+	tag: { icon: TagIcon, class: "size-3.5 shrink-0 text-violet-500" },
 };
+
+export const KindIcon: Component<{ kind: SearchResultKind }> = (props) => (
+	<Dynamic
+		component={KIND_ICON[props.kind].icon}
+		class={KIND_ICON[props.kind].class}
+	/>
+);
 
 export const KIND_LABEL: Record<SearchResultKind, string> = {
 	feature: "Feature",
@@ -30,50 +43,48 @@ type ResultRowProps = {
 	onMouseEnter: () => void;
 };
 
-export const ResultRow = ({
-	result,
-	query,
-	isActive,
-	onClick,
-	onMouseEnter,
-}: ResultRowProps) => (
+export const ResultRow: Component<ResultRowProps> = (props) => (
 	<button
 		type="button"
 		role="option"
-		aria-selected={isActive}
-		onMouseEnter={onMouseEnter}
-		onClick={onClick}
-		className={cn(
+		aria-selected={props.isActive}
+		onMouseEnter={props.onMouseEnter}
+		onClick={props.onClick}
+		class={cn(
 			"w-full flex items-start gap-3 px-3 py-2.5 text-left transition-colors",
 			"focus:outline-none",
-			isActive ? "bg-accent text-accent-foreground" : "hover:bg-accent/50",
+			props.isActive
+				? "bg-accent text-accent-foreground"
+				: "hover:bg-accent/50",
 		)}
 	>
 		{/* Kind icon */}
-		<span className="mt-0.5 flex-none">{KIND_ICON[result.kind]}</span>
+		<span class="mt-0.5 flex-none">
+			<KindIcon kind={props.result.kind} />
+		</span>
 
 		{/* Text */}
-		<span className="flex flex-col gap-0.5 min-w-0">
-			<span className="text-sm leading-snug truncate">
-				<HighlightedText text={result.label} query={query} />
+		<span class="flex flex-col gap-0.5 min-w-0">
+			<span class="text-sm leading-snug truncate">
+				<HighlightedText text={props.result.label} query={props.query} />
 			</span>
-			<span className="flex items-center gap-1 text-[11px] text-muted-foreground truncate">
-				<span className="truncate">{result.breadcrumb}</span>
-				{result.scenarioName && (
-					<>
-						<span className="opacity-40">·</span>
-						<span className="italic truncate">{result.scenarioName}</span>
-					</>
-				)}
+			<span class="flex items-center gap-1 text-[11px] text-muted-foreground truncate">
+				<span class="truncate">{props.result.breadcrumb}</span>
+				<Show when={props.result.scenarioName}>
+					<span class="opacity-40">·</span>
+					<span class="italic truncate">{props.result.scenarioName}</span>
+				</Show>
 			</span>
-			{result.kind === "tag" && result.matchedTag && (
-				<span className="flex items-center gap-1 mt-0.5">
-					<span className="inline-flex items-center gap-1 text-[11px] font-mono font-medium px-1.5 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/20">
-						<TagIcon className="size-2.5" />
-						<HighlightedText text={result.matchedTag.name} query={query} />
+			<Show when={props.result.kind === "tag" && props.result.matchedTag}>
+				{(matchedTag) => (
+					<span class="flex items-center gap-1 mt-0.5">
+						<span class="inline-flex items-center gap-1 text-[11px] font-mono font-medium px-1.5 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/20">
+							<TagIcon class="size-2.5" />
+							<HighlightedText text={matchedTag().name} query={props.query} />
+						</span>
 					</span>
-				</span>
-			)}
+				)}
+			</Show>
 		</span>
 	</button>
 );

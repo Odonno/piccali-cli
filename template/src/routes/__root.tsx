@@ -2,52 +2,61 @@ import {
 	createRootRoute,
 	ErrorComponent,
 	Outlet,
-} from "@tanstack/react-router";
-import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
-import { useAtomValue } from "jotai";
-import { isLoadingAtom } from "@/atoms/state";
+} from "@tanstack/solid-router";
+import { TanStackRouterDevtools } from "@tanstack/solid-router-devtools";
+import { useSelector } from "@tanstack/solid-store";
+import { Match, Show, Switch } from "solid-js";
+import { isLoadingAtom, loadErrorAtom } from "@/atoms/state";
 import { AppHeader } from "@/components/AppHeader";
 import { AppSidebar } from "@/components/AppSidebar";
 import { LoadingState } from "@/components/LoadingState";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { useLoadScripts } from "@/hooks/useLoadScripts";
-import { useLoadStyles } from "@/hooks/useLoadStyles";
+import { createDocumentTitle } from "@/hooks/createDocumentTitle";
+import { createLoadScripts } from "@/hooks/createLoadScripts";
+import { createLoadStyles } from "@/hooks/createLoadStyles";
 
 const RootComponent = () => {
-	const isLoading = useAtomValue(isLoadingAtom);
+	const isLoading = useSelector(isLoadingAtom);
+	const loadError = useSelector(loadErrorAtom);
 
-	useDocumentTitle();
-	useLoadStyles();
-	useLoadScripts();
-
-	if (isLoading) {
-		return <LoadingState />;
-	}
+	createDocumentTitle();
+	createLoadStyles();
+	createLoadScripts();
 
 	return (
-		<TooltipProvider>
-			<SidebarProvider>
-				<div className="flex flex-col h-svh w-full">
-					<AppHeader />
+		<Switch>
+			{/* A failed data/metadata fetch cannot be thrown from inside the store's
+			    update, so it is rendered as the router's error component from here. */}
+			<Match when={loadError()}>
+				{(error) => <ErrorComponent error={error()} />}
+			</Match>
+			<Match when={isLoading()}>
+				<LoadingState />
+			</Match>
+			<Match when={true}>
+				<SidebarProvider>
+					<div class="flex flex-col h-svh w-full">
+						<AppHeader />
 
-					<div className="flex flex-1 min-h-0">
-						<AppSidebar />
-						<SidebarInset className="flex-1 min-w-0">
-							<ScrollArea className="h-full">
-								<main>
-									<Outlet />
-								</main>
-							</ScrollArea>
-						</SidebarInset>
+						<div class="flex flex-1 min-h-0">
+							<AppSidebar />
+							<SidebarInset class="flex-1 min-w-0">
+								<ScrollArea class="h-full">
+									<main>
+										<Outlet />
+									</main>
+								</ScrollArea>
+							</SidebarInset>
+						</div>
 					</div>
-				</div>
-			</SidebarProvider>
+				</SidebarProvider>
 
-			{import.meta.env.DEV && <TanStackRouterDevtools />}
-		</TooltipProvider>
+				<Show when={import.meta.env.DEV}>
+					<TanStackRouterDevtools />
+				</Show>
+			</Match>
+		</Switch>
 	);
 };
 

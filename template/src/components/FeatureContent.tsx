@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
-import { useAtomValue } from "jotai";
+import { Link } from "@tanstack/solid-router";
+import { useSelector } from "@tanstack/solid-store";
 import {
 	AlertCircle,
 	BookOpen,
@@ -7,8 +7,8 @@ import {
 	Layers,
 	ListChecks,
 	TriangleAlert,
-} from "lucide-react";
-import { useState } from "react";
+} from "lucide-solid";
+import { type Component, createMemo, createSignal, For, Show } from "solid-js";
 import { scenarioImprovementsAtom } from "@/atoms/scenarioImprovements";
 import { foldersAtom } from "@/atoms/state";
 import { MarkdownContent } from "@/components/MarkdownContent";
@@ -18,7 +18,7 @@ import { TableCellValue } from "@/components/TableCellValue";
 import { TagBadge } from "@/components/TagBadge";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Switch } from "@/components/ui/switch";
+import { Switch, SwitchControl, SwitchThumb } from "@/components/ui/switch";
 import {
 	Table,
 	TableBody,
@@ -40,27 +40,25 @@ type FeatureContentProps = {
 	rule?: Rule;
 };
 
-export const FeatureContent = ({
-	feature,
-	path,
-	rule,
-}: FeatureContentProps) => {
-	const folders = useAtomValue(foldersAtom);
-	const allImprovements = useAtomValue(scenarioImprovementsAtom);
+export const FeatureContent: Component<FeatureContentProps> = (props) => {
+	const folders = useSelector(foldersAtom);
+	const allImprovements = useSelector(scenarioImprovementsAtom);
 
-	const subject = rule ?? feature;
-	const scenarios = subject.scenarios ?? [];
-	const background = subject.background;
-	const tags = subject.tags ?? [];
+	const subject = createMemo(() => props.rule ?? props.feature);
+	const scenarios = createMemo(() => subject().scenarios ?? []);
+	const background = createMemo(() => subject().background);
+	const tags = createMemo(() => subject().tags ?? []);
 
 	// Feature with rules and no rule selected: show rules list
-	const hasRules = !rule && (feature.rules?.length ?? 0) > 0;
+	const hasRules = createMemo(
+		() => !props.rule && (props.feature.rules?.length ?? 0) > 0,
+	);
 
 	/**
 	 * Map of scenarioIndex → selected ExampleRowKey.
 	 * Tracks which example row is selected for each Scenario Outline.
 	 */
-	const [selectedExampleRows, setSelectedExampleRows] = useState<
+	const [selectedExampleRows, setSelectedExampleRows] = createSignal<
 		Record<number, ExampleRowKey | null>
 	>({});
 
@@ -80,135 +78,141 @@ export const FeatureContent = ({
 	};
 
 	const getRuleUrl = (ruleIndex: number): string => {
-		const rule = feature.rules?.[ruleIndex];
-		return rule ? buildRuleUrl(folders, path, feature, rule) : "/";
+		const rule = props.feature.rules?.[ruleIndex];
+		return rule
+			? buildRuleUrl(folders(), props.path, props.feature, rule)
+			: "/";
 	};
 
 	return (
-		<div className="flex flex-col gap-6 max-w-5xl mx-auto px-6 py-8">
+		<div class="flex flex-col gap-6 max-w-5xl mx-auto px-6 py-8">
 			{/* Feature/Rule header */}
-			<div className="flex flex-col gap-2">
-				<div className="flex items-center gap-2">
-					{rule ? (
-						<ListChecks className="size-5 text-primary shrink-0" />
-					) : (
-						<FileText className="size-5 text-primary shrink-0" />
-					)}
-					<span className="text-[10px] font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-						{subject.keyword}
+			<div class="flex flex-col gap-2">
+				<div class="flex items-center gap-2">
+					<Show
+						when={props.rule}
+						fallback={<FileText class="size-5 text-primary shrink-0" />}
+					>
+						<ListChecks class="size-5 text-primary shrink-0" />
+					</Show>
+					<span class="text-[10px] font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+						{subject().keyword}
 					</span>
 				</div>
-				<h2 className="text-2xl font-bold tracking-tight">{subject.name}</h2>
+				<h2 class="text-2xl font-bold tracking-tight">{subject().name}</h2>
 
-				{subject.description && (
-					<div className="text-sm text-muted-foreground">
-						<MarkdownContent content={subject.description.trim()} />
-					</div>
-				)}
+				<Show when={subject().description}>
+					{(description) => (
+						<div class="text-sm text-muted-foreground">
+							<MarkdownContent content={description().trim()} />
+						</div>
+					)}
+				</Show>
 
-				{tags.length > 0 && (
-					<div className="flex flex-wrap gap-1.5 mt-1">
-						{tags.map((tag) => (
-							<TagBadge key={tag.name} tag={tag} />
-						))}
+				<Show when={tags().length > 0}>
+					<div class="flex flex-wrap gap-1.5 mt-1">
+						<For each={tags()}>{(tag) => <TagBadge tag={tag} />}</For>
 					</div>
-				)}
+				</Show>
 			</div>
 
 			<Separator />
 
 			{/* Background */}
-			{background && (
-				<div className="flex flex-col gap-3">
-					<div className="flex items-center gap-2 text-sm font-semibold">
-						<BookOpen className="size-4 text-muted-foreground" />
-						Background
+			<Show when={background()}>
+				{(background) => (
+					<div class="flex flex-col gap-3">
+						<div class="flex items-center gap-2 text-sm font-semibold">
+							<BookOpen class="size-4 text-muted-foreground" />
+							Background
+						</div>
+						<div class="rounded-lg border bg-muted/40 px-4 py-3">
+							<StepList steps={background().steps} />
+						</div>
 					</div>
-					<div className="rounded-lg border bg-muted/40 px-4 py-3">
-						<StepList steps={background.steps} />
-					</div>
-				</div>
-			)}
+				)}
+			</Show>
 
 			{/* Rules list (feature with rules, no rule selected) */}
-			{hasRules && (
-				<div className="flex flex-col gap-3">
-					<div className="flex items-center gap-2 text-sm font-semibold">
-						<ListChecks className="size-4 text-muted-foreground" />
+			<Show when={hasRules()}>
+				<div class="flex flex-col gap-3">
+					<div class="flex items-center gap-2 text-sm font-semibold">
+						<ListChecks class="size-4 text-muted-foreground" />
 						Rules
 					</div>
-					<div className="flex flex-col gap-2">
-						{feature.rules?.map((r, ruleIdx) => {
-							const ruleScenarioCount = r.scenarios?.length ?? 0;
-							const ruleUrl = getRuleUrl(ruleIdx);
-							return (
-								<Link
-									key={r.name || r.keyword}
-									to={ruleUrl ?? "/"}
-									className="flex items-center gap-3 rounded-lg border bg-card px-4 py-3 text-left hover:bg-accent hover:text-accent-foreground transition-colors"
-								>
-									<ListChecks className="size-4 text-muted-foreground shrink-0" />
-									<span className="text-sm font-medium flex-1">
-										{r.name || r.keyword}
-									</span>
-									{ruleScenarioCount > 0 && (
-										<Badge variant="secondary" className="text-xs shrink-0">
-											{ruleScenarioCount} scenario
-											{ruleScenarioCount !== 1 ? "s" : ""}
-										</Badge>
-									)}
-								</Link>
-							);
-						})}
-					</div>
-				</div>
-			)}
-
-			{/* Scenarios (shown when rule selected, or when feature has root-level scenarios) */}
-			{(!hasRules || scenarios.length > 0) && (
-				<>
-					{/* Scenarios count */}
-					<div className="flex items-center gap-2 text-muted-foreground">
-						<Layers className="size-3.5" />
-						<span className="text-xs font-medium uppercase tracking-wider">
-							{scenarios.length} scenario{scenarios.length !== 1 ? "s" : ""}
-						</span>
-					</div>
-
-					{scenarios.length === 0 && (
-						<div className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
-							<AlertCircle className="size-8 opacity-40" />
-							<p className="text-sm">No scenarios defined in this section.</p>
-						</div>
-					)}
-
-					{scenarios.length > 0 && (
-						<div className="flex flex-col gap-4">
-							{scenarios.map((scenario, scenarioIndex) => {
-								const isOutline = isScenarioOutline(scenario);
-								const selectedKey = selectedExampleRows[scenarioIndex] ?? null;
-								const improvement = !isOutline
-									? allImprovements.find((i) => i.scenarioId === scenario.id)
-									: undefined;
-								const canJoinOutline = improvement?.outlineId !== undefined;
-								const canCreateOutline =
-									improvement !== undefined &&
-									improvement.outlineId === undefined;
-								const exampleVars =
-									isOutline && scenario.examples
-										? resolveExampleVars(scenario.examples, selectedKey)
-										: null;
+					<div class="flex flex-col gap-2">
+						<For each={props.feature.rules}>
+							{(r, ruleIdx) => {
+								const ruleScenarioCount = r.scenarios?.length ?? 0;
+								const ruleUrl = createMemo(() => getRuleUrl(ruleIdx()));
 
 								return (
-									<div
-										// biome-ignore lint/suspicious/noArrayIndexKey: required
-										key={scenarioIndex}
-										className="rounded-lg border bg-card p-4 flex flex-col gap-3"
+									<Link
+										to={ruleUrl() ?? "/"}
+										class="flex items-center gap-3 rounded-lg border bg-card px-4 py-3 text-left hover:bg-accent hover:text-accent-foreground transition-colors"
 									>
+										<ListChecks class="size-4 text-muted-foreground shrink-0" />
+										<span class="text-sm font-medium flex-1">
+											{r.name || r.keyword}
+										</span>
+										<Show when={ruleScenarioCount > 0}>
+											<Badge variant="secondary" class="text-xs shrink-0">
+												{ruleScenarioCount} scenario
+												{ruleScenarioCount !== 1 ? "s" : ""}
+											</Badge>
+										</Show>
+									</Link>
+								);
+							}}
+						</For>
+					</div>
+				</div>
+			</Show>
+
+			{/* Scenarios (shown when rule selected, or when feature has root-level scenarios) */}
+			<Show when={!hasRules() || scenarios().length > 0}>
+				{/* Scenarios count */}
+				<div class="flex items-center gap-2 text-muted-foreground">
+					<Layers class="size-3.5" />
+					<span class="text-xs font-medium uppercase tracking-wider">
+						{scenarios().length} scenario{scenarios().length !== 1 ? "s" : ""}
+					</span>
+				</div>
+
+				<Show when={scenarios().length === 0}>
+					<div class="flex flex-col items-center gap-2 py-12 text-muted-foreground">
+						<AlertCircle class="size-8 opacity-40" />
+						<p class="text-sm">No scenarios defined in this section.</p>
+					</div>
+				</Show>
+
+				<Show when={scenarios().length > 0}>
+					<div class="flex flex-col gap-4">
+						<For each={scenarios()}>
+							{(scenario, scenarioIndex) => {
+								const isOutline = isScenarioOutline(scenario);
+								const selectedKey = createMemo(
+									() => selectedExampleRows()[scenarioIndex()] ?? null,
+								);
+								const improvement = createMemo(() =>
+									isOutline
+										? undefined
+										: allImprovements().find(
+												(i) => i.scenarioId === scenario.id,
+											),
+								);
+								const exampleVars = createMemo(() =>
+									isOutline && scenario.examples
+										? resolveExampleVars(scenario.examples, selectedKey())
+										: null,
+								);
+
+								return (
+									<div class="rounded-lg border bg-card p-4 flex flex-col gap-3">
 										{/* Scenario header */}
-										<div className="flex items-start gap-2">
+										<div class="flex items-start gap-2">
 											<span
-												className={cn(
+												class={cn(
 													"text-[10px] font-mono font-semibold uppercase tracking-wider shrink-0 rounded px-1.5 py-0.5 mt-0.5",
 													isOutline
 														? "bg-muted text-muted-foreground"
@@ -217,177 +221,192 @@ export const FeatureContent = ({
 											>
 												{scenario.keyword}
 											</span>
-											<span className="text-sm font-semibold leading-snug flex-1">
+											<span class="text-sm font-semibold leading-snug flex-1">
 												<StepTextWithVars
 													text={scenario.name}
-													vars={exampleVars}
+													vars={exampleVars()}
 												/>
 											</span>
-											{(scenario.tags ?? []).length > 0 && (
-												<div className="flex flex-wrap gap-1 ml-auto">
-													{scenario.tags?.map((tag) => (
-														<TagBadge key={tag.name} tag={tag} small />
-													))}
+											<Show when={(scenario.tags ?? []).length > 0}>
+												<div class="flex flex-wrap gap-1 ml-auto">
+													<For each={scenario.tags}>
+														{(tag) => <TagBadge tag={tag} small />}
+													</For>
 												</div>
-											)}
+											</Show>
 										</div>
 
 										{/* Scenario description */}
-										{improvement ? (
-											<div className="rounded-md border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs dark:border-amber-900/70 dark:bg-amber-950/20">
-												<div className="flex items-start gap-2">
-													<TriangleAlert className="mt-0.5 size-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
-													<div className="space-y-1 min-w-0">
-														<p className="font-semibold text-amber-900 dark:text-amber-200">
-															Scenario outline improvement
-														</p>
-														{canJoinOutline ? (
-															<p className="text-amber-800/90 dark:text-amber-300/90">
-																Can be merged into an existing Scenario Outline
-																in this section.
+										<Show when={improvement()}>
+											{(improvement) => (
+												<div class="rounded-md border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs dark:border-amber-900/70 dark:bg-amber-950/20">
+													<div class="flex items-start gap-2">
+														<TriangleAlert class="mt-0.5 size-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
+														<div class="space-y-1 min-w-0">
+															<p class="font-semibold text-amber-900 dark:text-amber-200">
+																Scenario outline improvement
 															</p>
-														) : null}
-														{canCreateOutline ? (
-															<p className="text-amber-800/90 dark:text-amber-300/90">
-																Can be grouped with similar scenarios into a
-																Scenario Outline.
-															</p>
-														) : null}
+															<Show
+																when={improvement().outlineId !== undefined}
+															>
+																<p class="text-amber-800/90 dark:text-amber-300/90">
+																	Can be merged into an existing Scenario
+																	Outline in this section.
+																</p>
+															</Show>
+															<Show
+																when={improvement().outlineId === undefined}
+															>
+																<p class="text-amber-800/90 dark:text-amber-300/90">
+																	Can be grouped with similar scenarios into a
+																	Scenario Outline.
+																</p>
+															</Show>
+														</div>
 													</div>
 												</div>
-											</div>
-										) : null}
+											)}
+										</Show>
 
 										{/* Scenario description */}
-										{scenario.description ? (
-											<div className="text-xs text-muted-foreground pl-2 border-l-2 border-muted">
-												<MarkdownContent
-													content={scenario.description.trim()}
-												/>
-											</div>
-										) : null}
+										<Show when={scenario.description}>
+											{(description) => (
+												<div class="text-xs text-muted-foreground pl-2 border-l-2 border-muted">
+													<MarkdownContent content={description().trim()} />
+												</div>
+											)}
+										</Show>
 
 										{/* Scenario steps */}
-										{(scenario.steps?.length ?? 0) > 0 && (
-											<div className="rounded-md bg-muted/40 px-4 py-3">
-												<StepList steps={scenario.steps} vars={exampleVars} />
+										<Show when={(scenario.steps?.length ?? 0) > 0}>
+											<div class="rounded-md bg-muted/40 px-4 py-3">
+												<StepList steps={scenario.steps} vars={exampleVars()} />
 											</div>
-										)}
+										</Show>
 
 										{/* Examples (Scenario Outline) */}
-										{(scenario.examples?.length ?? 0) > 0 && (
-											<div className="flex flex-col gap-2 mt-1">
-												{scenario.examples?.map((ex, examplesIndex) => {
-													// Build a running row offset so "#" ids are
-													// sequential across multiple Examples blocks.
-													const priorRowCount =
-														scenario.examples
-															?.slice(0, examplesIndex)
-															.reduce(
-																(acc, e) => acc + e.table.rows.length,
-																0,
-															) ?? 0;
+										<Show when={(scenario.examples?.length ?? 0) > 0}>
+											<div class="flex flex-col gap-2 mt-1">
+												<For each={scenario.examples}>
+													{(ex, examplesIndex) => {
+														// Build a running row offset so "#" ids are
+														// sequential across multiple Examples blocks.
+														const priorRowCount = createMemo(
+															() =>
+																scenario.examples
+																	?.slice(0, examplesIndex())
+																	.reduce(
+																		(acc, e) => acc + e.table.rows.length,
+																		0,
+																	) ?? 0,
+														);
 
-													return (
-														<div
-															// biome-ignore lint/suspicious/noArrayIndexKey: required
-															key={examplesIndex}
-															className="flex flex-col gap-1"
-														>
-															<span className="text-xs font-mono text-muted-foreground uppercase tracking-widest">
-																{ex.keyword}
-																{ex.name ? `: ${ex.name}` : ""}
-															</span>
-															{(ex.tags ?? []).length > 0 && (
-																<div className="flex flex-wrap gap-1">
-																	{ex.tags?.map((tag) => (
-																		<TagBadge key={tag.name} tag={tag} small />
-																	))}
-																</div>
-															)}
-															<div className="overflow-x-auto rounded-md border text-xs">
-																<Table>
-																	<TableHeader>
-																		<TableRow>
-																			{/* # column */}
-																			<TableHead className="h-7 w-8 px-3 font-mono text-[11px] font-bold text-center">
-																				#
-																			</TableHead>
-																			{/* Preview toggle column */}
-																			<TableHead className="h-7 px-3 font-mono text-[11px] font-bold">
-																				Preview
-																			</TableHead>
-																			{/* Data columns */}
-																			{ex.table.header.map((col, ci) => (
-																				<TableHead
-																					// biome-ignore lint/suspicious/noArrayIndexKey: required
-																					key={ci}
-																					className="h-7 px-3 font-mono text-[11px] font-bold"
-																				>
-																					{col}
+														return (
+															<div class="flex flex-col gap-1">
+																<span class="text-xs font-mono text-muted-foreground uppercase tracking-widest">
+																	{ex.keyword}
+																	{ex.name ? `: ${ex.name}` : ""}
+																</span>
+																<Show when={(ex.tags ?? []).length > 0}>
+																	<div class="flex flex-wrap gap-1">
+																		<For each={ex.tags}>
+																			{(tag) => <TagBadge tag={tag} small />}
+																		</For>
+																	</div>
+																</Show>
+																<div class="overflow-x-auto rounded-md border text-xs">
+																	<Table>
+																		<TableHeader>
+																			<TableRow>
+																				{/* # column */}
+																				<TableHead class="h-7 w-8 px-3 font-mono text-[11px] font-bold text-center">
+																					#
 																				</TableHead>
-																			))}
-																		</TableRow>
-																	</TableHeader>
-																	<TableBody>
-																		{ex.table.rows.map((row, rowIndex) => {
-																			const key: ExampleRowKey = `${examplesIndex}-${rowIndex}`;
-																			const isSelected = selectedKey === key;
-																			return (
-																				<TableRow
-																					// biome-ignore lint/suspicious/noArrayIndexKey: required
-																					key={rowIndex}
-																					data-selected={isSelected}
-																					className="data-[selected=true]:bg-violet-50 dark:data-[selected=true]:bg-violet-950/30"
-																				>
-																					{/* # id */}
-																					<TableCell className="py-1.5 px-3 font-mono text-[11px] text-center text-muted-foreground">
-																						{priorRowCount + rowIndex + 1}
-																					</TableCell>
-																					{/* Preview toggle */}
-																					<TableCell className="py-1 px-3">
-																						<div className="overflow-hidden py-0.5 px-3">
-																							<Switch
-																								checked={isSelected}
-																								onCheckedChange={() =>
-																									toggleExampleRow(
-																										scenarioIndex,
-																										examplesIndex,
-																										rowIndex,
-																									)
-																								}
-																								aria-label="Preview this example row"
-																							/>
-																						</div>
-																					</TableCell>
-																					{/* Data cells */}
-																					{row.map((cell, cellIndex) => (
-																						<TableCell
-																							// biome-ignore lint/suspicious/noArrayIndexKey: required
-																							key={cellIndex}
-																							className="py-1.5 px-3 font-mono text-[11px]"
+																				{/* Preview toggle column */}
+																				<TableHead class="h-7 px-3 font-mono text-[11px] font-bold">
+																					Preview
+																				</TableHead>
+																				{/* Data columns */}
+																				<For each={ex.table.header}>
+																					{(col) => (
+																						<TableHead class="h-7 px-3 font-mono text-[11px] font-bold">
+																							{col}
+																						</TableHead>
+																					)}
+																				</For>
+																			</TableRow>
+																		</TableHeader>
+																		<TableBody>
+																			<For each={ex.table.rows}>
+																				{(row, rowIndex) => {
+																					const key = createMemo<ExampleRowKey>(
+																						() =>
+																							`${examplesIndex()}-${rowIndex()}`,
+																					);
+																					const isSelected = createMemo(
+																						() => selectedKey() === key(),
+																					);
+
+																					return (
+																						<TableRow
+																							data-selected={isSelected()}
+																							class="data-[selected=true]:bg-violet-50 dark:data-[selected=true]:bg-violet-950/30"
 																						>
-																							<TableCellValue value={cell} />
-																						</TableCell>
-																					))}
-																				</TableRow>
-																			);
-																		})}
-																	</TableBody>
-																</Table>
+																							{/* # id */}
+																							<TableCell class="py-1.5 px-3 font-mono text-[11px] text-center text-muted-foreground">
+																								{priorRowCount() +
+																									rowIndex() +
+																									1}
+																							</TableCell>
+																							{/* Preview toggle */}
+																							<TableCell class="py-1 px-3">
+																								<div class="overflow-hidden py-0.5 px-3">
+																									<Switch
+																										checked={isSelected()}
+																										onChange={() =>
+																											toggleExampleRow(
+																												scenarioIndex(),
+																												examplesIndex(),
+																												rowIndex(),
+																											)
+																										}
+																									>
+																										<SwitchControl aria-label="Preview this example row">
+																											<SwitchThumb />
+																										</SwitchControl>
+																									</Switch>
+																								</div>
+																							</TableCell>
+																							{/* Data cells */}
+																							<For each={row}>
+																								{(cell) => (
+																									<TableCell class="py-1.5 px-3 font-mono text-[11px]">
+																										<TableCellValue
+																											value={cell}
+																										/>
+																									</TableCell>
+																								)}
+																							</For>
+																						</TableRow>
+																					);
+																				}}
+																			</For>
+																		</TableBody>
+																	</Table>
+																</div>
 															</div>
-														</div>
-													);
-												})}
+														);
+													}}
+												</For>
 											</div>
-										)}
+										</Show>
 									</div>
 								);
-							})}
-						</div>
-					)}
-				</>
-			)}
+							}}
+						</For>
+					</div>
+				</Show>
+			</Show>
 		</div>
 	);
 };

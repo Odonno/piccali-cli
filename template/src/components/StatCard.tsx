@@ -1,24 +1,24 @@
-export const StatCard = ({
-	icon,
-	value,
-	label,
-	children,
-}: {
-	icon: React.ReactNode;
-	value: number;
-	label: string;
-	children?: React.ReactNode;
-}) => (
-	<div className="flex flex-col gap-4 rounded-xl border bg-card px-5 py-5">
-		<div className="size-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 text-primary">
-			{icon}
+import type { JSX, ParentProps } from "solid-js";
+import { Show } from "solid-js";
+
+export const StatCard = (
+	props: ParentProps<{ icon: JSX.Element; value: number; label: string }>,
+) => (
+	<div class="flex flex-col gap-4 rounded-xl border bg-card px-5 py-5">
+		<div class="size-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 text-primary">
+			{props.icon}
 		</div>
-		<div className="min-w-0">
-			<div className="text-3xl font-bold tabular-nums tracking-tight leading-none">
-				{value}
+		<div class="min-w-0">
+			<div class="text-3xl font-bold tabular-nums tracking-tight leading-none">
+				{props.value}
 			</div>
-			<div className="mt-2">
-				{children ?? <p className="text-sm text-muted-foreground">{label}</p>}
+			<div class="mt-2">
+				<Show
+					when={props.children}
+					fallback={<p class="text-sm text-muted-foreground">{props.label}</p>}
+				>
+					{props.children}
+				</Show>
 			</div>
 		</div>
 	</div>

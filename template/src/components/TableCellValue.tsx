@@ -1,3 +1,4 @@
+import { type Component, createMemo, Show } from "solid-js";
 import { type CellType, classifyCell } from "@/functions/cell";
 
 const CELL_STYLES: Record<CellType, string> = {
@@ -16,10 +17,15 @@ const CELL_STYLES: Record<CellType, string> = {
  * - date    → --type-date
  * - string  → --type-string
  */
-export const TableCellValue = ({ value }: { value: string }) => {
-	const type = classifyCell(value);
-	if (value.trim() === "") {
-		return <span className="text-muted-foreground/50 italic">—</span>;
-	}
-	return <span className={CELL_STYLES[type]}>{value}</span>;
+export const TableCellValue: Component<{ value: string }> = (props) => {
+	const type = createMemo(() => classifyCell(props.value));
+
+	return (
+		<Show
+			when={props.value.trim() !== ""}
+			fallback={<span class="text-muted-foreground/50 italic">—</span>}
+		>
+			<span class={CELL_STYLES[type()]}>{props.value}</span>
+		</Show>
+	);
 };

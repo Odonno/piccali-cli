@@ -1,4 +1,6 @@
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun } from "lucide-solid";
+import type { Component } from "solid-js";
+import { Dynamic } from "solid-js/web";
 import { Button } from "@/components/ui/button";
 import {
 	Tooltip,
@@ -22,43 +24,42 @@ const NEXT_LABEL: Record<Theme, string> = {
 	system: "Switch to light mode",
 };
 
-export function ModeToggle() {
+export const ModeToggle: Component = () => {
 	const { theme, setTheme } = useTheme();
 
-	const currentTheme = (
-		CYCLE.includes(theme as Theme) ? theme : "system"
-	) as Theme;
+	const currentTheme = () =>
+		(CYCLE.includes(theme() as Theme) ? theme() : "system") as Theme;
 
 	const handleClick = () => {
-		const idx = CYCLE.indexOf(currentTheme);
+		const idx = CYCLE.indexOf(currentTheme());
 		const next = CYCLE[(idx + 1) % CYCLE.length];
 		setTheme(next);
 	};
 
 	return (
-		<Tooltip>
-			<TooltipTrigger asChild>
-				<Button
-					variant="ghost"
-					size="icon"
-					onClick={handleClick}
-					aria-label={NEXT_LABEL[currentTheme]}
-					className="size-8 text-muted-foreground hover:text-foreground"
-				>
-					{currentTheme === "light" && (
-						<Sun className="size-4 transition-all" />
-					)}
-					{currentTheme === "dark" && (
-						<Moon className="size-4 transition-all" />
-					)}
-					{currentTheme === "system" && (
-						<Monitor className="size-4 transition-all" />
-					)}
-				</Button>
+		<Tooltip placement="bottom">
+			<TooltipTrigger
+				as={Button<"button">}
+				variant="ghost"
+				size="icon"
+				onClick={handleClick}
+				aria-label={NEXT_LABEL[currentTheme()]}
+				class="size-8 text-muted-foreground hover:text-foreground"
+			>
+				<Dynamic
+					component={
+						currentTheme() === "light"
+							? Sun
+							: currentTheme() === "dark"
+								? Moon
+								: Monitor
+					}
+					class="size-4 transition-all"
+				/>
 			</TooltipTrigger>
-			<TooltipContent side="bottom">
-				<p>{LABELS[currentTheme]}</p>
+			<TooltipContent>
+				<p>{LABELS[currentTheme()]}</p>
 			</TooltipContent>
 		</Tooltip>
 	);
-}
+};

@@ -1,57 +1,76 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useAtomValue } from "jotai";
+import { createFileRoute, useNavigate } from "@tanstack/solid-router";
+import { useSelector } from "@tanstack/solid-store";
+import { createEffect, createMemo, Match, Show, Switch } from "solid-js";
 import { foldersAtom } from "@/atoms/state";
 import { FeatureContent } from "@/components/FeatureContent";
 import { resolveFeatureBySlug, resolveRuleBySlug } from "@/functions/feature";
 
 const FeatureOrRulePage = () => {
-	const { _splat } = Route.useParams();
+	const params = Route.useParams();
 	const navigate = useNavigate();
 
-	const folders = useAtomValue(foldersAtom);
+	const folders = useSelector(foldersAtom);
 
-	const segments = (_splat ?? "").split("/").filter(Boolean);
+	const segments = createMemo(() =>
+		(params()._splat ?? "").split("/").filter(Boolean),
+	);
 
 	// Detect rule URL: contains "/rules/" segment
-	const rulesIdx = segments.indexOf("rules");
-	const isRulePage = rulesIdx !== -1 && rulesIdx === segments.length - 2;
+	const rulesIdx = createMemo(() => segments().indexOf("rules"));
+	const isRulePage = createMemo(
+		() => rulesIdx() !== -1 && rulesIdx() === segments().length - 2,
+	);
 
-	const featureSegments = isRulePage ? segments.slice(0, rulesIdx) : segments;
-	const ruleSlug = isRulePage ? segments[segments.length - 1] : null;
+	const featureSegments = createMemo(() =>
+		isRulePage() ? segments().slice(0, rulesIdx()) : segments(),
+	);
+	const ruleSlug = createMemo(() =>
+		isRulePage() ? segments()[segments().length - 1] : null,
+	);
 
-	const resolved = resolveFeatureBySlug(folders, featureSegments);
-
-	if (!resolved) {
-		return (
-			<div className="max-w-4xl mx-auto px-6 py-8 flex items-center justify-center h-64 text-muted-foreground">
-				Feature not found.
-			</div>
-		);
-	}
-
-	const { feature, path } = resolved;
+	const resolved = createMemo(() =>
+		resolveFeatureBySlug(folders(), featureSegments()),
+	);
 
 	// Resolve rule if on a rule page
-	const resolvedRule =
-		ruleSlug && feature ? resolveRuleBySlug(feature, ruleSlug) : null;
-
-	if (isRulePage && !resolvedRule) {
-		return (
-			<div className="max-w-4xl mx-auto px-6 py-8 flex items-center justify-center h-64 text-muted-foreground">
-				Rule not found.
-			</div>
-		);
-	}
+	const resolvedRule = createMemo(() => {
+		const slug = ruleSlug();
+		const feature = resolved()?.feature;
+		return slug && feature ? resolveRuleBySlug(feature, slug) : null;
+	});
 
 	// If this is a rule page but the URL has no /rules/ — redirect to feature
 	// (defensive: shouldn't happen but handle gracefully)
-	if (ruleSlug && !resolvedRule) {
-		navigate({ to: `/features/${featureSegments.join("/")}` });
-		return null;
-	}
+	createEffect(() => {
+		if (ruleSlug() && !resolvedRule()) {
+			navigate({ to: `/features/${featureSegments().join("/")}` });
+		}
+	});
 
 	return (
-		<FeatureContent feature={feature} path={path} rule={resolvedRule?.rule} />
+		<Switch>
+			<Match when={!resolved()}>
+				<div class="max-w-4xl mx-auto px-6 py-8 flex items-center justify-center h-64 text-muted-foreground">
+					Feature not found.
+				</div>
+			</Match>
+			<Match when={isRulePage() && !resolvedRule()}>
+				<div class="max-w-4xl mx-auto px-6 py-8 flex items-center justify-center h-64 text-muted-foreground">
+					Rule not found.
+				</div>
+			</Match>
+			<Match when={true}>
+				<Show when={resolved()} keyed>
+					{({ feature, path }) => (
+						<FeatureContent
+							feature={feature}
+							path={path}
+							rule={resolvedRule()?.rule}
+						/>
+					)}
+				</Show>
+			</Match>
+		</Switch>
 	);
 };
 

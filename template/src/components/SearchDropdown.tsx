@@ -1,6 +1,14 @@
-import { Search } from "lucide-react";
-import { useEffect, useRef } from "react";
-import { KIND_ICON, KIND_LABEL, ResultRow } from "@/components/ResultRow";
+import { Search } from "lucide-solid";
+import {
+	createEffect,
+	createMemo,
+	Index,
+	Match,
+	on,
+	Show,
+	Switch,
+} from "solid-js";
+import { KIND_LABEL, KindIcon, ResultRow } from "@/components/ResultRow";
 import type { SearchResult, SearchResultKind } from "@/types/search";
 
 type SearchDropdownProps = {
@@ -11,91 +19,98 @@ type SearchDropdownProps = {
 	onSelect: (result: SearchResult) => void;
 };
 
-export const SearchDropdown = ({
-	query,
-	results,
-	activeIndex,
-	onActivate,
-	onSelect,
-}: SearchDropdownProps) => {
-	const activeRef = useRef<HTMLDivElement>(null);
+const KINDS: SearchResultKind[] = ["feature", "scenario", "step", "tag"];
+
+export const SearchDropdown = (props: SearchDropdownProps) => {
+	let activeRef: HTMLDivElement | undefined;
 
 	// Scroll active item into view
-	// biome-ignore lint/correctness/useExhaustiveDependencies: required
-	useEffect(() => {
-		activeRef.current?.scrollIntoView({ block: "nearest" });
-	}, [activeIndex]);
-
-	if (!query.trim()) {
-		return (
-			<div className="px-4 py-8 flex flex-col items-center gap-2 text-center">
-				<Search className="size-6 text-muted-foreground/40" />
-				<p className="text-sm text-muted-foreground">
-					Search features, scenarios, steps and tags
-				</p>
-			</div>
-		);
-	}
-
-	if (results.length === 0) {
-		return (
-			<div className="px-4 py-8 flex flex-col items-center gap-2 text-center">
-				<Search className="size-6 text-muted-foreground/40" />
-				<p className="text-sm text-muted-foreground">
-					No results for{" "}
-					<span className="font-medium text-foreground">"{query}"</span>
-				</p>
-			</div>
-		);
-	}
+	createEffect(
+		on(
+			() => props.activeIndex,
+			() => activeRef?.scrollIntoView({ block: "nearest" }),
+		),
+	);
 
 	// Group results by kind for section headers
-	const groups: Array<{
-		kind: SearchResultKind;
-		items: Array<{ result: SearchResult; globalIndex: number }>;
-	}> = [];
-	const kinds: SearchResultKind[] = ["feature", "scenario", "step", "tag"];
-	for (const kind of kinds) {
-		const items = results
-			.map((r, i) => ({ result: r, globalIndex: i }))
-			.filter(({ result }) => result.kind === kind);
-		if (items.length > 0) {
-			groups.push({ kind, items });
+	const groups = createMemo(() => {
+		const list: Array<{
+			kind: SearchResultKind;
+			items: Array<{ result: SearchResult; globalIndex: number }>;
+		}> = [];
+		for (const kind of KINDS) {
+			const items = props.results
+				.map((result, globalIndex) => ({ result, globalIndex }))
+				.filter(({ result }) => result.kind === kind);
+			if (items.length > 0) {
+				list.push({ kind, items });
+			}
 		}
-	}
+		return list;
+	});
 
 	return (
-		<div role="listbox" className="py-1">
-			{groups.map((group) => (
-				<div key={group.kind}>
-					{/* Section header */}
-					<div className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60 select-none">
-						{KIND_ICON[group.kind]}
-						{KIND_LABEL[group.kind]}s
-					</div>
-
-					{group.items.map(({ result, globalIndex }) => (
-						<div
-							key={globalIndex}
-							ref={globalIndex === activeIndex ? activeRef : undefined}
-						>
-							<ResultRow
-								result={result}
-								query={query}
-								isActive={globalIndex === activeIndex}
-								onMouseEnter={() => onActivate(globalIndex)}
-								onClick={() => onSelect(result)}
-							/>
-						</div>
-					))}
+		<Switch>
+			<Match when={!props.query.trim()}>
+				<div class="px-4 py-8 flex flex-col items-center gap-2 text-center">
+					<Search class="size-6 text-muted-foreground/40" />
+					<p class="text-sm text-muted-foreground">
+						Search features, scenarios, steps and tags
+					</p>
 				</div>
-			))}
+			</Match>
+			<Match when={props.results.length === 0}>
+				<div class="px-4 py-8 flex flex-col items-center gap-2 text-center">
+					<Search class="size-6 text-muted-foreground/40" />
+					<p class="text-sm text-muted-foreground">
+						No results for{" "}
+						<span class="font-medium text-foreground">"{props.query}"</span>
+					</p>
+				</div>
+			</Match>
+			<Match when={true}>
+				<div role="listbox" class="py-1">
+					<Index each={groups()}>
+						{(group) => (
+							<div>
+								{/* Section header */}
+								<div class="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60 select-none">
+									<KindIcon kind={group().kind} />
+									{KIND_LABEL[group().kind]}s
+								</div>
 
-			{results.length >= 50 && (
-				<p className="px-3 py-2 text-[11px] text-muted-foreground border-t mt-1">
-					Showing first 50 results — refine your query for more precision
-				</p>
-			)}
-		</div>
+								<Index each={group().items}>
+									{(item) => (
+										<div
+											ref={(el) => {
+												if (item().globalIndex === props.activeIndex) {
+													activeRef = el;
+												}
+											}}
+										>
+											<ResultRow
+												result={item().result}
+												query={props.query}
+												isActive={item().globalIndex === props.activeIndex}
+												onMouseEnter={() =>
+													props.onActivate(item().globalIndex)
+												}
+												onClick={() => props.onSelect(item().result)}
+											/>
+										</div>
+									)}
+								</Index>
+							</div>
+						)}
+					</Index>
+
+					<Show when={props.results.length >= 50}>
+						<p class="px-3 py-2 text-[11px] text-muted-foreground border-t mt-1">
+							Showing first 50 results — refine your query for more precision
+						</p>
+					</Show>
+				</div>
+			</Match>
+		</Switch>
 	);
 };

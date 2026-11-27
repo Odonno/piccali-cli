@@ -1,8 +1,14 @@
-import { useHotkey } from "@tanstack/react-hotkeys";
-import { useNavigate } from "@tanstack/react-router";
-import { useAtom, useAtomValue } from "jotai";
-import { Search, X } from "lucide-react";
-import { type KeyboardEvent, useCallback, useEffect, useRef } from "react";
+import { createHotkey } from "@tanstack/solid-hotkeys";
+import { useNavigate } from "@tanstack/solid-router";
+import { useAtom, useSelector } from "@tanstack/solid-store";
+import { Search, X } from "lucide-solid";
+import {
+	type Component,
+	createEffect,
+	createMemo,
+	onCleanup,
+	Show,
+} from "solid-js";
 import {
 	searchActiveIndexAtom,
 	searchIsOpenAtom,
@@ -21,171 +27,171 @@ import { cn } from "@/lib/utils";
 import type { SelectedFeature } from "@/types/navigation";
 import type { SearchResult } from "@/types/search";
 
-export const SearchBar = () => {
+export const SearchBar: Component = () => {
 	const [query, setQuery] = useAtom(searchQueryAtom);
 	const [isOpen, setIsOpen] = useAtom(searchIsOpenAtom);
 	const [activeIndex, setActiveIndex] = useAtom(searchActiveIndexAtom);
 
-	const folders = useAtomValue(foldersAtom);
+	const folders = useSelector(foldersAtom);
 
 	const navigate = useNavigate();
 
-	const inputRef = useRef<HTMLInputElement>(null);
-	const containerRef = useRef<HTMLDivElement>(null);
+	let inputRef: HTMLInputElement | undefined;
+	let containerRef: HTMLDivElement | undefined;
 
-	const results = searchData(folders, query);
+	const results = createMemo(() => searchData(folders(), query()));
 
 	// Close on outside click
-	useEffect(() => {
+	createEffect(() => {
 		const handlePointerDown = (e: PointerEvent) => {
-			if (
-				containerRef.current &&
-				!containerRef.current.contains(e.target as Node)
-			) {
+			if (containerRef && !containerRef.contains(e.target as Node)) {
 				setIsOpen(false);
 			}
 		};
 		document.addEventListener("pointerdown", handlePointerDown);
-		return () => document.removeEventListener("pointerdown", handlePointerDown);
-	}, [setIsOpen]);
+		onCleanup(() =>
+			document.removeEventListener("pointerdown", handlePointerDown),
+		);
+	});
 
-	useHotkey(
+	createHotkey(
 		"Mod+K",
 		() => {
-			inputRef.current?.focus();
-			inputRef.current?.select();
+			inputRef?.focus();
+			inputRef?.select();
 			setIsOpen(true);
 		},
 		{ preventDefault: true },
 	);
 
-	const handleSelectResult = useCallback(
-		(selection: SelectedFeature) => {
-			const feature = resolveFeature(
-				folders,
-				selection.path.folderPath,
-				selection.path.featureIndex,
-			);
-			if (!feature) {
+	const handleSelectResult = (selection: SelectedFeature) => {
+		const feature = resolveFeature(
+			folders(),
+			selection.path.folderPath,
+			selection.path.featureIndex,
+		);
+		if (!feature) {
+			return;
+		}
+
+		if (selection.type === "rule") {
+			const rule = feature.rules?.[selection.ruleIndex];
+			if (rule) {
+				navigate({
+					to: buildRuleUrl(folders(), selection.path, feature, rule),
+				});
 				return;
 			}
+		}
 
-			if (selection.type === "rule") {
-				const rule = feature.rules?.[selection.ruleIndex];
-				if (rule) {
-					navigate({
-						to: buildRuleUrl(folders, selection.path, feature, rule),
-					});
-					return;
-				}
-			}
+		navigate({ to: buildFeatureUrl(folders(), selection.path) });
+	};
 
-			navigate({ to: buildFeatureUrl(folders, selection.path) });
-		},
-		[folders, navigate],
-	);
+	const handleSelect = (result: SearchResult) => {
+		handleSelectResult(result.selection);
+		setIsOpen(false);
+		setQuery("");
+		inputRef?.blur();
+	};
 
-	const handleSelect = useCallback(
-		(result: SearchResult) => {
-			handleSelectResult(result.selection);
-			setIsOpen(false);
-			setQuery("");
-			inputRef.current?.blur();
-		},
-		[handleSelectResult, setIsOpen, setQuery],
-	);
-
-	const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-		if (!isOpen) {
+	const handleKeyDown = (
+		e: KeyboardEvent & { currentTarget: HTMLInputElement; target: Element },
+	) => {
+		if (!isOpen()) {
 			return;
 		}
 
 		switch (e.key) {
 			case "ArrowDown":
 				e.preventDefault();
-				setActiveIndex((i) => Math.min(i + 1, results.length - 1));
+				setActiveIndex((i) => Math.min(i + 1, results().length - 1));
 				break;
 			case "ArrowUp":
 				e.preventDefault();
 				setActiveIndex((i) => Math.max(i - 1, 0));
 				break;
-			case "Enter":
+			case "Enter": {
 				e.preventDefault();
-				if (results[activeIndex]) {
-					handleSelect(results[activeIndex]);
+				const result = results()[activeIndex()];
+				if (result) {
+					handleSelect(result);
 				}
 				break;
+			}
 			case "Escape":
 				e.preventDefault();
 				setIsOpen(false);
-				inputRef.current?.blur();
+				inputRef?.blur();
 				break;
 		}
 	};
 
 	const handleClear = () => {
 		setQuery("");
-		inputRef.current?.focus();
+		inputRef?.focus();
 		setIsOpen(true);
 	};
 
 	return (
-		<div ref={containerRef} className="relative flex-1 max-w-xl mx-2">
+		<div ref={containerRef} class="relative flex-1 max-w-xl mx-2">
 			{/* Input */}
 			<div
-				className={cn(
+				class={cn(
 					"flex items-center gap-2.5 rounded-lg border bg-muted/40 px-3.5 h-9",
 					"transition-shadow duration-150",
-					isOpen
+					isOpen()
 						? "ring-2 ring-ring ring-offset-1 border-ring/50"
 						: "hover:border-border/80",
 				)}
 			>
-				<Search className="size-3.5 text-muted-foreground/60 shrink-0" />
+				<Search class="size-3.5 text-muted-foreground/60 shrink-0" />
 				<input
 					ref={inputRef}
 					type="text"
 					role="combobox"
-					aria-expanded={isOpen}
+					aria-expanded={isOpen()}
 					aria-controls="search-results-listbox"
 					aria-autocomplete="list"
 					aria-activedescendant={
-						isOpen && results[activeIndex]
-							? `search-result-${activeIndex}`
+						isOpen() && results()[activeIndex()]
+							? `search-result-${activeIndex()}`
 							: undefined
 					}
 					placeholder="Search features, scenarios, steps..."
-					value={query}
-					onChange={(e) => {
-						setQuery(e.target.value);
+					value={query()}
+					onInput={(e) => {
+						setQuery(e.currentTarget.value);
 						setActiveIndex(0);
 						setIsOpen(true);
 					}}
 					onFocus={() => setIsOpen(true)}
 					onKeyDown={handleKeyDown}
-					className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/50 min-w-0"
+					class="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/50 min-w-0"
 				/>
-				{query ? (
+				<Show
+					when={query()}
+					fallback={
+						<KbdGroup class="select-none">
+							<Kbd>⌘ + K</Kbd>
+						</KbdGroup>
+					}
+				>
 					<button
 						type="button"
 						onClick={handleClear}
-						className="text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+						class="text-muted-foreground/50 hover:text-muted-foreground transition-colors"
 						aria-label="Clear search"
 					>
-						<X className="size-3.5" />
+						<X class="size-3.5" />
 					</button>
-				) : (
-					<KbdGroup className="select-none">
-						<Kbd>⌘ + K</Kbd>
-					</KbdGroup>
-				)}
+				</Show>
 			</div>
 
 			{/* Results dropdown */}
-			{isOpen && (
+			<Show when={isOpen()}>
 				<div
 					id="search-results-listbox"
-					className={cn(
+					class={cn(
 						"absolute top-full left-0 right-0 mt-1.5 z-50",
 						"bg-popover text-popover-foreground rounded-md border shadow-lg",
 						"max-h-[420px] overflow-y-auto",
@@ -194,14 +200,14 @@ export const SearchBar = () => {
 					)}
 				>
 					<SearchDropdown
-						query={query}
-						results={results}
-						activeIndex={activeIndex}
+						query={query()}
+						results={results()}
+						activeIndex={activeIndex()}
 						onActivate={setActiveIndex}
 						onSelect={handleSelect}
 					/>
 				</div>
-			)}
+			</Show>
 		</div>
 	);
 };
