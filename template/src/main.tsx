@@ -1,6 +1,5 @@
-import { createRouter, RouterProvider } from "@tanstack/react-router";
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRouter, RouterProvider } from "@tanstack/solid-router";
+import { render } from "solid-js/web";
 import "./index.css";
 import { ThemeProvider } from "@/context/ThemeProvider.tsx";
 import { routeTree } from "./routeTree.gen";
@@ -13,17 +12,19 @@ const router = createRouter({
 	basepath,
 });
 
-declare module "@tanstack/react-router" {
+declare module "@tanstack/solid-router" {
 	interface Register {
 		router: typeof router;
 	}
 }
 
 // biome-ignore lint/style/noNonNullAssertion: should exist
-createRoot(document.getElementById("root")!).render(
-	<StrictMode>
+const root = document.getElementById("root")!;
+render(
+	() => (
 		<ThemeProvider>
 			<RouterProvider router={router} />
 		</ThemeProvider>
-	</StrictMode>,
+	),
+	root,
 );
