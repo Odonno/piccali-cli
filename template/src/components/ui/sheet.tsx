@@ -1,135 +1,188 @@
-import { XIcon } from "lucide-react";
-import { Dialog as SheetPrimitive } from "radix-ui";
-import type * as React from "react";
-import { Button } from "@/components/ui/button";
+import * as SheetPrimitive from "@kobalte/core/dialog";
+import type { PolymorphicProps } from "@kobalte/core/polymorphic";
+import { cva, type VariantProps } from "class-variance-authority";
+import type { Component, ComponentProps, JSX, ValidComponent } from "solid-js";
+import { splitProps } from "solid-js";
+
 import { cn } from "@/lib/utils";
 
-function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
-	return <SheetPrimitive.Root data-slot="sheet" {...props} />;
-}
+const Sheet = SheetPrimitive.Root;
+const SheetTrigger = SheetPrimitive.Trigger;
+const SheetClose = SheetPrimitive.CloseButton;
 
-function SheetTrigger({
-	...props
-}: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
-	return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />;
-}
+const portalVariants = cva("fixed inset-0 z-50 flex", {
+	variants: {
+		position: {
+			top: "items-start",
+			bottom: "items-end",
+			left: "justify-start",
+			right: "justify-end",
+		},
+	},
+	defaultVariants: { position: "right" },
+});
 
-function SheetClose({
-	...props
-}: React.ComponentProps<typeof SheetPrimitive.Close>) {
-	return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
-}
+type PortalProps = SheetPrimitive.DialogPortalProps &
+	VariantProps<typeof portalVariants>;
 
-function SheetPortal({
-	...props
-}: React.ComponentProps<typeof SheetPrimitive.Portal>) {
-	return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
-}
+const SheetPortal: Component<PortalProps> = (props) => {
+	const [local, others] = splitProps(props, ["position", "children"]);
+	return (
+		<SheetPrimitive.Portal {...others}>
+			<div class={portalVariants({ position: local.position })}>
+				{local.children}
+			</div>
+		</SheetPrimitive.Portal>
+	);
+};
 
-function SheetOverlay({
-	className,
-	...props
-}: React.ComponentProps<typeof SheetPrimitive.Overlay>) {
+type DialogOverlayProps<T extends ValidComponent = "div"> =
+	SheetPrimitive.DialogOverlayProps<T> & {
+		class?: string | undefined;
+	};
+
+const SheetOverlay = <T extends ValidComponent = "div">(
+	props: PolymorphicProps<T, DialogOverlayProps<T>>,
+) => {
+	const [local, others] = splitProps(props as DialogOverlayProps, ["class"]);
 	return (
 		<SheetPrimitive.Overlay
-			data-slot="sheet-overlay"
-			className={cn(
-				"fixed inset-0 z-50 bg-black/80 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
-				className,
+			class={cn(
+				"fixed inset-0 z-50 bg-black/80 data-[expanded=]:animate-in data-[closed=]:animate-out data-[closed=]:fade-out-0 data-[expanded=]:fade-in-0",
+				local.class,
 			)}
-			{...props}
+			{...others}
 		/>
 	);
-}
+};
 
-function SheetContent({
-	className,
-	children,
-	side = "right",
-	showCloseButton = true,
-	...props
-}: React.ComponentProps<typeof SheetPrimitive.Content> & {
-	side?: "top" | "right" | "bottom" | "left";
-	showCloseButton?: boolean;
-}) {
+const sheetVariants = cva(
+	"fixed z-50 gap-4 bg-background p-6 shadow-lg transition ease-in-out data-[closed=]:duration-300 data-[expanded=]:duration-500 data-[expanded=]:animate-in data-[closed=]:animate-out",
+	{
+		variants: {
+			position: {
+				top: "inset-x-0 top-0 border-b data-[closed=]:slide-out-to-top data-[expanded=]:slide-in-from-top",
+				bottom:
+					"inset-x-0 bottom-0 border-t data-[closed=]:slide-out-to-bottom data-[expanded=]:slide-in-from-bottom",
+				left: "inset-y-0 left-0 h-full w-3/4 border-r data-[closed=]:slide-out-to-left data-[expanded=]:slide-in-from-left sm:max-w-sm",
+				right:
+					"inset-y-0 right-0 h-full w-3/4 border-l data-[closed=]:slide-out-to-right data-[expanded=]:slide-in-from-right sm:max-w-sm",
+			},
+		},
+		defaultVariants: {
+			position: "right",
+		},
+	},
+);
+
+type DialogContentProps<T extends ValidComponent = "div"> =
+	SheetPrimitive.DialogContentProps<T> &
+		VariantProps<typeof sheetVariants> & {
+			class?: string | undefined;
+			children?: JSX.Element;
+		};
+
+const SheetContent = <T extends ValidComponent = "div">(
+	props: PolymorphicProps<T, DialogContentProps<T>>,
+) => {
+	const [local, others] = splitProps(props as DialogContentProps, [
+		"position",
+		"class",
+		"children",
+	]);
 	return (
-		<SheetPortal>
+		<SheetPortal position={local.position}>
 			<SheetOverlay />
 			<SheetPrimitive.Content
-				data-slot="sheet-content"
-				data-side={side}
-				className={cn(
-					"fixed z-50 flex flex-col bg-popover bg-clip-padding text-xs/relaxed text-popover-foreground shadow-lg transition duration-200 ease-in-out data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-[side=bottom]:data-open:slide-in-from-bottom-10 data-[side=left]:data-open:slide-in-from-left-10 data-[side=right]:data-open:slide-in-from-right-10 data-[side=top]:data-open:slide-in-from-top-10 data-closed:animate-out data-closed:fade-out-0 data-[side=bottom]:data-closed:slide-out-to-bottom-10 data-[side=left]:data-closed:slide-out-to-left-10 data-[side=right]:data-closed:slide-out-to-right-10 data-[side=top]:data-closed:slide-out-to-top-10",
-					className,
+				class={cn(
+					sheetVariants({ position: local.position }),
+					local.class,
+					"max-h-screen overflow-y-auto",
 				)}
-				{...props}
+				{...others}
 			>
-				{children}
-				{showCloseButton && (
-					<SheetPrimitive.Close data-slot="sheet-close" asChild>
-						<Button
-							variant="ghost"
-							className="absolute top-4 right-4"
-							size="icon-sm"
-						>
-							<XIcon />
-							<span className="sr-only">Close</span>
-						</Button>
-					</SheetPrimitive.Close>
-				)}
+				{local.children}
+				<SheetPrimitive.CloseButton class="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
+					<svg
+						aria-hidden="true"
+						xmlns="http://www.w3.org/2000/svg"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						class="size-4"
+					>
+						<path d="M18 6l-12 12" />
+						<path d="M6 6l12 12" />
+					</svg>
+					<span class="sr-only">Close</span>
+				</SheetPrimitive.CloseButton>
 			</SheetPrimitive.Content>
 		</SheetPortal>
 	);
-}
+};
 
-function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
+const SheetHeader: Component<ComponentProps<"div">> = (props) => {
+	const [local, others] = splitProps(props, ["class"]);
 	return (
 		<div
-			data-slot="sheet-header"
-			className={cn("flex flex-col gap-1.5 p-6", className)}
-			{...props}
+			class={cn(
+				"flex flex-col space-y-2 text-center sm:text-left",
+				local.class,
+			)}
+			{...others}
 		/>
 	);
-}
+};
 
-function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
+const SheetFooter: Component<ComponentProps<"div">> = (props) => {
+	const [local, others] = splitProps(props, ["class"]);
 	return (
 		<div
-			data-slot="sheet-footer"
-			className={cn("mt-auto flex flex-col gap-2 p-6", className)}
-			{...props}
+			class={cn(
+				"flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
+				local.class,
+			)}
+			{...others}
 		/>
 	);
-}
+};
 
-function SheetTitle({
-	className,
-	...props
-}: React.ComponentProps<typeof SheetPrimitive.Title>) {
+type DialogTitleProps<T extends ValidComponent = "h2"> =
+	SheetPrimitive.DialogTitleProps<T> & {
+		class?: string | undefined;
+	};
+
+const SheetTitle = <T extends ValidComponent = "h2">(
+	props: PolymorphicProps<T, DialogTitleProps<T>>,
+) => {
+	const [local, others] = splitProps(props as DialogTitleProps, ["class"]);
 	return (
 		<SheetPrimitive.Title
-			data-slot="sheet-title"
-			className={cn(
-				"font-heading text-sm font-medium text-foreground",
-				className,
-			)}
-			{...props}
+			class={cn("text-lg font-semibold text-foreground", local.class)}
+			{...others}
 		/>
 	);
-}
+};
 
-function SheetDescription({
-	className,
-	...props
-}: React.ComponentProps<typeof SheetPrimitive.Description>) {
+type DialogDescriptionProps<T extends ValidComponent = "p"> =
+	SheetPrimitive.DialogDescriptionProps<T> & { class?: string | undefined };
+
+const SheetDescription = <T extends ValidComponent = "p">(
+	props: PolymorphicProps<T, DialogDescriptionProps<T>>,
+) => {
+	const [local, others] = splitProps(props as DialogDescriptionProps, [
+		"class",
+	]);
 	return (
 		<SheetPrimitive.Description
-			data-slot="sheet-description"
-			className={cn("text-xs/relaxed text-muted-foreground", className)}
-			{...props}
+			class={cn("text-sm text-muted-foreground", local.class)}
+			{...others}
 		/>
 	);
-}
+};
 
 export {
 	Sheet,

@@ -1,195 +1,198 @@
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
-import { Select as SelectPrimitive } from "radix-ui";
-import type * as React from "react";
+import type { PolymorphicProps } from "@kobalte/core/polymorphic";
+import * as SelectPrimitive from "@kobalte/core/select";
+import { cva } from "class-variance-authority";
+import type { JSX, ValidComponent } from "solid-js";
+import { splitProps } from "solid-js";
+
 import { cn } from "@/lib/utils";
 
-function Select({
-	...props
-}: React.ComponentProps<typeof SelectPrimitive.Root>) {
-	return <SelectPrimitive.Root data-slot="select" {...props} />;
-}
+const Select = SelectPrimitive.Root;
+const SelectValue = SelectPrimitive.Value;
+const SelectHiddenSelect = SelectPrimitive.HiddenSelect;
 
-function SelectGroup({
-	className,
-	...props
-}: React.ComponentProps<typeof SelectPrimitive.Group>) {
-	return (
-		<SelectPrimitive.Group
-			data-slot="select-group"
-			className={cn("scroll-my-1 p-1", className)}
-			{...props}
-		/>
-	);
-}
+type SelectTriggerProps<T extends ValidComponent = "button"> =
+	SelectPrimitive.SelectTriggerProps<T> & {
+		class?: string | undefined;
+		children?: JSX.Element;
+	};
 
-function SelectValue({
-	...props
-}: React.ComponentProps<typeof SelectPrimitive.Value>) {
-	return <SelectPrimitive.Value data-slot="select-value" {...props} />;
-}
-
-function SelectTrigger({
-	className,
-	size = "default",
-	children,
-	...props
-}: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
-	size?: "sm" | "default";
-}) {
+const SelectTrigger = <T extends ValidComponent = "button">(
+	props: PolymorphicProps<T, SelectTriggerProps<T>>,
+) => {
+	const [local, others] = splitProps(props as SelectTriggerProps, [
+		"class",
+		"children",
+	]);
 	return (
 		<SelectPrimitive.Trigger
-			data-slot="select-trigger"
-			data-size={size}
-			className={cn(
-				"flex w-fit items-center justify-between gap-1.5 rounded-md border border-input bg-input/20 px-2 py-1.5 text-xs/relaxed whitespace-nowrap transition-colors outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-7 data-[size=sm]:h-6 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
-				className,
+			class={cn(
+				"flex h-10 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+				local.class,
 			)}
-			{...props}
+			{...others}
 		>
-			{children}
-			<SelectPrimitive.Icon asChild>
-				<ChevronDownIcon className="pointer-events-none size-3.5 text-muted-foreground" />
+			{local.children}
+			<SelectPrimitive.Icon
+				as="svg"
+				xmlns="http://www.w3.org/2000/svg"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				class="size-4 opacity-50"
+			>
+				<path d="M8 9l4 -4l4 4" />
+				<path d="M16 15l-4 4l-4 -4" />
 			</SelectPrimitive.Icon>
 		</SelectPrimitive.Trigger>
 	);
-}
+};
 
-function SelectContent({
-	className,
-	children,
-	position = "item-aligned",
-	align = "center",
-	...props
-}: React.ComponentProps<typeof SelectPrimitive.Content>) {
+type SelectContentProps<T extends ValidComponent = "div"> =
+	SelectPrimitive.SelectContentProps<T> & { class?: string | undefined };
+
+const SelectContent = <T extends ValidComponent = "div">(
+	props: PolymorphicProps<T, SelectContentProps<T>>,
+) => {
+	const [local, others] = splitProps(props as SelectContentProps, ["class"]);
 	return (
 		<SelectPrimitive.Portal>
 			<SelectPrimitive.Content
-				data-slot="select-content"
-				data-align-trigger={position === "item-aligned"}
-				className={cn(
-					"z-[250] max-h-(--radix-select-content-available-height) min-w-32 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 animate-none! relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-item]:focus:bg-foreground/10 **:data-[slot$=-item]:data-highlighted:bg-foreground/10 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:focus:bg-foreground/10 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:focus:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground!",
-					position === "popper" &&
-						"data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
-					className,
+				class={cn(
+					"relative z-50 min-w-32 overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md animate-in fade-in-80",
+					local.class,
 				)}
-				position={position}
-				align={align}
-				{...props}
+				{...others}
 			>
-				<SelectScrollUpButton />
-				<SelectPrimitive.Viewport
-					data-position={position}
-					className={cn(
-						"data-[position=popper]:h-(--radix-select-trigger-height) data-[position=popper]:w-full data-[position=popper]:min-w-(--radix-select-trigger-width)",
-						position === "popper" && "",
-					)}
-				>
-					{children}
-				</SelectPrimitive.Viewport>
-				<SelectScrollDownButton />
+				<SelectPrimitive.Listbox class="m-0 p-1" />
 			</SelectPrimitive.Content>
 		</SelectPrimitive.Portal>
 	);
-}
+};
 
-function SelectLabel({
-	className,
-	...props
-}: React.ComponentProps<typeof SelectPrimitive.Label>) {
-	return (
-		<SelectPrimitive.Label
-			data-slot="select-label"
-			className={cn("px-2 py-1.5 text-xs text-muted-foreground", className)}
-			{...props}
-		/>
-	);
-}
+type SelectItemProps<T extends ValidComponent = "li"> =
+	SelectPrimitive.SelectItemProps<T> & {
+		class?: string | undefined;
+		children?: JSX.Element;
+	};
 
-function SelectItem({
-	className,
-	children,
-	...props
-}: React.ComponentProps<typeof SelectPrimitive.Item>) {
+const SelectItem = <T extends ValidComponent = "li">(
+	props: PolymorphicProps<T, SelectItemProps<T>>,
+) => {
+	const [local, others] = splitProps(props as SelectItemProps, [
+		"class",
+		"children",
+	]);
 	return (
 		<SelectPrimitive.Item
-			data-slot="select-item"
-			className={cn(
-				"relative flex min-h-7 w-full cursor-default items-center gap-2 rounded-md px-2 py-1 text-xs/relaxed outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
-				className,
+			class={cn(
+				"relative mt-0 flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+				local.class,
 			)}
-			{...props}
+			{...others}
 		>
-			<span className="pointer-events-none absolute right-2 flex items-center justify-center">
-				<SelectPrimitive.ItemIndicator>
-					<CheckIcon className="pointer-events-none" />
-				</SelectPrimitive.ItemIndicator>
-			</span>
-			<SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+			<SelectPrimitive.ItemIndicator class="absolute right-2 flex size-3.5 items-center justify-center">
+				<svg
+					aria-hidden="true"
+					xmlns="http://www.w3.org/2000/svg"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					class="size-4"
+				>
+					<path stroke="none" d="M0 0h24v24H0z" fill="none" />
+					<path d="M5 12l5 5l10 -10" />
+				</svg>
+			</SelectPrimitive.ItemIndicator>
+			<SelectPrimitive.ItemLabel>{local.children}</SelectPrimitive.ItemLabel>
 		</SelectPrimitive.Item>
 	);
-}
+};
 
-function SelectSeparator({
-	className,
-	...props
-}: React.ComponentProps<typeof SelectPrimitive.Separator>) {
+const labelVariants = cva(
+	"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+	{
+		variants: {
+			variant: {
+				label: "data-[invalid]:text-destructive",
+				description: "font-normal text-muted-foreground",
+				error: "text-xs text-destructive",
+			},
+		},
+		defaultVariants: {
+			variant: "label",
+		},
+	},
+);
+
+type SelectLabelProps<T extends ValidComponent = "label"> =
+	SelectPrimitive.SelectLabelProps<T> & {
+		class?: string | undefined;
+	};
+
+const SelectLabel = <T extends ValidComponent = "label">(
+	props: PolymorphicProps<T, SelectLabelProps<T>>,
+) => {
+	const [local, others] = splitProps(props as SelectLabelProps, ["class"]);
 	return (
-		<SelectPrimitive.Separator
-			data-slot="select-separator"
-			className={cn(
-				"pointer-events-none -mx-1 my-1 h-px bg-border/50",
-				className,
-			)}
-			{...props}
+		<SelectPrimitive.Label
+			class={cn(labelVariants(), local.class)}
+			{...others}
 		/>
 	);
-}
+};
 
-function SelectScrollUpButton({
-	className,
-	...props
-}: React.ComponentProps<typeof SelectPrimitive.ScrollUpButton>) {
-	return (
-		<SelectPrimitive.ScrollUpButton
-			data-slot="select-scroll-up-button"
-			className={cn(
-				"z-10 flex cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-3.5",
-				className,
-			)}
-			{...props}
-		>
-			<ChevronUpIcon />
-		</SelectPrimitive.ScrollUpButton>
-	);
-}
+type SelectDescriptionProps<T extends ValidComponent = "div"> =
+	SelectPrimitive.SelectDescriptionProps<T> & {
+		class?: string | undefined;
+	};
 
-function SelectScrollDownButton({
-	className,
-	...props
-}: React.ComponentProps<typeof SelectPrimitive.ScrollDownButton>) {
+const SelectDescription = <T extends ValidComponent = "div">(
+	props: PolymorphicProps<T, SelectDescriptionProps<T>>,
+) => {
+	const [local, others] = splitProps(props as SelectDescriptionProps, [
+		"class",
+	]);
 	return (
-		<SelectPrimitive.ScrollDownButton
-			data-slot="select-scroll-down-button"
-			className={cn(
-				"z-10 flex cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-3.5",
-				className,
-			)}
-			{...props}
-		>
-			<ChevronDownIcon />
-		</SelectPrimitive.ScrollDownButton>
+		<SelectPrimitive.Description
+			class={cn(labelVariants({ variant: "description" }), local.class)}
+			{...others}
+		/>
 	);
-}
+};
+
+type SelectErrorMessageProps<T extends ValidComponent = "div"> =
+	SelectPrimitive.SelectErrorMessageProps<T> & {
+		class?: string | undefined;
+	};
+
+const SelectErrorMessage = <T extends ValidComponent = "div">(
+	props: PolymorphicProps<T, SelectErrorMessageProps<T>>,
+) => {
+	const [local, others] = splitProps(props as SelectErrorMessageProps, [
+		"class",
+	]);
+	return (
+		<SelectPrimitive.ErrorMessage
+			class={cn(labelVariants({ variant: "error" }), local.class)}
+			{...others}
+		/>
+	);
+};
 
 export {
 	Select,
 	SelectContent,
-	SelectGroup,
+	SelectDescription,
+	SelectErrorMessage,
+	SelectHiddenSelect,
 	SelectItem,
 	SelectLabel,
-	SelectScrollDownButton,
-	SelectScrollUpButton,
-	SelectSeparator,
 	SelectTrigger,
 	SelectValue,
 };
