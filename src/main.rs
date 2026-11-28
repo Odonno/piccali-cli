@@ -71,6 +71,14 @@ fn run() -> Result<()> {
         }
     }
 
+    // --self-contained is only supported for HTML output
+    if cli.self_contained {
+        match &cli.format {
+            Some(Format::Html) => {}
+            _ => bail!("--self-contained is only supported with --format html."),
+        }
+    }
+
     // Validate that --tag-prefix and --tag-url-template are always paired
     if cli.tag_prefix.len() != cli.tag_url_template.len() {
         bail!(
@@ -145,19 +153,34 @@ fn run() -> Result<()> {
             }
             let output_path = cli.output.as_deref().unwrap_or(".");
             let output_dir = std::path::Path::new(output_path);
-            format::format_html(
-                &document,
-                output_dir,
-                title,
-                &image_refs,
-                &asset_refs,
-                &format::HtmlOptions {
-                    base_url: cli.base_url.as_deref(),
-                    lang: cli.lang.as_deref(),
-                    features: &features,
-                },
-            )?;
-            println!("HTML site written to {output_path}");
+            let options = format::HtmlOptions {
+                base_url: cli.base_url.as_deref(),
+                lang: cli.lang.as_deref(),
+                features: &features,
+            };
+            if cli.self_contained {
+                format::format_html_self_contained(
+                    &document,
+                    output_dir,
+                    title,
+                    &image_refs,
+                    &options,
+                )?;
+                println!(
+                    "Self-contained HTML written to {}",
+                    output_dir.join("index.html").display()
+                );
+            } else {
+                format::format_html(
+                    &document,
+                    output_dir,
+                    title,
+                    &image_refs,
+                    &asset_refs,
+                    &options,
+                )?;
+                println!("HTML site written to {output_path}");
+            }
         }
         Some(Format::Markdown) => {
             if cli.dry_run {

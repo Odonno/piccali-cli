@@ -112,6 +112,11 @@ pub struct Cli {
     #[arg(long)]
     pub base_url: Option<String>,
 
+    /// Write one self-contained index.html (scripts, styles, fonts, data and images inlined) that can be opened directly from disk, without a web server.
+    /// Only supported with --format html.
+    #[arg(long, conflicts_with_all = ["base_url", "assets"])]
+    pub self_contained: bool,
+
     /// Language code to set as the `lang` attribute on the `<html>` element
     /// (e.g. "en", "fr"). Only supported with --format html.
     #[arg(long)]

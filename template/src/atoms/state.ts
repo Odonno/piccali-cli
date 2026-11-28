@@ -1,21 +1,20 @@
 import { createAsyncAtom, createAtom } from "@tanstack/store";
 import * as v from "valibot";
 import { isScenarioOutline } from "@/functions/scenario";
+import { loadJson } from "@/functions/loadJson";
 import { collectFeatures, collectScenarios } from "@/functions/state";
 import { collectUniqueSteps } from "@/functions/steps";
 import { DataSchema, type PiccaliData } from "@/schemas/data";
 import { MetadataSchema, type PiccaliMetadata } from "@/schemas/metadata";
 
 const dataAsyncAtom = createAsyncAtom(async () => {
-	const res = await fetch("./data.json");
-	const data = await res.json();
+	const data = await loadJson("piccali-data", "./data.json");
 
 	return v.parse(DataSchema, data) as PiccaliData;
 });
 
 const metadataAsyncAtom = createAsyncAtom(async () => {
-	const res = await fetch("./metadata.json");
-	const data = await res.json();
+	const data = await loadJson("piccali-metadata", "./metadata.json");
 
 	return v.parse(MetadataSchema, data) as PiccaliMetadata;
 });

@@ -1,4 +1,8 @@
-import { createRouter, RouterProvider } from "@tanstack/solid-router";
+import {
+	createHashHistory,
+	createRouter,
+	RouterProvider,
+} from "@tanstack/solid-router";
 import { render } from "solid-js/web";
 import "./index.css";
 import { ThemeProvider } from "@/context/ThemeProvider.tsx";
@@ -10,6 +14,8 @@ const basepath = raw.endsWith("/") ? raw.slice(0, -1) || "/" : raw;
 const router = createRouter({
 	routeTree,
 	basepath,
+	// file:// pages cannot pushState a new path (SecurityError), so the self-contained single-file output navigates through the hash instead.
+	history: location.protocol === "file:" ? createHashHistory() : undefined,
 });
 
 declare module "@tanstack/solid-router" {

@@ -6,7 +6,7 @@
 		"build": {
 			"dependsOn": ["check:types", "router:generate"],
 			"inputs": ["$TURBO_DEFAULT$", "!src/routeTree.gen.ts"],
-			"outputs": ["dist/**"]
+			"outputs": ["dist/**", "dist-single/**"]
 		},
 		"check:types": {
 			"dependsOn": ["router:generate"],

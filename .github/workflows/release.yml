@@ -34,6 +34,14 @@ jobs:
           path: template/dist/
           if-no-files-found: error
 
+      # Embedded into the binary for `--format html --self-contained`
+      - name: Upload single-file dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist-single
+          path: template/dist-single/
+          if-no-files-found: error
+
   build:
     name: Build (${{ matrix.target }})
     needs: frontend-build
@@ -79,6 +87,12 @@ jobs:
         with:
           name: frontend-dist
           path: template/dist/
+
+      - name: Download single-file frontend dist
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist-single
+          path: template/dist-single/
 
       - uses: oven-sh/setup-bun@v2
 
@@ -193,6 +207,12 @@ jobs:
         with:
           name: frontend-dist
           path: template/dist/
+
+      - name: Download single-file frontend dist
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist-single
+          path: template/dist-single/
 
       - uses: oven-sh/setup-bun@v2
 

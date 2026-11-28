@@ -21,7 +21,7 @@
 ## Features
 
 - **JSON output** — Export your full feature tree as structured JSON, ready to integrate with any pipeline or documentation system
-- **HTML output** — Generate a self-contained static site (Solid SPA + data files) you can host anywhere, no server required
+- **HTML output** — Generate a static site (SPA + data files) you can host anywhere, no server required — or a single self-contained `index.html` that opens straight from disk
 - **Interactive viewer** — Serve the documentation locally with a single command; your browser becomes a fully functional feature explorer
 - **Folder-aware tree** — Mirrors your feature file hierarchy in the sidebar, with collapsible folders and scenario count badges
 - **Feature pages** — Browse individual feature files with keyword, description, tags, background steps, rules, and scenarios
@@ -111,10 +111,18 @@ piccali-cli -p 8080
 ### Export to HTML (static site)
 
 ```bash
-piccali-cli --formatter html --output ./docs/features
+piccali-cli --format html --output ./docs/features
 ```
 
 The output directory contains the full Solid SPA, two data files (`data.json`, `metadata.json`), and `vercel.json` + `404.html` for hosts without an SPA fallback. Drop it on any static host (GitHub Pages, Netlify, S3, etc.); under a subpath, pass `--base-url /<repo>/`.
+
+#### Single file that opens from disk
+
+```bash
+piccali-cli --format html --self-contained --output ./docs
+```
+
+Writes one `./docs/index.html` with the app, fonts, data and images inlined: double-click it, mail it, put it on a USB stick — it needs no server and no other file. Links inside the document go through the URL hash (`index.html#/features/...`), so the file can live anywhere. `--assets` and `--base-url` do not apply to this mode.
 
 ---
 
@@ -122,10 +130,10 @@ The output directory contains the full Solid SPA, two data files (`data.json`, `
 
 ```bash
 # Write to a file
-piccali-cli --formatter json --output features.json
+piccali-cli --format json --output features.json
 
 # Print to stdout
-piccali-cli --formatter json --dry-run
+piccali-cli --format json --dry-run
 ```
 
 ---
@@ -232,7 +240,7 @@ run them on the current file. Add to your project's `.zed/tasks.json`:
 By default, piccali-cli discovers all `**/*.feature` files under the current directory. Override with `-i`:
 
 ```bash
-piccali-cli -i "src/tests/**/*.feature" --formatter json --dry-run
+piccali-cli -i "src/tests/**/*.feature" --format json --dry-run
 ```
 
 ---
@@ -240,17 +248,44 @@ piccali-cli -i "src/tests/**/*.feature" --formatter json --dry-run
 ## CLI Reference
 
 ```
-Usage: piccali-cli [OPTIONS]
+Usage: piccali-cli [OPTIONS] [COMMAND]
+
+Commands:
+  check   Check feature files for silently-swallowed Gherkin mistakes: a typo'd keyword (e.g. `Senario:`) is legal description text, so it never fails parsing — the block just disappears from the docs. Reports misspelled keywords and steps swallowed into Feature/Rule descriptions, plus parse failures. Exits 1 if anything is found; writes nothing
+  fix     Fix scenario keywords in Gherkin feature files so they match the presence of Examples blocks (in the file's `# language:` dialect). All files are parsed first; if any fails to parse, nothing is written
+  format  Format feature files to a consistent layout: indentation, blank lines and table alignment. Layout only — keywords, comments, descriptions and docstring contents are never modified. Readonly by default: prints a unified diff and exits non-zero when files need formatting. With --fix, files are rewritten in place (alias: --write). All files are parsed first; if any fails to parse, nothing is written. Style is read from .editorconfig ([*.feature]: indent_style, indent_size, piccali_table_cell_right_align_numeric_content); without one, 2-space indentation is used
+  lsp     Run the language server (LSP over stdio) for editor integration. Diagnostics from `check`, formatting from `format`, on the open buffers
+  help    Print this message or the help of the given subcommand(s)
 
 Options:
-  -i, --input <GLOB>               Glob pattern for .feature files [default: **/*.feature]
-  -f, --formatter <FORMATTER>      Output format: json | html | markdown
-  -o, --output <PATH>              Output file or directory (conflicts with --dry-run)
-      --dry-run                    Print output to stdout instead of writing a file
-  -t, --title <TITLE>              Document title [default: "Cucumber docs"]
-  -p, --port <PORT>                Port for the built-in web server [default: 3000]
-      --tag-prefix <PREFIX>        Tag prefix to match (repeatable, pairs with --tag-url-template)
-      --tag-url-template <URL>     URL template for tag links; use {id} as placeholder (repeatable)
-  -h, --help                       Print help
-  -V, --version                    Print version
+  -i, --input <INPUT>
+          Glob pattern for input feature files [default: **/*.feature]
+  -f, --format <FORMAT>
+          Output format to use. If omitted (along with --output and --dry-run), starts a local web server to browse the documentation interactively [possible values: json, html, markdown]
+  -o, --output <OUTPUT>
+          Path to the output file/folder
+      --dry-run
+          Print formatted output to stdout instead of writing to a file
+  -t, --title <TITLE>
+          Title of the generated document
+  -p, --port <PORT>
+          Port for the web server (only used when no formatter is specified) [default: 3000]
+      --assets <ASSETS>
+          Glob pattern for additional asset files to include in the output. Only supported with --format html or the built-in HTTP server. Files are served/copied with the glob base directory stripped (e.g. --assets "static/**/*" copies static/icons/logo.png as icons/logo.png). Can be specified multiple times to include assets from multiple patterns
+      --base-url <BASE_URL>
+          Base URL to embed as a `<base href="...">` tag in the generated `index.html`. Only supported with --format html
+      --self-contained
+          Write one self-contained index.html (scripts, styles, fonts, data and images inlined) that can be opened directly from disk, without a web server. Only supported with --format html
+      --lang <LANG>
+          Language code to set as the `lang` attribute on the `<html>` element (e.g. "en", "fr"). Only supported with --format html
+      --tag-prefix <PREFIX>
+          Tag prefix to match (e.g. "feat:"). Repeat for multiple prefixes. Each --tag-prefix must be paired with a corresponding --tag-url-template
+      --tag-url-template <URL_TEMPLATE>
+          URL template for tagged links. Use {id} as placeholder for the part after the prefix (e.g. "https://jira.example.com/browse/{id}"). Repeat to match each --tag-prefix in order
+      --features <FEATURE>
+          Feature flag to enable in the viewer (e.g. "scenario-outline-improvements"). Written to metadata.json. Repeat for multiple features. Off by default [possible values: scenario-outline-improvements]
+  -h, --help
+          Print help (see more with '--help')
+  -V, --version
+          Print version
 ```

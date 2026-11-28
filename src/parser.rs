@@ -85,7 +85,7 @@ fn normalize_markdown_image_path(raw_path: &str) -> String {
 ///
 /// Every segment is encoded independently so `/` separators are preserved while
 /// spaces, unicode, and reserved characters inside segment names are escaped.
-fn encode_url_path(path: &str) -> String {
+pub(crate) fn encode_url_path(path: &str) -> String {
     path.split('/')
         .map(|segment| url_escape::encode_component(segment).into_owned())
         .collect::<Vec<String>>()

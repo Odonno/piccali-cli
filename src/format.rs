@@ -1,8 +1,9 @@
-use crate::assets::FrontendAssets;
+use crate::assets::{FAVICON_SVG, FrontendAssets, SELF_CONTAINED_INDEX};
 use crate::models::{
     Background, Document, Examples, Feature, FolderNode, Rule, Scenario, Step, Table, Tag,
 };
-use crate::parser::{AssetRef, ImageRef};
+use crate::parser::{AssetRef, ImageRef, encode_url_path};
+use base64::{Engine as _, prelude::BASE64_STANDARD};
 use color_eyre::eyre::{Result, WrapErr, eyre};
 use jiff::Timestamp;
 use serde::Serialize;
@@ -180,6 +181,76 @@ pub fn format_html(
             )
         })?;
     }
+
+    Ok(())
+}
+
+/// Write a single self-contained `index.html` to `output_dir`.
+///
+/// The viewer's scripts, styles and fonts are already inlined in the template
+/// ([`SELF_CONTAINED_INDEX`]); this adds the data, metadata, tab icon and every
+/// local image, and drops the `<base>` tag so the page depends on no server and
+/// on no files sitting next to it — it can be opened directly from disk.
+pub fn format_html_self_contained(
+    document: &Document,
+    output_dir: &Path,
+    title: &str,
+    image_refs: &[ImageRef],
+    options: &HtmlOptions,
+) -> Result<()> {
+    let mut html = SELF_CONTAINED_INDEX
+        // Every URL must resolve against the file itself.
+        .replace("    <base href=\"/\" />\n", "")
+        // PWA installability is meaningless for a file on disk, and its icons are separate files.
+        .replace(
+            "    <link rel=\"manifest\" href=\"./site.webmanifest\" />\n",
+            "",
+        )
+        .replace(
+            "href=\"./favicon.svg\"",
+            &format!(
+                "href=\"data:image/svg+xml;base64,{}\"",
+                BASE64_STANDARD.encode(FAVICON_SVG)
+            ),
+        );
+
+    // A `</script>` inside a feature description would end the tag early, so `<` is written as its JSON escape.
+    let data_json = format_json(document)?.replace('<', "\\u003c");
+    let metadata_json = format_metadata(title, &[], options.features)?.replace('<', "\\u003c");
+    // Anchored on the module script: `</head>` also occurs inside the inlined bundle.
+    let app_script = html
+        .find("<script type=\"module\"")
+        .ok_or_else(|| eyre!("single-file template has no module script"))?;
+    html.insert_str(
+        app_script,
+        &format!(
+            "<script type=\"application/json\" id=\"piccali-data\">{data_json}</script>\n    \
+             <script type=\"application/json\" id=\"piccali-metadata\">{metadata_json}</script>\n    "
+        ),
+    );
+
+    for img in image_refs {
+        let bytes = std::fs::read(&img.src_path)
+            .wrap_err_with(|| format!("Failed to read image {}", img.src_path.display()))?;
+        let mime = mime_guess::from_path(&img.output_name)
+            .first_raw()
+            .unwrap_or("application/octet-stream");
+        let data_uri = format!("data:{mime};base64,{}", BASE64_STANDARD.encode(bytes));
+        html = html.replace(
+            &format!("/images/{}", encode_url_path(&img.output_name)),
+            &data_uri,
+        );
+    }
+
+    if let Some(lang) = options.lang {
+        html = inject_lang(&html, lang);
+    }
+
+    std::fs::create_dir_all(output_dir)
+        .wrap_err_with(|| format!("Failed to create output directory {}", output_dir.display()))?;
+    let index_path = output_dir.join("index.html");
+    std::fs::write(&index_path, html)
+        .wrap_err_with(|| format!("Failed to write {}", index_path.display()))?;
 
     Ok(())
 }
