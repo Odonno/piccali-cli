@@ -1,4 +1,6 @@
-import { dialects } from "@cucumber/gherkin";
+// Imported from the languages JSON directly, not the package barrel: the barrel has no
+// `exports`/`sideEffects`, so it drags the parser + @cucumber/messages into the bundle.
+import dialects from "@cucumber/gherkin/dist/gherkin-languages.json";
 
 /**
  * Gherkin conjunction keywords (and / but) across all dialects, trimmed.
