@@ -11,8 +11,8 @@ import {
 	SidebarMenu,
 	SidebarMenuButton,
 	SidebarMenuItem,
-	SidebarRail,
 } from "@/components/ui/sidebar";
+import { SidebarResizer } from "@/components/SidebarResizer";
 import { countFeaturesInFolders } from "@/functions/feature";
 
 export const AppSidebar: Component = () => {
@@ -57,7 +57,7 @@ export const AppSidebar: Component = () => {
 				</SidebarGroup>
 			</SidebarContent>
 
-			<SidebarRail />
+			<SidebarResizer />
 		</Sidebar>
 	);
 };

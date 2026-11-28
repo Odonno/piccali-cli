@@ -173,3 +173,15 @@
   background: oklch(0.488 0.243 264.376 / 18%);
   color: inherit;
 }
+
+/* ─── Sidebar ───────────────────────────────────────────────────────── */
+/* While the resizer is dragged (the pointer is captured, so it may hover any element):
+   no width transition, which would lag behind the pointer, and the resize cursor everywhere */
+[data-side]:has([data-resizing]) > * {
+    transition: none;
+}
+body:has([data-resizing]),
+body:has([data-resizing]) * {
+    cursor: w-resize !important;
+    user-select: none;
+}

@@ -6,6 +6,7 @@ import {
 import { TanStackRouterDevtools } from "@tanstack/solid-router-devtools";
 import { useSelector } from "@tanstack/solid-store";
 import { Match, Show, Switch } from "solid-js";
+import { sidebarWidthAtom } from "@/atoms/sidebar";
 import { isLoadingAtom, loadErrorAtom } from "@/atoms/state";
 import { AppHeader } from "@/components/AppHeader";
 import { AppSidebar } from "@/components/AppSidebar";
@@ -19,6 +20,7 @@ import { createLoadStyles } from "@/hooks/createLoadStyles";
 const RootComponent = () => {
 	const isLoading = useSelector(isLoadingAtom);
 	const loadError = useSelector(loadErrorAtom);
+	const sidebarWidth = useSelector(sidebarWidthAtom);
 
 	createDocumentTitle();
 	createLoadStyles();
@@ -35,7 +37,7 @@ const RootComponent = () => {
 				<LoadingState />
 			</Match>
 			<Match when={true}>
-				<SidebarProvider>
+				<SidebarProvider style={{ "--sidebar-width": `${sidebarWidth()}px` }}>
 					<div class="flex flex-col h-svh w-full">
 						<AppHeader />
 
