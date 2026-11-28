@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
-import { TanStackRouterVite } from "@tanstack/router-plugin/vite";
+import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { defineConfig } from "vite";
 import solid from "vite-plugin-solid";
 
@@ -9,7 +9,8 @@ import solid from "vite-plugin-solid";
 export default defineConfig({
 	plugins: [
 		tailwindcss(),
-		TanStackRouterVite({
+		tanstackRouter({
+			target: "solid",
 			autoCodeSplitting: true,
 		}),
 		solid(),
@@ -44,4 +45,17 @@ export default defineConfig({
 		},
 	},
 	base: "./",
+	build: {
+		rollupOptions: {
+			output: {
+				// vite 8.4 (rolldown 1.3) stopped splitting shared modules out of the
+				// entry chunk, which inlined Icons/lucide-solid into index (+150 kB).
+				// shortcut: only the icon vendor needs pinning; automatic splitting
+				// still handles routes/shared chunks.
+				codeSplitting: {
+					groups: [{ name: "Icon", test: /Icons\.tsx|lucide-solid/ }],
+				},
+			},
+		},
+	},
 });
