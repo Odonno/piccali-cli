@@ -236,23 +236,12 @@ const Sidebar: Component<SidebarProps> = (rawProps) => {
 					data-variant={local.variant}
 					data-side={local.side}
 				>
-					{/* This is what handles the sidebar gap on desktop */}
+					{/* In-flow panel: the app shell (__root.tsx) sizes this row below the
+					    header. shortcut: offcanvas collapse and side=right relied on the old
+					    fixed classes, unused in this app (icon/left only). */}
 					<div
 						class={cn(
-							"w-(--sidebar-width) relative h-svh bg-transparent transition-[width] duration-200 ease-linear",
-							"group-data-[collapsible=offcanvas]:w-0",
-							"group-data-[side=right]:rotate-180",
-							local.variant === "floating" || local.variant === "inset"
-								? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4))]"
-								: "group-data-[collapsible=icon]:w-(--sidebar-width-icon)",
-						)}
-					/>
-					<div
-						class={cn(
-							"w-(--sidebar-width) fixed inset-y-0 z-10 hidden h-svh transition-[left,right,width] duration-200 ease-linear md:flex",
-							local.side === "left"
-								? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
-								: "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
+							"w-(--sidebar-width) relative hidden h-full transition-[width] duration-200 ease-linear md:flex",
 							// Adjust the padding for floating and inset variants.
 							local.variant === "floating" || local.variant === "inset"
 								? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4)_+2px)]"
@@ -348,7 +337,7 @@ const SidebarInset: Component<ComponentProps<"main">> = (props) => {
 	return (
 		<main
 			class={cn(
-				"relative flex min-h-svh flex-1 flex-col bg-background",
+				"relative flex min-h-0 flex-1 flex-col bg-background",
 				"peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[variant=inset]:m-2 md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow",
 				local.class,
 			)}

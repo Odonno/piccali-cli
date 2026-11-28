@@ -20,7 +20,7 @@ export const AppHeader: Component = () => {
 	const [settingsOpen, setSettingsOpen] = createSignal(false);
 
 	return (
-		<header class="flex items-center gap-5 h-16 px-6 border-b bg-background shrink-0 z-100">
+		<header class="flex items-center gap-5 h-16 px-6 border-b bg-background shrink-0">
 			{/* Brand */}
 			<Link to="/" class="flex items-center gap-2.5 shrink-0 group">
 				<div class="flex size-7 items-center justify-center rounded-sm bg-primary text-primary-foreground">
