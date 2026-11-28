@@ -145,6 +145,32 @@
     }
 }
 
+/* ─── Markdown (MarkdownContent renders sanitised HTML) ─────────────── */
+@layer components {
+    .markdown-content {
+        h1 { @apply text-base font-bold mt-3 mb-1 first:mt-0; }
+        h2 { @apply text-sm font-bold mt-3 mb-1 first:mt-0; }
+        h3 { @apply text-sm font-semibold mt-2 mb-1 first:mt-0; }
+        p { @apply text-sm leading-relaxed mb-2 last:mb-0; }
+        ul { @apply list-disc list-inside text-sm mb-2 last:mb-0 space-y-0.5; }
+        ol { @apply list-decimal list-inside text-sm mb-2 last:mb-0 space-y-0.5; }
+        li { @apply text-sm; }
+        blockquote { @apply border-l-2 border-muted-foreground/40 pl-3 text-muted-foreground italic text-sm my-2; }
+        pre { @apply my-2 last:mb-0; }
+        code { @apply bg-muted rounded px-1 py-0.5 font-mono text-xs; }
+        pre code { @apply block rounded-md px-3 py-2 whitespace-pre overflow-x-auto; }
+        a { @apply text-primary underline underline-offset-2 hover:opacity-80; }
+        strong { @apply font-semibold; }
+        em { @apply italic; }
+        hr { @apply border-border my-3; }
+        table { @apply text-xs border-collapse w-full; }
+        thead { @apply bg-muted font-semibold; }
+        tr { @apply border-b border-border; }
+        th { @apply px-3 py-1.5 text-left font-mono font-semibold text-[11px]; }
+        td { @apply px-3 py-1.5 font-mono text-[11px]; }
+    }
+}
+
 /* ─── Scrollbar ─────────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 5px;
