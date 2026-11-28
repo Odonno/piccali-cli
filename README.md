@@ -114,7 +114,7 @@ piccali-cli -p 8080
 piccali-cli --formatter html --output ./docs/features
 ```
 
-The output directory contains the full Solid SPA and two data files (`data.json`, `metadata.json`). Drop it on any static host (GitHub Pages, Netlify, S3, etc.).
+The output directory contains the full Solid SPA, two data files (`data.json`, `metadata.json`), and `vercel.json` + `404.html` for hosts without an SPA fallback. Drop it on any static host (GitHub Pages, Netlify, S3, etc.); under a subpath, pass `--base-url /<repo>/`.
 
 ---
 

@@ -123,6 +123,18 @@ pub fn format_html(
             .wrap_err_with(|| format!("Failed to write {}", index_path.display()))?;
     }
 
+    // Static hosts without a rewrite rule (GitHub Pages, S3, Nginx) serve 404.html for unknown paths;
+    // a copy of the final index.html lets client-side routing boot on deep links.
+    let index_path = output_dir.join("index.html");
+    let not_found_path = output_dir.join("404.html");
+    std::fs::copy(&index_path, &not_found_path).wrap_err_with(|| {
+        format!(
+            "Failed to copy {} to {}",
+            index_path.display(),
+            not_found_path.display()
+        )
+    })?;
+
     // Write data.json
     let data_json = format_json(document)?;
     let data_path = output_dir.join("data.json");

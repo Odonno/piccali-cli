@@ -27,6 +27,14 @@ fn html_base_url_injected_in_index() {
         index_html.contains("<base href=\"/docs/\" />"),
         "expected <base href=\"/docs/\" /> in index.html, got:\n{index_html}"
     );
+
+    let not_found_html =
+        std::fs::read_to_string(output_dir.path().join("404.html")).expect("404.html not found");
+
+    assert!(
+        not_found_html.contains("<base href=\"/docs/\" />"),
+        "expected <base href=\"/docs/\" /> in 404.html, got:\n{not_found_html}"
+    );
 }
 
 #[test]
