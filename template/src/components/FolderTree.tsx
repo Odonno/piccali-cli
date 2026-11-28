@@ -128,7 +128,8 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 						</CollapsibleTrigger>
 
 						<CollapsibleContent>
-							<SidebarMenuSub>
+							{/* mr-0 pr-0: indent on the left only, so nested items keep the full sidebar width. */}
+							<SidebarMenuSub class="mr-0 pr-0">
 								{/* Sub-folders */}
 								<Show when={(folder.folders?.length ?? 0) > 0}>
 									<FolderTree
@@ -209,7 +210,7 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 															/>
 														</CollapsibleTrigger>
 														<CollapsibleContent>
-															<SidebarMenuSub>
+															<SidebarMenuSub class="mr-0 pr-0">
 																<For each={feature.rules}>
 																	{(rule) => {
 																		const ruleUrl = createMemo(() =>
