@@ -29,9 +29,6 @@ export const AppSidebar: Component = () => {
 							class="pointer-events-none"
 							tooltip="Features"
 						>
-							<div class="flex size-8 items-center justify-center rounded-lg bg-primary/10 border border-primary/20 shrink-0">
-								<img src="./logo.png" alt="" class="size-6" />
-							</div>
 							<div class="flex flex-col gap-0.5 leading-none">
 								<span class="font-semibold text-sm">Features</span>
 								<span class="text-xs text-muted-foreground">
