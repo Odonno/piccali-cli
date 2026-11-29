@@ -2,8 +2,10 @@ import { describe, expect, test } from "vitest";
 import type { Feature, FolderNode } from "@/schemas/data";
 import {
 	buildFeatureUrl,
+	buildFolderUrl,
 	buildRuleUrl,
 	resolveFeatureBySlug,
+	resolveFolderBySlug,
 	resolveRuleBySlug,
 } from "./feature";
 
@@ -115,5 +117,56 @@ describe("url slug disambiguation", () => {
 		expect(buildFeatureUrl(tree, { folderPath: [0], featureIndex: 1 })).toBe(
 			"/features/regexpatterns/dup",
 		);
+	});
+});
+
+describe("folder pages", () => {
+	// Mirrors data.json: one root folder wrapping the top-level folders
+	const tree: FolderNode[] = [
+		{
+			id: "f0000001",
+			name: "features",
+			folders: [
+				folder("Administration", "f1111111", [
+					feature("Agreement selection", "aaaa1111"),
+				]),
+				folder("Display Results", "f2222222", [
+					feature("Agreements display", "bbbb2222"),
+				]),
+			],
+		},
+	];
+
+	test("a folder URL is the feature URL without its last segment", () => {
+		expect(buildFolderUrl(tree, [0])).toBe("/features/features");
+		expect(buildFolderUrl(tree, [0, 1])).toBe(
+			"/features/features/display-results",
+		);
+		expect(buildFeatureUrl(tree, { folderPath: [0, 1], featureIndex: 0 })).toBe(
+			"/features/features/display-results/agreements-display",
+		);
+	});
+
+	test("folder slugs resolve to the folder and its path", () => {
+		expect(resolveFolderBySlug(tree, ["features", "administration"])).toEqual({
+			folder: tree[0].folders?.[0],
+			folderPath: [0, 0],
+		});
+	});
+
+	test("a feature slug is not a folder and a folder slug is not a feature", () => {
+		// The route relies on this: it tries features first, then folders.
+		expect(
+			resolveFolderBySlug(tree, [
+				"features",
+				"administration",
+				"agreement-selection",
+			]),
+		).toBeUndefined();
+		expect(
+			resolveFeatureBySlug(tree, ["features", "administration"]),
+		).toBeUndefined();
+		expect(resolveFolderBySlug(tree, ["features", "nowhere"])).toBeUndefined();
+		expect(resolveFolderBySlug(tree, [])).toBeUndefined();
 	});
 });

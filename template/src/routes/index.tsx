@@ -1,94 +1,95 @@
-import { createFileRoute, Link } from "@tanstack/solid-router";
+import { createFileRoute } from "@tanstack/solid-router";
 import { useSelector } from "@tanstack/solid-store";
-import { BookOpen, FileText, ListChecks, TriangleAlert } from "lucide-solid";
-import { Show } from "solid-js";
+import { TriangleAlert } from "lucide-solid";
+import { createMemo, For, Show } from "solid-js";
 import { scenarioImprovementsAtom } from "@/atoms/scenarioImprovements";
 import {
 	featuresAtom,
+	foldersAtom,
 	scenarioOutlinesAtom,
 	scenariosAtom,
 	uniqueStepsAtom,
 } from "@/atoms/state";
-import { StatCard } from "@/components/StatCard";
+import { FolderCard, FOLDER_GRID_CLASS } from "@/components/FolderCard";
+import { SectionLabel } from "@/components/SectionLabel";
+import { StatsRow } from "@/components/StatsRow";
+import { buildFolderUrl, countFeaturesInFolders } from "@/functions/feature";
 
 const IndexPage = () => {
 	const uniqueSteps = useSelector(uniqueStepsAtom);
 	const features = useSelector(featuresAtom);
 	const scenarios = useSelector(scenariosAtom);
 	const outlines = useSelector(scenarioOutlinesAtom);
+	const folders = useSelector(foldersAtom);
 	const improvements = useSelector(scenarioImprovementsAtom);
+
+	// A lone root folder (e.g. `features`) is not a useful card: show its children instead.
+	const folderCards = createMemo(() => {
+		const roots = folders();
+		const skipRoot = roots.length === 1 && (roots[0].folders?.length ?? 0) > 0;
+		const list = skipRoot ? (roots[0].folders ?? []) : roots;
+		return list.map((folder, index) => ({
+			folder,
+			href: buildFolderUrl(roots, skipRoot ? [0, index] : [index]),
+		}));
+	});
 
 	const scenariosMatchingOutline = () =>
 		improvements().filter((i) => i.outlineId !== undefined).length;
 	const scenariosGroupableIntoOutline = () =>
 		improvements().filter((i) => i.outlineId === undefined).length;
-	const totalWarnings = () => improvements().length;
-	const hasWarnings = () => totalWarnings() > 0;
+	const hasWarnings = () => improvements().length > 0;
 
 	return (
-		<div class="max-w-4xl mx-auto px-6 py-10">
-			<div class="mb-8">
-				<h1 class="text-2xl font-bold tracking-tight">Overview</h1>
-				<p class="text-muted-foreground text-sm mt-1">
-					A summary of all feature files in this project.
+		<div class="page-frame flex flex-col gap-6">
+			<div class="flex flex-col gap-3">
+				<h1 class="text-3xl font-bold tracking-tight">Overview</h1>
+				<p class="text-[15px] text-muted-foreground">
+					A summary of all feature files parsed from this project.
 				</p>
-			</div>
 
-			<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-				<StatCard
-					icon={<FileText class="size-4" />}
-					value={features().length}
-					label={features().length <= 1 ? "feature file" : "feature files"}
+				<StatsRow
+					files={features().length}
+					scenarios={scenarios().length}
+					outlines={outlines().length}
+					stepDefinitions={uniqueSteps().length}
+					stepsHref="/steps"
 				/>
-
-				<StatCard
-					icon={<ListChecks class="size-4" />}
-					value={scenarios().length}
-					label=""
-				>
-					<p class="text-sm text-muted-foreground">
-						{scenarios().length <= 1 ? "scenario" : "scenarios"}
-						<Show when={outlines().length > 0}>
-							{" "}
-							<span class="text-foreground/50 text-xs">
-								({outlines().length} outline{outlines().length > 1 ? "s" : ""})
-							</span>
-						</Show>
-					</p>
-				</StatCard>
-
-				<StatCard
-					icon={<BookOpen class="size-4" />}
-					value={uniqueSteps().length}
-					label=""
-				>
-					<Link
-						to="/steps"
-						class="text-sm text-primary underline-offset-4 hover:underline"
-					>
-						{uniqueSteps().length <= 1 ? "step" : "steps"} — view definitions
-					</Link>
-				</StatCard>
 			</div>
 
 			<Show when={hasWarnings()}>
-				<div class="mt-6 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 dark:border-amber-900/70 dark:bg-amber-950/20">
-					<div class="flex items-start gap-2">
-						<TriangleAlert class="mt-0.5 size-4 text-amber-700 dark:text-amber-400 shrink-0" />
-						<div class="min-w-0 space-y-1">
-							<p class="text-sm font-semibold text-amber-900 dark:text-amber-200">
-								Scenario outline improvements detected
-							</p>
-							<p class="text-xs text-amber-800/90 dark:text-amber-300/90">
-								{scenariosMatchingOutline()} scenario
-								{scenariosMatchingOutline() !== 1 ? "s" : ""} can join an
-								existing outline, {scenariosGroupableIntoOutline()} scenario
-								{scenariosGroupableIntoOutline() !== 1 ? "s" : ""} can be
-								grouped into new outlines.
-							</p>
-						</div>
+				<div class="flex items-start gap-3 rounded-xl border bg-card p-5">
+					<TriangleAlert class="mt-0.5 size-4 shrink-0 text-amber-500" />
+					<div class="min-w-0 space-y-1">
+						<p class="text-sm font-semibold">
+							Scenario outline improvements detected
+						</p>
+						<p class="text-[13px] text-muted-foreground">
+							{scenariosMatchingOutline()} scenario
+							{scenariosMatchingOutline() !== 1 ? "s" : ""} can join an existing
+							outline, {scenariosGroupableIntoOutline()} scenario
+							{scenariosGroupableIntoOutline() !== 1 ? "s" : ""} can be grouped
+							into new outlines.
+						</p>
 					</div>
 				</div>
+			</Show>
+
+			<Show when={folderCards().length > 0}>
+				<section class="flex flex-col gap-3">
+					<SectionLabel>Folders</SectionLabel>
+					<div class={FOLDER_GRID_CLASS}>
+						<For each={folderCards()}>
+							{({ folder, href }) => (
+								<FolderCard
+									name={folder.name}
+									fileCount={countFeaturesInFolders([folder])}
+									href={href}
+								/>
+							)}
+						</For>
+					</div>
+				</section>
 			</Show>
 		</div>
 	);

@@ -85,7 +85,7 @@ export const FeatureContent: Component<FeatureContentProps> = (props) => {
 	};
 
 	return (
-		<div class="flex flex-col gap-6 max-w-5xl mx-auto px-6 py-8">
+		<div class="page-frame flex flex-col gap-6">
 			{/* Feature/Rule header */}
 			<div class="flex flex-col gap-2">
 				<div class="flex items-center gap-2">

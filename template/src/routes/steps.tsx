@@ -68,7 +68,7 @@ const StepsPage = () => {
 	);
 
 	return (
-		<div class="max-w-5xl mx-auto px-6 py-8">
+		<div class="page-frame">
 			{/* Header */}
 			<div class="flex items-center gap-3 mb-6">
 				<div class="size-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 text-primary">

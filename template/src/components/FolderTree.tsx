@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/tooltip";
 import {
 	buildFeatureUrl,
+	buildFolderUrl,
 	buildRuleUrl,
 	featureHasWarnings,
 	featureLabel,
@@ -76,6 +77,14 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 				]);
 				const key = createMemo(() => folderKey(currentPath()));
 				const isOpen = createMemo(() => openKeys()[key()] ?? false);
+				const folderUrl = createMemo(() =>
+					buildFolderUrl(props.rootFolders, currentPath()),
+				);
+				// Nested folder icons are dimmer than the root's.
+				const folderIconClass =
+					(props.depth ?? 0) === 0
+						? "shrink-0 text-muted-foreground"
+						: "shrink-0 text-muted-foreground/60";
 				const count = folderTotalScenarioCount(folder);
 				const hasChildren =
 					(folder.folders?.length ?? 0) > 0 ||
@@ -92,14 +101,15 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 					>
 						<CollapsibleTrigger
 							as={SidebarMenuButton}
+							isActive={location() === folderUrl()}
 							class={cn((props.depth ?? 0) > 0 && "pl-4")}
 							tooltip={folder.name}
 						>
 							<Show
 								when={isOpen()}
-								fallback={<Folder class="shrink-0 text-muted-foreground" />}
+								fallback={<Folder class={folderIconClass} />}
 							>
-								<FolderOpen class="shrink-0 text-muted-foreground" />
+								<FolderOpen class={folderIconClass} />
 							</Show>
 							<span class="truncate font-medium">{folder.name}</span>
 							<Show when={count > 0}>

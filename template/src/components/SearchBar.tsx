@@ -133,11 +133,11 @@ export const SearchBar: Component = () => {
 	};
 
 	return (
-		<div ref={containerRef} class="relative flex-1 max-w-xl mx-2">
+		<div ref={containerRef} class="relative min-w-0 flex-1">
 			{/* Input */}
 			<div
 				class={cn(
-					"flex items-center gap-2.5 rounded-lg border bg-muted/40 px-3.5 h-9",
+					"flex items-center gap-2.5 rounded-lg border bg-card px-3.5 h-9",
 					"transition-shadow duration-150",
 					isOpen()
 						? "ring-2 ring-ring ring-offset-1 border-ring/50"
@@ -171,7 +171,7 @@ export const SearchBar: Component = () => {
 				<Show
 					when={query()}
 					fallback={
-						<KbdGroup class="select-none">
+						<KbdGroup class="hidden select-none sm:inline-flex">
 							<Kbd>⌘ + K</Kbd>
 						</KbdGroup>
 					}

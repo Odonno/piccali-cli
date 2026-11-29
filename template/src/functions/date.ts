@@ -1,13 +1,15 @@
 export const formatDate = (date: Date): string => {
 	try {
-		return date.toLocaleString("en-US", {
+		const day = date.toLocaleDateString("en-US", {
 			day: "numeric",
-			month: "long",
+			month: "short",
 			year: "numeric",
+		});
+		const time = date.toLocaleTimeString("en-US", {
 			hour: "2-digit",
 			minute: "2-digit",
-			second: "2-digit",
 		});
+		return `${day} · ${time}`;
 	} catch {
 		return date.toISOString();
 	}

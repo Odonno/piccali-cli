@@ -116,6 +116,21 @@ export const countFeaturesInFolders = (folders: FolderNode[]): number =>
 		0,
 	);
 
+/** The folder at a folder path, or undefined when the path leaves the tree. */
+export const folderAtPath = (
+	folders: FolderNode[],
+	folderPath: number[],
+): FolderNode | undefined => {
+	let nodes = folders;
+	let folder: FolderNode | undefined;
+	for (const idx of folderPath) {
+		folder = nodes[idx];
+		if (!folder) return undefined;
+		nodes = folder.folders ?? [];
+	}
+	return folder;
+};
+
 /** Resolve a feature from the folder tree using a folderPath + featureIndex. */
 export const resolveFeature = (
 	folders: FolderNode[],
@@ -133,6 +148,25 @@ export const resolveFeature = (
 };
 
 /**
+ * Build the URL path for a folder page.
+ * Format: /features/<folder-slug>/.../<folder-slug>
+ */
+export const buildFolderUrl = (
+	folders: FolderNode[],
+	folderPath: number[],
+): string => {
+	const segments: string[] = [];
+	let nodes = folders;
+	for (const idx of folderPath) {
+		const folder = nodes[idx];
+		if (!folder) break;
+		segments.push(folderUrlSlug(nodes, folder));
+		nodes = folder.folders ?? [];
+	}
+	return `/features/${segments.join("/")}`;
+};
+
+/**
  * Build the URL path for a feature page.
  * Format: /features/<folder-slug>/.../<feature-slug>
  */
@@ -140,21 +174,12 @@ export const buildFeatureUrl = (
 	folders: FolderNode[],
 	path: FeaturePath,
 ): string => {
-	const segments: string[] = [];
-	let nodes = folders;
-	let leafFolder: FolderNode | undefined;
-	for (const idx of path.folderPath) {
-		leafFolder = nodes[idx];
-		if (!leafFolder) break;
-		segments.push(folderUrlSlug(nodes, leafFolder));
-		nodes = leafFolder.folders ?? [];
-	}
-	const features = leafFolder?.features ?? [];
+	const features = folderAtPath(folders, path.folderPath)?.features ?? [];
 	const feature = features[path.featureIndex];
-	if (feature) {
-		segments.push(urlSlugOf(features, feature, featureLabel, (f) => f.id));
-	}
-	return `/features/${segments.join("/")}`;
+	const featureSlug = feature
+		? urlSlugOf(features, feature, featureLabel, (f) => f.id)
+		: "";
+	return `${buildFolderUrl(folders, path.folderPath)}/${featureSlug}`;
 };
 
 /**
@@ -182,40 +207,41 @@ export const buildRuleUrl = (
  * @param slugSegments - Array of slugs: [...folderSlugs, featureSlug]
  * Returns the feature and its FeaturePath, or undefined if not found.
  */
-export const resolveFeatureBySlug = (
+/** Folder path from folder URL slugs, or undefined when a slug matches no folder. */
+const folderPathBySlugs = (
 	folders: FolderNode[],
 	slugSegments: string[],
-): { feature: Feature; path: FeaturePath } | undefined => {
-	if (slugSegments.length === 0) return undefined;
-
-	const folderSlugs = slugSegments.slice(0, -1);
-	const featureSlug = slugSegments[slugSegments.length - 1];
-
+): number[] | undefined => {
 	let nodes = folders;
 	const folderPath: number[] = [];
 
-	for (const slug of folderSlugs) {
+	for (const slug of slugSegments) {
 		const idx = nodes.findIndex((f) => folderUrlSlug(nodes, f) === slug);
 		if (idx === -1) return undefined;
 		folderPath.push(idx);
 		nodes = nodes[idx].folders ?? [];
 	}
 
-	// The last node's parent contains the features
-	let featureNodes: Feature[] = [];
-	if (folderPath.length > 0) {
-		let leaf = folders[folderPath[0]];
-		for (let i = 1; i < folderPath.length; i++) {
-			leaf = leaf.folders?.[folderPath[i]] ?? leaf;
-		}
-		featureNodes = leaf.features ?? [];
-	} else {
-		// No folder path — features are in the top-level... but the data model
-		// wraps everything in FolderNode. In practice, featureSlugs always has
-		// at least one folder segment. Handle gracefully anyway.
-		featureNodes = [];
-	}
+	return folderPath;
+};
 
+/**
+ * Resolve a feature from the folder tree using URL slugs.
+ * @param slugSegments - Array of slugs: [...folderSlugs, featureSlug]
+ * Returns the feature and its FeaturePath, or undefined if not found.
+ */
+export const resolveFeatureBySlug = (
+	folders: FolderNode[],
+	slugSegments: string[],
+): { feature: Feature; path: FeaturePath } | undefined => {
+	if (slugSegments.length === 0) return undefined;
+
+	const featureSlug = slugSegments[slugSegments.length - 1];
+	const folderPath = folderPathBySlugs(folders, slugSegments.slice(0, -1));
+	if (!folderPath) return undefined;
+
+	// Features always live inside a folder; the data model wraps everything in FolderNode.
+	const featureNodes = folderAtPath(folders, folderPath)?.features ?? [];
 	const featureIndex = featureNodes.findIndex(
 		(f) =>
 			urlSlugOf(featureNodes, f, featureLabel, (x) => x.id) === featureSlug,
@@ -226,6 +252,25 @@ export const resolveFeatureBySlug = (
 		feature: featureNodes[featureIndex],
 		path: { folderPath, featureIndex },
 	};
+};
+
+/**
+ * Resolve a folder from the folder tree using URL slugs (every segment is a folder slug).
+ * Returns the folder and its folder path, or undefined if not found.
+ *
+ * Callers try features first: a folder sharing a slug with a sibling feature has no page.
+ * shortcut: features win so existing feature URLs never change; disambiguate folder
+ * slugs against feature siblings too if that ever bites.
+ */
+export const resolveFolderBySlug = (
+	folders: FolderNode[],
+	slugSegments: string[],
+): { folder: FolderNode; folderPath: number[] } | undefined => {
+	if (slugSegments.length === 0) return undefined;
+
+	const folderPath = folderPathBySlugs(folders, slugSegments);
+	const folder = folderPath && folderAtPath(folders, folderPath);
+	return folder ? { folder, folderPath } : undefined;
 };
 
 /**

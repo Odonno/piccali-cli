@@ -4,18 +4,20 @@ import { Show } from "solid-js";
 export const StatCard = (
 	props: ParentProps<{ icon: JSX.Element; value: number; label: string }>,
 ) => (
-	<div class="flex flex-col gap-4 rounded-xl border bg-card px-5 py-5">
-		<div class="size-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 text-primary">
+	<div class="flex flex-col gap-4 rounded-xl border bg-card p-5.5">
+		<div class="flex size-8.5 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
 			{props.icon}
 		</div>
 		<div class="min-w-0">
-			<div class="text-3xl font-bold tabular-nums tracking-tight leading-none">
+			<div class="text-[34px] font-bold leading-none tracking-tight tabular-nums">
 				{props.value}
 			</div>
 			<div class="mt-2">
 				<Show
 					when={props.children}
-					fallback={<p class="text-sm text-muted-foreground">{props.label}</p>}
+					fallback={
+						<p class="text-[13px] text-muted-foreground">{props.label}</p>
+					}
 				>
 					{props.children}
 				</Show>
