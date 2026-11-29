@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { Feature, FolderNode } from "@/schemas/data";
 import {
+	buildCrumbs,
 	buildFeatureUrl,
 	buildFolderUrl,
 	buildRuleUrl,
@@ -168,5 +169,36 @@ describe("folder pages", () => {
 		).toBeUndefined();
 		expect(resolveFolderBySlug(tree, ["features", "nowhere"])).toBeUndefined();
 		expect(resolveFolderBySlug(tree, [])).toBeUndefined();
+	});
+});
+
+describe("breadcrumbs", () => {
+	const tree: FolderNode[] = [
+		{
+			id: "f0000001",
+			name: "features",
+			folders: [
+				folder("DisplayResults", "f2222222", [
+					feature("Contract filtering by category", "bbbb2222"),
+				]),
+			],
+		},
+	];
+
+	test("every ancestor is linked and the trail is appended as-is", () => {
+		// Folder page: the folder itself is the current crumb, so it is not an ancestor.
+		expect(buildCrumbs(tree, [0], { label: "DisplayResults" })).toEqual([
+			{ label: "features", href: "/features/features" },
+			{ label: "DisplayResults" },
+		]);
+
+		// Feature page.
+		expect(
+			buildCrumbs(tree, [0, 0], { label: "Contract filtering by category" }),
+		).toEqual([
+			{ label: "features", href: "/features/features" },
+			{ label: "DisplayResults", href: "/features/features/displayresults" },
+			{ label: "Contract filtering by category" },
+		]);
 	});
 });

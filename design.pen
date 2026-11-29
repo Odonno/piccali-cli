@@ -467,7 +467,7 @@
                   "name": "Root Label",
                   "fill": "$text-secondary",
                   "content": "features",
-                  "fontFamily": "$font-mono",
+                  "fontFamily": "$font-body",
                   "fontSize": 13,
                   "fontWeight": "600"
                 }
@@ -1378,7 +1378,7 @@
       "name": "Docs - Feature Detail",
       "clip": true,
       "width": 1440,
-      "height": 1450,
+      "height": 1486,
       "fill": "$bg-page",
       "layout": "none",
       "children": [
@@ -1400,7 +1400,7 @@
           "y": 64,
           "name": "Sidebar",
           "width": 264,
-          "height": 1386,
+          "height": 1422,
           "fill": "$bg-sidebar",
           "stroke": "$border-subtle",
           "strokeWidth": {
@@ -1524,7 +1524,7 @@
                   "name": "Root Label",
                   "fill": "$text-secondary",
                   "content": "features",
-                  "fontFamily": "$font-mono",
+                  "fontFamily": "$font-body",
                   "fontSize": 13,
                   "fontWeight": "600"
                 }
@@ -2187,11 +2187,17 @@
           "y": 64,
           "name": "Content",
           "width": 1176,
-          "height": 1386,
+          "height": 1422,
           "layout": "vertical",
           "gap": 20,
           "padding": 48,
           "children": [
+            {
+              "id": "j4dkX",
+              "type": "ref",
+              "ref": "K0Ly0r",
+              "name": "Breadcrumb"
+            },
             {
               "type": "frame",
               "id": "j1gjOK",
@@ -4247,7 +4253,7 @@
                   "name": "Root Label",
                   "fill": "$text-secondary",
                   "content": "features",
-                  "fontFamily": "$font-mono",
+                  "fontFamily": "$font-body",
                   "fontSize": 13,
                   "fontWeight": "600"
                 }
@@ -4973,6 +4979,20 @@
           "gap": 16,
           "padding": 48,
           "children": [
+            {
+              "id": "U7G2gq",
+              "type": "ref",
+              "ref": "K0Ly0r",
+              "name": "Breadcrumb",
+              "descendants": {
+                "QRoZ6": {
+                  "content": "SearchByDealer"
+                },
+                "cN1SX": {
+                  "content": "Search results pagination"
+                }
+              }
+            },
             {
               "type": "frame",
               "id": "DLBbW",
@@ -6271,7 +6291,7 @@
                   "name": "Root Label",
                   "fill": "$text-secondary",
                   "content": "features",
-                  "fontFamily": "$font-mono",
+                  "fontFamily": "$font-body",
                   "fontSize": 13,
                   "fontWeight": "600"
                 }
@@ -6940,6 +6960,12 @@
           "gap": 20,
           "padding": 48,
           "children": [
+            {
+              "id": "wXceO",
+              "type": "ref",
+              "ref": "K0Ly0r",
+              "name": "Breadcrumb"
+            },
             {
               "type": "frame",
               "id": "DxWwq",
@@ -8949,7 +8975,7 @@
                   "name": "Root Label",
                   "fill": "$text-secondary",
                   "content": "features",
-                  "fontFamily": "$font-mono",
+                  "fontFamily": "$font-body",
                   "fontSize": 13,
                   "fontWeight": "600"
                 }
@@ -9387,6 +9413,33 @@
             48
           ],
           "children": [
+            {
+              "id": "qJLNi",
+              "type": "ref",
+              "ref": "K0Ly0r",
+              "name": "Breadcrumb",
+              "descendants": {
+                "TYUIy": {
+                  "content": "Step Definitions",
+                  "fontFamily": "$font-body",
+                  "fontSize": 13,
+                  "fill": "$text-primary",
+                  "fontWeight": "600"
+                },
+                "D3hbE1": {
+                  "enabled": false
+                },
+                "QRoZ6": {
+                  "enabled": false
+                },
+                "pnIjB": {
+                  "enabled": false
+                },
+                "cN1SX": {
+                  "enabled": false
+                }
+              }
+            },
             {
               "type": "frame",
               "id": "nyxbO",
@@ -12356,7 +12409,7 @@
                   "name": "Root Label",
                   "fill": "$text-secondary",
                   "content": "features",
-                  "fontFamily": "$font-mono",
+                  "fontFamily": "$font-body",
                   "fontSize": 13,
                   "fontWeight": "600"
                 }
@@ -13024,6 +13077,12 @@
           "gap": 20,
           "padding": 48,
           "children": [
+            {
+              "id": "rucUi",
+              "type": "ref",
+              "ref": "K0Ly0r",
+              "name": "Breadcrumb"
+            },
             {
               "type": "frame",
               "id": "VFr4r",
@@ -17648,7 +17707,7 @@
                   "name": "Root Label",
                   "fill": "$text-secondary",
                   "content": "features",
-                  "fontFamily": "$font-mono",
+                  "fontFamily": "$font-body",
                   "fontSize": 13,
                   "fontWeight": "600"
                 }
@@ -20359,7 +20418,7 @@
       "name": "Report - Feature Detail",
       "clip": true,
       "width": 1440,
-      "height": 1530,
+      "height": 1566,
       "fill": "$bg-page",
       "layout": "none",
       "children": [
@@ -20381,7 +20440,7 @@
           "y": 64,
           "name": "Sidebar",
           "width": 264,
-          "height": 1466,
+          "height": 1502,
           "fill": "$bg-sidebar",
           "stroke": "$border-subtle",
           "strokeWidth": {
@@ -20600,7 +20659,7 @@
                   "name": "Root Label",
                   "fill": "$text-secondary",
                   "content": "features",
-                  "fontFamily": "$font-mono",
+                  "fontFamily": "$font-body",
                   "fontSize": 13,
                   "fontWeight": "600"
                 }
@@ -21295,6 +21354,28 @@
           "gap": 20,
           "padding": 48,
           "children": [
+            {
+              "id": "PL87k",
+              "type": "ref",
+              "ref": "K0Ly0r",
+              "name": "Breadcrumb",
+              "descendants": {
+                "dBsbY": {
+                  "content": "Run Overview"
+                },
+                "QRoZ6": {
+                  "content": "Contract filtering by category",
+                  "fill": "$text-primary",
+                  "fontWeight": "600"
+                },
+                "pnIjB": {
+                  "enabled": false
+                },
+                "cN1SX": {
+                  "enabled": false
+                }
+              }
+            },
             {
               "type": "frame",
               "id": "KmfCl",
@@ -23443,7 +23524,7 @@
       "name": "Playwright - Feature Detail",
       "clip": true,
       "width": 1440,
-      "height": 1620,
+      "height": 1656,
       "fill": "$bg-page",
       "layout": "none",
       "children": [
@@ -23465,7 +23546,7 @@
           "y": 64,
           "name": "Sidebar",
           "width": 264,
-          "height": 1556,
+          "height": 1592,
           "fill": "$bg-sidebar",
           "stroke": "$border-subtle",
           "strokeWidth": {
@@ -23684,7 +23765,7 @@
                   "name": "Root Label",
                   "fill": "$text-secondary",
                   "content": "features",
-                  "fontFamily": "$font-mono",
+                  "fontFamily": "$font-body",
                   "fontSize": 13,
                   "fontWeight": "600"
                 }
@@ -24379,6 +24460,28 @@
           "gap": 20,
           "padding": 48,
           "children": [
+            {
+              "id": "vuc5g",
+              "type": "ref",
+              "ref": "K0Ly0r",
+              "name": "Breadcrumb",
+              "descendants": {
+                "dBsbY": {
+                  "content": "Run Overview"
+                },
+                "QRoZ6": {
+                  "content": "SearchByVin",
+                  "fill": "$text-primary",
+                  "fontWeight": "600"
+                },
+                "pnIjB": {
+                  "enabled": false
+                },
+                "cN1SX": {
+                  "enabled": false
+                }
+              }
+            },
             {
               "type": "frame",
               "id": "YZcbw",
@@ -26663,7 +26766,7 @@
       "name": "Playwright - Scenario Detail",
       "clip": true,
       "width": 1440,
-      "height": 1210,
+      "height": 1246,
       "fill": "$bg-page",
       "layout": "none",
       "children": [
@@ -26685,7 +26788,7 @@
           "y": 64,
           "name": "Sidebar",
           "width": 264,
-          "height": 1146,
+          "height": 1182,
           "fill": "$bg-sidebar",
           "stroke": "$border-subtle",
           "strokeWidth": {
@@ -26904,7 +27007,7 @@
                   "name": "Root Label",
                   "fill": "$text-secondary",
                   "content": "features",
-                  "fontFamily": "$font-mono",
+                  "fontFamily": "$font-body",
                   "fontSize": 13,
                   "fontWeight": "600"
                 }
@@ -27793,6 +27896,23 @@
           "padding": 48,
           "children": [
             {
+              "id": "M6Wipl",
+              "type": "ref",
+              "ref": "K0Ly0r",
+              "name": "Breadcrumb",
+              "descendants": {
+                "dBsbY": {
+                  "content": "Run Overview"
+                },
+                "QRoZ6": {
+                  "content": "SearchByVin"
+                },
+                "cN1SX": {
+                  "content": "Search with an invalid VIN"
+                }
+              }
+            },
+            {
               "type": "frame",
               "id": "JYd4V",
               "name": "Badge Row",
@@ -28148,7 +28268,7 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "./images/generated-1795870643649.png",
+                    "url": "images/generated-1795870643649.png",
                     "mode": "fill"
                   },
                   "cornerRadius": 6,
@@ -28988,7 +29108,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "./images/generated-1795870642706.png",
+                            "url": "images/generated-1795870642706.png",
                             "mode": "fill"
                           },
                           "cornerRadius": 4,
@@ -29043,7 +29163,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "./images/generated-1795870643213.png",
+                            "url": "images/generated-1795870643213.png",
                             "mode": "fill"
                           },
                           "cornerRadius": 4,
@@ -29098,7 +29218,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "./images/generated-1795870643720.png",
+                            "url": "images/generated-1795870643720.png",
                             "mode": "fill"
                           },
                           "cornerRadius": 4,
@@ -29466,6 +29586,88 @@
               ]
             }
           ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "K0Ly0r",
+      "x": 0,
+      "y": 84,
+      "name": "Breadcrumb",
+      "reusable": true,
+      "gap": 8,
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "text",
+          "id": "dBsbY",
+          "name": "Crumb 1",
+          "fill": "$text-secondary",
+          "content": "Overview",
+          "fontFamily": "$font-body",
+          "fontSize": 13,
+          "fontWeight": "normal"
+        },
+        {
+          "type": "icon",
+          "id": "FqYEM",
+          "name": "Separator 1",
+          "width": 12,
+          "height": 12,
+          "icon": "chevron-right",
+          "library": "lucide",
+          "fill": "$text-muted"
+        },
+        {
+          "type": "text",
+          "id": "TYUIy",
+          "name": "Crumb 2",
+          "fill": "$text-secondary",
+          "content": "features",
+          "fontFamily": "$font-body",
+          "fontSize": 13,
+          "fontWeight": "normal"
+        },
+        {
+          "type": "icon",
+          "id": "D3hbE1",
+          "name": "Separator 2",
+          "width": 12,
+          "height": 12,
+          "icon": "chevron-right",
+          "library": "lucide",
+          "fill": "$text-muted"
+        },
+        {
+          "type": "text",
+          "id": "QRoZ6",
+          "name": "Crumb 3",
+          "fill": "$text-secondary",
+          "content": "DisplayResults",
+          "fontFamily": "$font-body",
+          "fontSize": 13,
+          "fontWeight": "normal"
+        },
+        {
+          "type": "icon",
+          "id": "pnIjB",
+          "name": "Separator 3",
+          "width": 12,
+          "height": 12,
+          "icon": "chevron-right",
+          "library": "lucide",
+          "fill": "$text-muted"
+        },
+        {
+          "type": "text",
+          "id": "cN1SX",
+          "name": "Crumb 4",
+          "fill": "$text-primary",
+          "content": "Contract filtering by category",
+          "fontFamily": "$font-body",
+          "fontSize": 13,
+          "fontWeight": "600"
         }
       ]
     }

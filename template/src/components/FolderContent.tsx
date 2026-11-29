@@ -4,19 +4,20 @@ import { FileText, Folder, TriangleAlert } from "lucide-solid";
 import { type Component, createMemo, For, Show } from "solid-js";
 import { warningScenariosAtom } from "@/atoms/scenarioImprovements";
 import { foldersAtom } from "@/atoms/state";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { FolderCard, FOLDER_GRID_CLASS } from "@/components/FolderCard";
 import { SectionLabel } from "@/components/SectionLabel";
 import { StatsRow } from "@/components/StatsRow";
 import { TagBadge } from "@/components/TagBadge";
 import { Badge } from "@/components/ui/badge";
 import {
+	buildCrumbs,
 	buildFeatureUrl,
 	buildFolderUrl,
 	countFeaturesInFolders,
 	featureHasWarnings,
 	featureLabel,
 	featureScenarioCount,
-	folderAtPath,
 } from "@/functions/feature";
 import { isScenarioOutline } from "@/functions/scenario";
 import { collectFeatures, collectScenarios } from "@/functions/state";
@@ -33,17 +34,12 @@ export const FolderContent: Component<FolderContentProps> = (props) => {
 	const folders = useSelector(foldersAtom);
 	const warningScenarioIds = useSelector(warningScenariosAtom);
 
-	/** The folder and each ancestor, root first; ancestors link to their own page. */
-	const crumbs = createMemo(() => {
-		const items: { name: string; href: string }[] = [];
-		for (let depth = 0; depth < props.folderPath.length; depth++) {
-			const path = props.folderPath.slice(0, depth + 1);
-			const folder = folderAtPath(folders(), path);
-			if (!folder) break;
-			items.push({ name: folder.name, href: buildFolderUrl(folders(), path) });
-		}
-		return items;
-	});
+	/** Each ancestor links to its own page; the folder itself is the current crumb. */
+	const crumbs = createMemo(() =>
+		buildCrumbs(folders(), props.folderPath.slice(0, -1), {
+			label: props.folder.name,
+		}),
+	);
 
 	const stats = createMemo(() => {
 		const scenarios = collectScenarios(collectFeatures([props.folder]));
@@ -64,35 +60,7 @@ export const FolderContent: Component<FolderContentProps> = (props) => {
 	return (
 		<div class="page-frame flex flex-col gap-6">
 			<div class="flex flex-col gap-3">
-				<nav
-					aria-label="Breadcrumb"
-					class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
-				>
-					<For each={crumbs()}>
-						{(crumb, index) => (
-							<>
-								<Show when={index() > 0}>
-									<span aria-hidden="true">/</span>
-								</Show>
-								<Show
-									when={index() === crumbs().length - 1}
-									fallback={
-										<Link
-											to={crumb.href}
-											class="transition-colors hover:text-foreground"
-										>
-											{crumb.name}
-										</Link>
-									}
-								>
-									<span class="text-foreground" aria-current="page">
-										{crumb.name}
-									</span>
-								</Show>
-							</>
-						)}
-					</For>
-				</nav>
+				<Breadcrumb items={crumbs()} />
 
 				<div class="flex items-center gap-2">
 					<Folder class="size-5 shrink-0 text-primary" />

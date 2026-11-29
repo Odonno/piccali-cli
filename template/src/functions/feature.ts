@@ -202,6 +202,28 @@ export const buildRuleUrl = (
 	return `${buildFeatureUrl(folders, path)}/rules/${ruleSlug}`;
 };
 
+/** One breadcrumb entry; no `href` marks the current page. */
+export type Crumb = { label: string; href?: string };
+
+/**
+ * Breadcrumb crumbs: every folder along `ancestorPath` (linked to its page), then `trail`.
+ * Callers pass the current page as the last trail item, without an `href`.
+ */
+export const buildCrumbs = (
+	folders: FolderNode[],
+	ancestorPath: number[],
+	...trail: Crumb[]
+): Crumb[] => {
+	const crumbs: Crumb[] = [];
+	for (let depth = 0; depth < ancestorPath.length; depth++) {
+		const path = ancestorPath.slice(0, depth + 1);
+		const folder = folderAtPath(folders, path);
+		if (!folder) break;
+		crumbs.push({ label: folder.name, href: buildFolderUrl(folders, path) });
+	}
+	return [...crumbs, ...trail];
+};
+
 /**
  * Resolve a feature from the folder tree using URL slugs.
  * @param slugSegments - Array of slugs: [...folderSlugs, featureSlug]

@@ -11,6 +11,7 @@ import {
 import { type Component, createMemo, createSignal, For, Show } from "solid-js";
 import { scenarioImprovementsAtom } from "@/atoms/scenarioImprovements";
 import { foldersAtom } from "@/atoms/state";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { MarkdownContent } from "@/components/MarkdownContent";
 import { StepList } from "@/components/StepList";
 import { StepTextWithVars } from "@/components/StepTextWithVars";
@@ -28,7 +29,12 @@ import {
 	TableRow,
 } from "@/components/ui/table";
 import { type ExampleRowKey, resolveExampleVars } from "@/functions/examples";
-import { buildRuleUrl } from "@/functions/feature";
+import {
+	buildCrumbs,
+	buildFeatureUrl,
+	buildRuleUrl,
+	featureLabel,
+} from "@/functions/feature";
 import { isScenarioOutline } from "@/functions/scenario";
 import { cn } from "@/lib/utils";
 import type { Feature, Rule } from "@/schemas/data";
@@ -48,6 +54,21 @@ export const FeatureContent: Component<FeatureContentProps> = (props) => {
 	const scenarios = createMemo(() => subject().scenarios ?? []);
 	const background = createMemo(() => subject().background);
 	const tags = createMemo(() => subject().tags ?? []);
+
+	// On a rule page the feature becomes a link and the rule is the current crumb.
+	const crumbs = createMemo(() => {
+		const label = featureLabel(props.feature);
+		const rule = props.rule;
+		if (!rule) {
+			return buildCrumbs(folders(), props.path.folderPath, { label });
+		}
+		return buildCrumbs(
+			folders(),
+			props.path.folderPath,
+			{ label, href: buildFeatureUrl(folders(), props.path) },
+			{ label: rule.name || rule.keyword },
+		);
+	});
 
 	// Feature with rules and no rule selected: show rules list
 	const hasRules = createMemo(
@@ -86,6 +107,8 @@ export const FeatureContent: Component<FeatureContentProps> = (props) => {
 
 	return (
 		<div class="page-frame flex flex-col gap-6">
+			<Breadcrumb items={crumbs()} />
+
 			{/* Feature/Rule header */}
 			<div class="flex flex-col gap-2">
 				<div class="flex items-center gap-2">

@@ -3,6 +3,7 @@ import { useSelector } from "@tanstack/solid-store";
 import { BookOpen, Search } from "lucide-solid";
 import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
 import { uniqueStepsAtom } from "@/atoms/state";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -68,9 +69,11 @@ const StepsPage = () => {
 	);
 
 	return (
-		<div class="page-frame">
+		<div class="page-frame flex flex-col gap-6">
+			<Breadcrumb items={[{ label: "Step Definitions" }]} />
+
 			{/* Header */}
-			<div class="flex items-center gap-3 mb-6">
+			<div class="flex items-center gap-3">
 				<div class="size-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 text-primary">
 					<BookOpen class="size-5" />
 				</div>
