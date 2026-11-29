@@ -1,10 +1,9 @@
 import { Link } from "@tanstack/solid-router";
 import { useSelector } from "@tanstack/solid-store";
 import { CalendarClock, Settings, Terminal } from "lucide-solid";
-import { type Component, createSignal, Show } from "solid-js";
+import { type Component, createMemo, createSignal, lazy, Show } from "solid-js";
 import { metadataAtom } from "@/atoms/state";
 import { SearchBar } from "@/components/SearchBar";
-import { SettingsModal } from "@/components/SettingsModal";
 import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import {
@@ -14,10 +13,19 @@ import {
 } from "@/components/ui/tooltip";
 import { formatDate } from "@/functions/date";
 
+// Settings (dialog, selects, palette) is fetched on first open only.
+const SettingsModal = lazy(() =>
+	import("@/components/SettingsModal").then((m) => ({
+		default: m.SettingsModal,
+	})),
+);
+
 export const AppHeader: Component = () => {
 	const metadata = useSelector(metadataAtom);
 
 	const [settingsOpen, setSettingsOpen] = createSignal(false);
+	// Once opened it stays mounted so Kobalte's close animation keeps playing.
+	const settingsMounted = createMemo((prev) => prev || settingsOpen());
 
 	return (
 		<header class="flex items-center gap-5 h-16 px-6 border-b bg-background shrink-0">
@@ -62,7 +70,9 @@ export const AppHeader: Component = () => {
 				</Tooltip>
 			</div>
 
-			<SettingsModal open={settingsOpen()} onOpenChange={setSettingsOpen} />
+			<Show when={settingsMounted()}>
+				<SettingsModal open={settingsOpen()} onOpenChange={setSettingsOpen} />
+			</Show>
 		</header>
 	);
 };
