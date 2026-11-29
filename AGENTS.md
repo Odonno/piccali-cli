@@ -66,7 +66,9 @@ Snapshots stored in `tests/snapshots/`. Commit updated `.snap` files when behavi
 
 - Install deps: `bun install`
 - Dev server: `bun run start`
-- Build: `bun run build`
+- Build: `bun run turbo build`
+- Build (SPA only): `bun run build:spa`
+- Build (single-file only): `bun run build:inlined`
 - Type-check: `bun run check:types`
 - Lint: `bun run lint`
 - Lint fix: `bun run lint:fix`
@@ -168,7 +170,7 @@ Snapshots stored in `tests/snapshots/`. Commit updated `.snap` files when behavi
   - `cargo fmt` & `cargo clippy` should output no error/warning
   - `cargo test` should succeed
 - the `template` verification gates should succeed
-  - `bun run build`
+  - `bun run turbo build`
   - `bun run check:types`
   - `bun run format`
   - `bun run lint`

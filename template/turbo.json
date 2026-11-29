@@ -4,9 +4,19 @@
 	"globalEnv": ["DEV"],
 	"tasks": {
 		"build": {
-			"dependsOn": ["check:types", "router:generate"],
+			"dependsOn": ["build:spa", "build:inlined"],
 			"inputs": ["$TURBO_DEFAULT$", "!src/routeTree.gen.ts"],
 			"outputs": ["dist/**", "dist-single/**"]
+		},
+		"build:inlined": {
+			"dependsOn": ["check:types", "router:generate"],
+			"inputs": ["$TURBO_DEFAULT$", "!src/routeTree.gen.ts"],
+			"outputs": ["dist-single/**"]
+		},
+		"build:spa": {
+			"dependsOn": ["check:types", "router:generate"],
+			"inputs": ["$TURBO_DEFAULT$", "!src/routeTree.gen.ts"],
+			"outputs": ["dist/**"]
 		},
 		"check:types": {
 			"dependsOn": ["router:generate"],

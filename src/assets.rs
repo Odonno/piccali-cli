@@ -5,7 +5,7 @@ use rust_embed::RustEmbed;
 #[folder = "template/dist/"]
 pub struct FrontendAssets;
 
-/// The viewer built as a single `index.html` (scripts, styles and fonts inlined) by `bun run build` into `template/dist-single/`, for `--format html --self-contained`.
+/// The viewer built as a single `index.html` (scripts, styles and fonts inlined) by `bun run build:inlined` into `template/dist-single/`, for `--format html --self-contained`.
 /// Data, metadata and images are inlined by the CLI into this string.
 pub const SELF_CONTAINED_INDEX: &str = include_str!("../template/dist-single/index.html");
 

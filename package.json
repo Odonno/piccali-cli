@@ -2,7 +2,7 @@
   "name": "piccali-cli",
   "scripts": {
     "build": "bun run scripts/demo.ts",
-    "build:template": "cd template && bun run build",
+    "build:template": "cd template && bun run turbo -- build",
     "generate:data": "bun run scripts/generate-data.ts"
   }
 }

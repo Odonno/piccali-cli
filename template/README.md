@@ -20,7 +20,7 @@ steps and step definitions.
 ```bash
 bun install
 bun run start        # dev server
-bun run build        # production build in dist/
+bun run turbo build  # production build in dist/ + dist-single/ (turbo runs build:spa + build:inlined)
 bun run check:types  # tsc -b (CI runs it through turbo, which regenerates the route tree first)
 bun run lint         # biome lint .
 bun run format       # biome format .
