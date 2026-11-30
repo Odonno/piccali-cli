@@ -34,18 +34,20 @@ export const AppHeader: Component = () => {
 		<header class="flex h-16 items-center border-b bg-background shrink-0">
 			{/* Brand: exactly the sidebar width in both states, with the sidebar's own transition, so the next
 			    column centers and starts where the page content does at every frame. The title truncates away
-			    as the column shrinks to the icon width; the trigger then slides out into the content gutter. */}
+			    as the column shrinks to the icon width; the trigger then slides out into the content gutter.
+			    Same 32px tile and padding as the sidebar's own header tile (16px expanded, 8px collapsed),
+			    so the two tiles and their titles share a column in both states. */}
 			<div
 				data-header-brand
 				class={cn(
-					"relative flex min-w-0 items-center px-2.5 md:shrink-0 md:transition-[width] md:duration-200 md:ease-linear",
+					"relative flex min-w-0 items-center px-2.5 md:shrink-0 md:transition-[width,padding] md:duration-200 md:ease-linear",
 					collapsed()
-						? "md:w-[var(--sidebar-width-icon)]"
-						: "md:w-[var(--sidebar-width)]",
+						? "md:w-[var(--sidebar-width-icon)] md:pl-2"
+						: "md:w-[var(--sidebar-width)] md:pl-4",
 				)}
 			>
-				<Link to="/" class="flex min-w-0 flex-1 items-center gap-2.5 group">
-					<div class="flex size-7 shrink-0 items-center justify-center rounded-sm bg-primary text-primary-foreground">
+				<Link to="/" class="flex min-w-0 flex-1 items-center gap-2 group">
+					<div class="flex size-8 shrink-0 items-center justify-center rounded-sm bg-primary text-primary-foreground">
 						<Terminal class="size-4" stroke-width={2.5} />
 					</div>
 					<h1 class="hidden truncate group-hover:text-primary transition-colors text-[15px] font-semibold tracking-tight sm:inline">
