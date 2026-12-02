@@ -137,7 +137,7 @@ export const SearchBar: Component = () => {
 			{/* Input */}
 			<div
 				class={cn(
-					"flex items-center gap-2.5 rounded-lg border bg-card px-3.5 h-9",
+					"flex items-center gap-2.5 rounded-none border bg-card px-3.5 h-9",
 					"transition-shadow duration-150",
 					isOpen()
 						? "ring-2 ring-ring ring-offset-1 border-ring/50"
@@ -166,13 +166,13 @@ export const SearchBar: Component = () => {
 					}}
 					onFocus={() => setIsOpen(true)}
 					onKeyDown={handleKeyDown}
-					class="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/50 min-w-0"
+					class="flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground/60 min-w-0"
 				/>
 				<Show
 					when={query()}
 					fallback={
 						<KbdGroup class="hidden select-none sm:inline-flex">
-							<Kbd>⌘ + K</Kbd>
+							<Kbd>⌘ K</Kbd>
 						</KbdGroup>
 					}
 				>
@@ -194,7 +194,7 @@ export const SearchBar: Component = () => {
 					class={cn(
 						"absolute top-full left-0 right-0 mt-1.5 z-50",
 						"bg-popover text-popover-foreground rounded-md border shadow-lg",
-						"max-h-[420px] overflow-y-auto",
+						"max-h-105 overflow-y-auto",
 						// Subtle entry animation
 						"animate-in fade-in-0 slide-in-from-top-1 duration-100",
 					)}

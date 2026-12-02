@@ -58,7 +58,7 @@ export const FolderContent: Component<FolderContentProps> = (props) => {
 	);
 
 	return (
-		<div class="page-frame flex flex-col gap-6">
+		<div class="page-frame flex flex-col gap-3">
 			<div class="flex flex-col gap-3">
 				<Breadcrumb items={crumbs()} />
 

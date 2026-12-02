@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/solid-router";
 import { useSelector } from "@tanstack/solid-store";
-import { CalendarClock, Settings, Terminal } from "lucide-solid";
+import { Clock, Globe, Settings, Terminal } from "lucide-solid";
 import { type Component, createMemo, createSignal, lazy, Show } from "solid-js";
 import { metadataAtom } from "@/atoms/state";
 import { SearchBar } from "@/components/SearchBar";
@@ -34,9 +34,7 @@ export const AppHeader: Component = () => {
 		<header class="flex h-16 items-center border-b bg-background shrink-0">
 			{/* Brand: exactly the sidebar width in both states, with the sidebar's own transition, so the next
 			    column centers and starts where the page content does at every frame. The title truncates away
-			    as the column shrinks to the icon width; the trigger then slides out into the content gutter.
-			    Same 32px tile and padding as the sidebar's own header tile (16px expanded, 8px collapsed),
-			    so the two tiles and their titles share a column in both states. */}
+			    as the column shrinks to the icon width; the trigger then slides out into the content gutter. */}
 			<div
 				data-header-brand
 				class={cn(
@@ -69,8 +67,16 @@ export const AppHeader: Component = () => {
 				<SearchBar />
 
 				<div class="flex shrink-0 items-center gap-3.5">
-					<div class="hidden items-center gap-1.5 text-[11px] text-muted-foreground/60 md:flex">
-						<CalendarClock class="size-3" />
+					{/* The UI has no translations: the locale is a static label, not a control. */}
+					<div
+						class="hidden shrink-0 items-center gap-1.5 border px-2.5 py-1.5 text-muted-foreground md:flex"
+						title="Language: English"
+					>
+						<Globe class="size-3.5" />
+						<span class="font-mono text-xs font-semibold">EN</span>
+					</div>
+					<div class="hidden items-center gap-1.5 font-mono text-[11px] text-muted-foreground/60 md:flex">
+						<Clock class="size-3.25" />
 						<Show when={metadata()}>
 							{(m) => (
 								<span class="whitespace-nowrap">

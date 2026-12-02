@@ -13,8 +13,9 @@ type StatsRowProps = {
 	stepsHref?: string;
 };
 
+/** Names the metric only: the big value already carries the count. */
 const plural = (count: number, singular: string) =>
-	`${count} ${count === 1 ? singular : `${singular}s`}`;
+	count === 1 ? singular : `${singular}s`;
 
 /** The feature files / scenarios / step definitions cards, shared by the overview and folder pages. */
 export const StatsRow: Component<StatsRowProps> = (props) => (
@@ -34,8 +35,8 @@ export const StatsRow: Component<StatsRowProps> = (props) => (
 				{plural(props.scenarios, "scenario")}
 				<Show when={props.outlines > 0}>
 					{" "}
-					<span class="text-xs text-foreground/50">
-						({plural(props.outlines, "outline")})
+					<span class="text-foreground/50">
+						({props.outlines} {plural(props.outlines, "outline")})
 					</span>
 				</Show>
 			</p>

@@ -41,7 +41,7 @@ const IndexPage = () => {
 	const hasWarnings = () => improvements().length > 0;
 
 	return (
-		<div class="page-frame flex flex-col gap-6">
+		<div class="page-frame flex flex-col gap-3">
 			<div class="flex flex-col gap-3">
 				<h1 class="text-3xl font-bold tracking-tight">Overview</h1>
 				<p class="text-[15px] text-muted-foreground">

@@ -80,11 +80,11 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 				const folderUrl = createMemo(() =>
 					buildFolderUrl(props.rootFolders, currentPath()),
 				);
-				// Nested folder icons are dimmer than the root's.
-				const folderIconClass =
-					(props.depth ?? 0) === 0
-						? "shrink-0 text-muted-foreground"
-						: "shrink-0 text-muted-foreground/60";
+				// Inactive rows are muted; nested rows are lighter than the root's.
+				const isRoot = (props.depth ?? 0) === 0;
+				const folderIconClass = isRoot
+					? "shrink-0 text-muted-foreground"
+					: "shrink-0 text-muted-foreground/60";
 				const count = folderTotalScenarioCount(folder);
 				const hasChildren =
 					(folder.folders?.length ?? 0) > 0 ||
@@ -102,38 +102,40 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 						<CollapsibleTrigger
 							as={SidebarMenuButton}
 							isActive={location() === folderUrl()}
-							class={cn((props.depth ?? 0) > 0 && "pl-4")}
+							class={cn("text-[13px] text-muted-foreground", !isRoot && "pl-4")}
 							tooltip={folder.name}
 						>
+							{/* Chevron first, as in the mockup; a spacer keeps rows without children aligned.
+							    Both hide in the icon-collapsed sidebar so the folder icon stays visible. */}
+							<Show
+								when={hasChildren}
+								fallback={
+									<span class="size-4 shrink-0 group-data-[collapsible=icon]:hidden" />
+								}
+							>
+								<ChevronRight class="size-3.5 shrink-0 transition-transform duration-200 group-data-[collapsible=icon]:hidden group-data-[expanded]/collapsible:rotate-90" />
+							</Show>
 							<Show
 								when={isOpen()}
 								fallback={<Folder class={folderIconClass} />}
 							>
 								<FolderOpen class={folderIconClass} />
 							</Show>
-							<span class="truncate font-medium">{folder.name}</span>
+							<span
+								class={cn("truncate", isRoot ? "font-semibold" : "font-normal")}
+							>
+								{folder.name}
+							</span>
 							<Show when={count > 0}>
 								<Badge
 									variant="outline"
-									class={cn(
-										"ml-auto shrink-0 text-[10px] h-4 px-1.5",
-										"group-data-[expanded]/collapsible:hidden",
-									)}
+									class="ml-auto h-4 shrink-0 px-1.5 font-mono text-[10px] font-normal text-muted-foreground/60 group-data-[expanded]/collapsible:hidden"
 								>
 									{count}
 								</Badge>
 							</Show>
 							<Show when={!isOpen() && hasWarning()}>
 								<TriangleAlert class="size-3.5 shrink-0 text-yellow-500" />
-							</Show>
-							<Show when={hasChildren}>
-								<ChevronRight
-									class={cn(
-										"size-3.5 shrink-0 transition-transform duration-200",
-										"group-data-[expanded]/collapsible:rotate-90",
-										count > 0 && "group-data-[closed]/collapsible:hidden",
-									)}
-								/>
 							</Show>
 						</CollapsibleTrigger>
 

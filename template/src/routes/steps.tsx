@@ -69,26 +69,24 @@ const StepsPage = () => {
 	);
 
 	return (
-		<div class="page-frame flex flex-col gap-6">
-			<Breadcrumb items={[{ label: "Step Definitions" }]} />
+		<div class="page-frame flex flex-col gap-3">
+			{/* Header: the overview's scale (30px title, muted subtitle). */}
+			<div class="flex flex-col gap-3">
+				<Breadcrumb items={[{ label: "Step Definitions" }]} />
 
-			{/* Header */}
-			<div class="flex items-center gap-3">
-				<div class="size-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 text-primary">
-					<BookOpen class="size-5" />
+				<div class="flex items-center gap-2">
+					<BookOpen class="size-5 shrink-0 text-primary" />
+					<h1 class="text-3xl font-bold tracking-tight">Step Definitions</h1>
 				</div>
-				<div>
-					<h1 class="text-xl font-semibold">Step Definitions</h1>
-					<p class="text-sm text-muted-foreground">
-						{isFiltered()
-							? `${filteredSteps().length} of ${uniqueSteps().length} step${uniqueSteps().length !== 1 ? "s" : ""} shown`
-							: `${uniqueSteps().length} unique step${uniqueSteps().length !== 1 ? "s" : ""} across all features`}
-					</p>
-				</div>
+				<p class="text-[15px] text-muted-foreground">
+					{isFiltered()
+						? `${filteredSteps().length} of ${uniqueSteps().length} step${uniqueSteps().length !== 1 ? "s" : ""} shown`
+						: `${uniqueSteps().length} unique step${uniqueSteps().length !== 1 ? "s" : ""} across all features`}
+				</p>
 			</div>
 
 			{/* Controls: toggle filters + search */}
-			<div class="flex flex-wrap items-center gap-2 mb-4">
+			<div class="flex flex-wrap items-center gap-2">
 				<div class="flex items-center gap-1">
 					<For each={PRIMARY_STEP_TYPES}>
 						{(type) => {

@@ -1,6 +1,6 @@
 import { useSelector } from "@tanstack/solid-store";
-import { BookMarked } from "lucide-solid";
-import { type Component, createMemo } from "solid-js";
+import { BookMarked, Clapperboard, FlaskConical } from "lucide-solid";
+import { type Component, createMemo, Show } from "solid-js";
 import { foldersAtom } from "@/atoms/state";
 import { FolderTree } from "@/components/FolderTree";
 import {
@@ -17,6 +17,9 @@ import {
 import { SidebarResizer } from "@/components/SidebarResizer";
 import { countFeaturesInFolders } from "@/functions/feature";
 
+// shortcut: no report data source yet, flip once the CLI emits runs.
+const SHOW_REPORT_NAV = false;
+
 export const AppSidebar: Component = () => {
 	const folders = useSelector(foldersAtom);
 	const totalFeatures = createMemo(() => countFeaturesInFolders(folders()));
@@ -27,21 +30,36 @@ export const AppSidebar: Component = () => {
 				<SidebarMenu>
 					<SidebarMenuItem>
 						<SidebarMenuButton
-							size="lg"
-							class="pointer-events-none"
+							class="pointer-events-none border bg-card"
 							tooltip="Features"
 						>
-							<div class="flex size-8 shrink-0 items-center justify-center rounded-md bg-secondary text-primary">
-								<BookMarked class="size-4" />
-							</div>
-							<div class="flex min-w-0 flex-col gap-0.5 leading-none">
-								<span class="text-[15px] font-semibold">Features</span>
-								<span class="text-[11px] text-muted-foreground">
-									{totalFeatures()} file{totalFeatures() !== 1 ? "s" : ""}
-								</span>
-							</div>
+							<BookMarked class="text-primary" />
+							<span class="truncate text-[13px] font-semibold">Features</span>
+							<span class="ml-auto shrink-0 font-mono text-[11px] text-muted-foreground">
+								{totalFeatures()} file{totalFeatures() !== 1 ? "s" : ""}
+							</span>
 						</SidebarMenuButton>
 					</SidebarMenuItem>
+					<Show when={SHOW_REPORT_NAV}>
+						<SidebarMenuItem>
+							<SidebarMenuButton
+								class="text-muted-foreground"
+								tooltip="Test Report"
+							>
+								<FlaskConical />
+								<span class="truncate text-[13px]">Test Report</span>
+							</SidebarMenuButton>
+						</SidebarMenuItem>
+						<SidebarMenuItem>
+							<SidebarMenuButton
+								class="text-muted-foreground"
+								tooltip="E2E Report"
+							>
+								<Clapperboard />
+								<span class="truncate text-[13px]">E2E Report</span>
+							</SidebarMenuButton>
+						</SidebarMenuItem>
+					</Show>
 				</SidebarMenu>
 			</SidebarHeader>
 

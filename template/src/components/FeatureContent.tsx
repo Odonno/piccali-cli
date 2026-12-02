@@ -4,7 +4,6 @@ import {
 	AlertCircle,
 	BookOpen,
 	FileText,
-	Layers,
 	ListChecks,
 	TriangleAlert,
 } from "lucide-solid";
@@ -13,6 +12,7 @@ import { scenarioImprovementsAtom } from "@/atoms/scenarioImprovements";
 import { foldersAtom } from "@/atoms/state";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { MarkdownContent } from "@/components/MarkdownContent";
+import { SectionLabel } from "@/components/SectionLabel";
 import { StepList } from "@/components/StepList";
 import { StepTextWithVars } from "@/components/StepTextWithVars";
 import { TableCellValue } from "@/components/TableCellValue";
@@ -106,11 +106,11 @@ export const FeatureContent: Component<FeatureContentProps> = (props) => {
 	};
 
 	return (
-		<div class="page-frame flex flex-col gap-6">
-			<Breadcrumb items={crumbs()} />
+		<div class="page-frame flex flex-col gap-3">
+			{/* Feature/Rule header: the overview's scale (30px title, muted lines below). */}
+			<div class="flex flex-col gap-3">
+				<Breadcrumb items={crumbs()} />
 
-			{/* Feature/Rule header */}
-			<div class="flex flex-col gap-2">
 				<div class="flex items-center gap-2">
 					<Show
 						when={props.rule}
@@ -118,11 +118,13 @@ export const FeatureContent: Component<FeatureContentProps> = (props) => {
 					>
 						<ListChecks class="size-5 text-primary shrink-0" />
 					</Show>
-					<span class="text-[10px] font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+					<span class="shrink-0 text-[10px] font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
 						{subject().keyword}
 					</span>
+					<h2 class="min-w-0 text-3xl font-bold tracking-tight">
+						{subject().name}
+					</h2>
 				</div>
-				<h2 class="text-2xl font-bold tracking-tight">{subject().name}</h2>
 
 				<Show when={subject().description}>
 					{(description) => (
@@ -133,7 +135,7 @@ export const FeatureContent: Component<FeatureContentProps> = (props) => {
 				</Show>
 
 				<Show when={tags().length > 0}>
-					<div class="flex flex-wrap gap-1.5 mt-1">
+					<div class="flex flex-wrap gap-1.5">
 						<For each={tags()}>{(tag) => <TagBadge tag={tag} />}</For>
 					</div>
 				</Show>
@@ -195,12 +197,9 @@ export const FeatureContent: Component<FeatureContentProps> = (props) => {
 			{/* Scenarios (shown when rule selected, or when feature has root-level scenarios) */}
 			<Show when={!hasRules() || scenarios().length > 0}>
 				{/* Scenarios count */}
-				<div class="flex items-center gap-2 text-muted-foreground">
-					<Layers class="size-3.5" />
-					<span class="text-xs font-medium uppercase tracking-wider">
-						{scenarios().length} scenario{scenarios().length !== 1 ? "s" : ""}
-					</span>
-				</div>
+				<SectionLabel>
+					{scenarios().length} scenario{scenarios().length !== 1 ? "s" : ""}
+				</SectionLabel>
 
 				<Show when={scenarios().length === 0}>
 					<div class="flex flex-col items-center gap-2 py-12 text-muted-foreground">
