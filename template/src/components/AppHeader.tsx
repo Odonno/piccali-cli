@@ -92,7 +92,7 @@ export const AppHeader: Component = () => {
 							size="icon"
 							onClick={() => setSettingsOpen(true)}
 							aria-label="Open settings"
-							class="size-8 text-muted-foreground hover:text-foreground"
+							class="size-8 text-muted-foreground hover:text-foreground cursor-pointer"
 						>
 							<Settings class="size-3.5" />
 						</TooltipTrigger>

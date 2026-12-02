@@ -250,7 +250,7 @@ export function SettingsModal(props: SettingsModalProps) {
 						<span class="text-xs font-medium text-foreground">
 							Color Palette
 						</span>
-						<ScrollArea class="h-[280px] rounded-md border border-border/60">
+						<ScrollArea class="h-70 rounded-md border border-border/60">
 							<div class="p-2 flex flex-col gap-0.5">
 								<For each={COLOR_KEYS_ORDER}>
 									{(key) => {
@@ -278,9 +278,7 @@ export function SettingsModal(props: SettingsModalProps) {
 															class="flex items-center gap-1 text-[10px] font-mono text-muted-foreground/70 hover:text-foreground transition-colors group-hover:opacity-100 opacity-60"
 															title="Copy value"
 														>
-															<span class="truncate max-w-[96px]">
-																{value()}
-															</span>
+															<span class="truncate max-w-24">{value()}</span>
 															<Show
 																when={copied() === key}
 																fallback={
