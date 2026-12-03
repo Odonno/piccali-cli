@@ -1,5 +1,5 @@
 import { createLink, useRouterState } from "@tanstack/solid-router";
-import { useAtom, useSelector } from "@tanstack/solid-store";
+import { useAtom } from "@tanstack/solid-store";
 import {
 	ChevronRight,
 	FileText,
@@ -7,12 +7,9 @@ import {
 	FolderOpen,
 	ListChecks,
 	Tag as TagIcon,
-	TriangleAlert,
 } from "lucide-solid";
 import { type Component, createMemo, For, Show } from "solid-js";
-import { warningScenariosAtom } from "@/atoms/scenarioImprovements";
 import { sidebarOpenKeysAtom } from "@/atoms/sidebar";
-import { Badge } from "@/components/ui/badge";
 import {
 	Collapsible,
 	CollapsibleContent,
@@ -34,13 +31,10 @@ import {
 	buildFeatureUrl,
 	buildFolderUrl,
 	buildRuleUrl,
-	featureHasWarnings,
 	featureLabel,
 	featureScenarioCount,
-	folderHasWarnings,
 	folderKey,
 	folderTotalScenarioCount,
-	ruleHasWarnings,
 } from "@/functions/feature";
 import { cn } from "@/lib/utils";
 import type { FolderNode } from "@/schemas/data";
@@ -58,15 +52,41 @@ type FolderTreeProps = {
 	depth?: number;
 };
 
+/**
+ * Row metrics from the mockup, shared by folder, file and rule rows: 7px vertical
+ * padding, 13px text, and a 3px left border that is transparent unless the row is
+ * active, so nothing shifts. Highlighted rows (open or active) read in the sidebar
+ * foreground; the others stay muted. Icon-collapsed, the 3px border + 14px icon need 6px
+ * (not the registry's 8px) to center on the 16px header icons.
+ */
+const ROW_CLASS =
+	"h-auto gap-2 border-l-3 border-transparent py-[7px] pr-3 text-[13px] leading-tight data-[active=true]:border-primary group-data-[collapsible=icon]:!pl-1.5";
+/** File and rule rows: the sub button colors every svg, so the icon color is set here. */
+const ROW_ICONS =
+	"[&>svg]:size-3.5 [&>svg]:text-muted-foreground/60 data-[active=true]:[&>svg]:text-primary";
+const CHEVRON_CLASS =
+	"!size-3 shrink-0 transition-transform duration-200 group-data-[collapsible=icon]:hidden";
+/** Guide line and indent of a children list: the first level sits under the parent's chevron. */
+const CHILDREN_CLASS = (firstLevel: boolean) =>
+	cn("mx-0 gap-0 px-0 py-0", firstLevel ? "ml-[26px]" : "ml-5");
+const labelClass = (highlighted: boolean) =>
+	cn("truncate", highlighted && "font-semibold");
+const countClass = (highlighted: boolean) =>
+	cn(
+		"ml-auto shrink-0 font-mono text-[11px] tabular-nums group-data-[collapsible=icon]:hidden",
+		highlighted ? "text-muted-foreground" : "text-muted-foreground/60",
+	);
+
 export const FolderTree: Component<FolderTreeProps> = (props) => {
 	const [openKeys, setOpenKeys] = useAtom(sidebarOpenKeysAtom);
-	const warningScenarioIds = useSelector(warningScenariosAtom);
 
 	const location = useRouterState({ select: (s) => s.location.pathname });
 
 	const toggleKey = (key: string) => {
 		setOpenKeys((prev) => ({ ...prev, [key]: !prev[key] }));
 	};
+
+	const isRoot = (props.depth ?? 0) === 0;
 
 	return (
 		<For each={props.folders}>
@@ -80,17 +100,32 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 				const folderUrl = createMemo(() =>
 					buildFolderUrl(props.rootFolders, currentPath()),
 				);
-				// Inactive rows are muted; nested rows are lighter than the root's.
-				const isRoot = (props.depth ?? 0) === 0;
-				const folderIconClass = isRoot
-					? "shrink-0 text-muted-foreground"
-					: "shrink-0 text-muted-foreground/60";
+				const isActive = createMemo(() => location() === folderUrl());
+				// The folder holding the active page keeps an amber icon, open or closed.
+				const isAncestor = createMemo(() =>
+					location().startsWith(`${folderUrl()}/`),
+				);
+				const highlighted = () => isOpen() || isActive();
+				const folderIconClass = () =>
+					isActive()
+						? "text-primary"
+						: isAncestor()
+							? "text-type-date"
+							: isOpen()
+								? "text-muted-foreground"
+								: "text-muted-foreground/60";
+				const rowClass = createMemo(() =>
+					cn(
+						ROW_CLASS,
+						"[&>svg]:size-3.5",
+						isRoot ? "pl-5" : "pl-3.5",
+						highlighted() ? "text-sidebar-foreground" : "text-muted-foreground",
+					),
+				);
 				const count = folderTotalScenarioCount(folder);
 				const hasChildren =
 					(folder.folders?.length ?? 0) > 0 ||
 					(folder.features?.length ?? 0) > 0;
-				const hasWarning = () =>
-					folderHasWarnings(folder, warningScenarioIds());
 
 				return (
 					<Collapsible
@@ -101,8 +136,8 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 					>
 						<CollapsibleTrigger
 							as={SidebarMenuButton}
-							isActive={location() === folderUrl()}
-							class={cn("text-[13px] text-muted-foreground", !isRoot && "pl-4")}
+							isActive={isActive()}
+							class={rowClass()}
 							tooltip={folder.name}
 						>
 							{/* Chevron first, as in the mockup; a spacer keeps rows without children aligned.
@@ -110,38 +145,30 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 							<Show
 								when={hasChildren}
 								fallback={
-									<span class="size-4 shrink-0 group-data-[collapsible=icon]:hidden" />
+									<span class="size-3 shrink-0 group-data-[collapsible=icon]:hidden" />
 								}
 							>
-								<ChevronRight class="size-3.5 shrink-0 transition-transform duration-200 group-data-[collapsible=icon]:hidden group-data-[expanded]/collapsible:rotate-90" />
+								<ChevronRight
+									class={cn(
+										CHEVRON_CLASS,
+										"group-data-[expanded]/collapsible:rotate-90",
+									)}
+								/>
 							</Show>
 							<Show
 								when={isOpen()}
-								fallback={<Folder class={folderIconClass} />}
+								fallback={<Folder class={cn("shrink-0", folderIconClass())} />}
 							>
-								<FolderOpen class={folderIconClass} />
+								<FolderOpen class={cn("shrink-0", folderIconClass())} />
 							</Show>
-							<span
-								class={cn("truncate", isRoot ? "font-semibold" : "font-normal")}
-							>
-								{folder.name}
-							</span>
+							<span class={labelClass(highlighted())}>{folder.name}</span>
 							<Show when={count > 0}>
-								<Badge
-									variant="outline"
-									class="ml-auto h-4 shrink-0 px-1.5 font-mono text-[10px] font-normal text-muted-foreground/60 group-data-[expanded]/collapsible:hidden"
-								>
-									{count}
-								</Badge>
-							</Show>
-							<Show when={!isOpen() && hasWarning()}>
-								<TriangleAlert class="size-3.5 shrink-0 text-yellow-500" />
+								<span class={countClass(highlighted())}>{count}</span>
 							</Show>
 						</CollapsibleTrigger>
 
 						<CollapsibleContent>
-							{/* mr-0 pr-0: indent on the left only, so nested items keep the full sidebar width. */}
-							<SidebarMenuSub class="mr-0 pr-0">
+							<SidebarMenuSub class={CHILDREN_CLASS(isRoot)}>
 								{/* Sub-folders */}
 								<Show when={(folder.folders?.length ?? 0) > 0}>
 									<FolderTree
@@ -164,10 +191,12 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 										);
 										const hasRules = (feature.rules?.length ?? 0) > 0;
 										const featureCount = featureScenarioCount(feature);
+										// Exact match is the active row; a rule page below makes this an ancestor.
 										const featureIsActive = createMemo(
-											() =>
-												location() === featureUrl() ||
-												location().startsWith(`${featureUrl()}/`),
+											() => location() === featureUrl(),
+										);
+										const featureIsAncestor = createMemo(() =>
+											location().startsWith(`${featureUrl()}/`),
 										);
 										const featureItemKey = createMemo(
 											() => `${key()}.f${featureIdx()}`,
@@ -175,8 +204,26 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 										const isFeatureOpen = createMemo(
 											() => openKeys()[featureItemKey()] ?? false,
 										);
-										const featureWarning = () =>
-											featureHasWarnings(feature, warningScenarioIds());
+										const highlighted = () =>
+											isFeatureOpen() || featureIsActive();
+										const rowClass = createMemo(() =>
+											cn(
+												ROW_CLASS,
+												ROW_ICONS,
+												"pl-3.5",
+												featureIsAncestor() && "[&>svg]:text-type-date",
+												highlighted()
+													? "text-sidebar-foreground"
+													: "text-muted-foreground",
+											),
+										);
+										const countSpan = (
+											<Show when={featureCount > 0}>
+												<span class={countClass(highlighted())}>
+													{featureCount}
+												</span>
+											</Show>
+										);
 
 										return (
 											<Show
@@ -193,36 +240,22 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 															as={SidebarMenuSubLink}
 															to={featureUrl()}
 															isActive={featureIsActive()}
+															class={rowClass()}
 														>
-															<FileText class="shrink-0" />
-															<span class="truncate">
-																{featureLabel(feature)}
-															</span>
-															<Show when={featureCount > 0}>
-																<Badge
-																	variant="secondary"
-																	class={cn(
-																		"ml-auto shrink-0 text-[10px] h-4 px-1.5",
-																		"group-data-[expanded]/feature-collapsible:hidden",
-																	)}
-																>
-																	{featureCount}
-																</Badge>
-															</Show>
-															<Show when={!isFeatureOpen() && featureWarning()}>
-																<TriangleAlert class="size-3.5 shrink-0 text-yellow-500" />
-															</Show>
 															<ChevronRight
 																class={cn(
-																	"size-3.5 shrink-0 transition-transform duration-200",
+																	CHEVRON_CLASS,
 																	"group-data-[expanded]/feature-collapsible:rotate-90",
-																	featureCount > 0 &&
-																		"group-data-[closed]/feature-collapsible:hidden",
 																)}
 															/>
+															<FileText class="shrink-0" />
+															<span class={labelClass(highlighted())}>
+																{featureLabel(feature)}
+															</span>
+															{countSpan}
 														</CollapsibleTrigger>
 														<CollapsibleContent>
-															<SidebarMenuSub class="mr-0 pr-0">
+															<SidebarMenuSub class={CHILDREN_CLASS(false)}>
 																<For each={feature.rules}>
 																	{(rule) => {
 																		const ruleUrl = createMemo(() =>
@@ -236,20 +269,28 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 																		const ruleIsActive = createMemo(
 																			() => location() === ruleUrl(),
 																		);
-																		const hasWarnings = () =>
-																			ruleHasWarnings(
-																				rule,
-																				warningScenarioIds(),
-																			);
+																		const ruleRowClass = createMemo(() =>
+																			cn(
+																				ROW_CLASS,
+																				ROW_ICONS,
+																				"pl-3.5",
+																				ruleIsActive()
+																					? "text-sidebar-foreground"
+																					: "text-muted-foreground",
+																			),
+																		);
 
 																		return (
 																			<SidebarMenuSubItem>
 																				<SidebarMenuSubLink
 																					to={ruleUrl()}
 																					isActive={ruleIsActive()}
+																					class={ruleRowClass()}
 																				>
 																					<ListChecks class="shrink-0" />
-																					<span class="truncate">
+																					<span
+																						class={labelClass(ruleIsActive())}
+																					>
 																						{rule.name || rule.keyword}
 																					</span>
 																					<Show
@@ -257,15 +298,11 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 																							(rule.scenarios?.length ?? 0) > 0
 																						}
 																					>
-																						<Badge
-																							variant="secondary"
-																							class="ml-auto shrink-0 text-[10px] h-4 px-1.5"
+																						<span
+																							class={countClass(ruleIsActive())}
 																						>
 																							{rule.scenarios?.length}
-																						</Badge>
-																					</Show>
-																					<Show when={hasWarnings()}>
-																						<TriangleAlert class="size-3.5 shrink-0 text-yellow-500" />
+																						</span>
 																					</Show>
 																				</SidebarMenuSubLink>
 																			</SidebarMenuSubItem>
@@ -283,22 +320,14 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 															as={SidebarMenuSubLink}
 															to={featureUrl()}
 															isActive={featureIsActive()}
+															class={rowClass()}
 														>
+															<span class="size-3 shrink-0" />
 															<FileText class="shrink-0" />
-															<span class="truncate">
+															<span class={labelClass(featureIsActive())}>
 																{featureLabel(feature)}
 															</span>
-															<Show when={featureCount > 0}>
-																<Badge
-																	variant="secondary"
-																	class="ml-auto shrink-0 text-[10px] h-4 px-1.5"
-																>
-																	{featureCount}
-																</Badge>
-															</Show>
-															<Show when={featureWarning()}>
-																<TriangleAlert class="size-3.5 shrink-0 text-yellow-500" />
-															</Show>
+															{countSpan}
 														</TooltipTrigger>
 														<TooltipContent>
 															<p class="font-medium">{featureLabel(feature)}</p>

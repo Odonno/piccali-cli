@@ -20,19 +20,6 @@ export const featureHasWarnings = (
 	);
 };
 
-export const folderHasWarnings = (
-	folder: FolderNode,
-	warningScenarioIds: Set<string>,
-): boolean => {
-	if (folder.features?.some((f) => featureHasWarnings(f, warningScenarioIds))) {
-		return true;
-	}
-	return (
-		folder.folders?.some((f) => folderHasWarnings(f, warningScenarioIds)) ??
-		false
-	);
-};
-
 export const featureScenarioCount = (feature: Feature): number => {
 	const direct = feature.scenarios?.length ?? 0;
 	const fromRules =
