@@ -1,9 +1,17 @@
+import type { ExampleRowKey } from "@/functions/examples";
+
 /** 1-based scenario index from the `?scenario=` search param; undefined when absent or invalid. */
 export const parseScenarioParam = (raw: unknown): number | undefined => {
 	if (typeof raw !== "number" && typeof raw !== "string") return undefined;
 	const index = Number(raw);
 	return Number.isInteger(index) && index >= 1 ? index : undefined;
 };
+
+/** `block-row` key from the `?example=` search param; undefined when absent or malformed. */
+export const parseExampleParam = (raw: unknown): ExampleRowKey | undefined =>
+	typeof raw === "string" && /^\d+-\d+$/.test(raw)
+		? (raw as ExampleRowKey)
+		: undefined;
 
 /** New set with `index` added, or removed when it was present. */
 export const toggleIndex = (

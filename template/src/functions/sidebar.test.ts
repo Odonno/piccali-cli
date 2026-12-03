@@ -2,7 +2,10 @@ import { describe, expect, test } from "vitest";
 import type { FolderNode } from "@/schemas/data";
 import {
 	openKeysForLocation,
+	resizeRailWidth,
 	resizeSidebarWidth,
+	RAIL_MAX_WIDTH,
+	RAIL_MIN_WIDTH,
 	SIDEBAR_MAX_WIDTH,
 	SIDEBAR_MIN_WIDTH,
 } from "./sidebar";
@@ -68,5 +71,13 @@ describe("resizeSidebarWidth", () => {
 	test("clamps to the min and max width", () => {
 		expect(resizeSidebarWidth(SIDEBAR_MIN_WIDTH, -100)).toBe(SIDEBAR_MIN_WIDTH);
 		expect(resizeSidebarWidth(SIDEBAR_MAX_WIDTH, 100)).toBe(SIDEBAR_MAX_WIDTH);
+	});
+});
+
+describe("resizeRailWidth", () => {
+	test("applies the delta and clamps to the rail's range", () => {
+		expect(resizeRailWidth(300, -60)).toBe(RAIL_MIN_WIDTH);
+		expect(resizeRailWidth(300, 400)).toBe(RAIL_MAX_WIDTH);
+		expect(resizeRailWidth(300, -32)).toBe(268);
 	});
 });

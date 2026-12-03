@@ -4,7 +4,6 @@ import {
 	type Component,
 	createEffect,
 	createMemo,
-	createSignal,
 	For,
 	on,
 	Show,
@@ -38,6 +37,9 @@ type ScenarioCardProps = {
 	onToggle: () => void;
 	onSelect: () => void;
 	href: () => string;
+	/** Row pinned through `?example=`, when this card is the active scenario. */
+	activeExample: () => ExampleRowKey | undefined;
+	onSelectExample: (key: ExampleRowKey | null) => void;
 };
 
 /**
@@ -47,8 +49,9 @@ type ScenarioCardProps = {
  */
 export const ScenarioCard: Component<ScenarioCardProps> = (props) => {
 	const improvements = useSelector(scenarioImprovementsAtom);
-	const [selectedExample, setSelectedExample] =
-		createSignal<ExampleRowKey | null>(null);
+	// The pinned row belongs to the active scenario only, so a stale `?example=` never leaks here.
+	const selectedExample = () =>
+		props.active ? props.activeExample() : undefined;
 
 	const isOutline = () => isScenarioOutline(props.scenario);
 	const stepCount = () => props.scenario.steps.length;
@@ -87,11 +90,14 @@ export const ScenarioCard: Component<ScenarioCardProps> = (props) => {
 
 	return (
 		<div
+			id={`scenario-${props.index + 1}`}
 			ref={root}
 			class={cn(
 				"scroll-mt-4 break-inside-avoid overflow-hidden rounded-[8px] border bg-card transition-colors",
 				props.active
-					? "border-violet-500 dark:border-violet-400"
+					? isOutline()
+						? "border-violet-500 dark:border-violet-400"
+						: "border-primary"
 					: "border-border",
 			)}
 		>
@@ -244,7 +250,7 @@ export const ScenarioCard: Component<ScenarioCardProps> = (props) => {
 														`${examplesIndex()}-${rowIndex()}`;
 													const isSelected = () => selectedExample() === key();
 													const toggle = () =>
-														setSelectedExample(isSelected() ? null : key());
+														props.onSelectExample(isSelected() ? null : key());
 
 													return (
 														<TableRow

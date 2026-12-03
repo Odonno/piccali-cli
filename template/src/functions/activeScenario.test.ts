@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
 	nextCollapseAll,
+	parseExampleParam,
 	parseScenarioParam,
 	toggleIndex,
 } from "./activeScenario";
@@ -14,6 +15,29 @@ describe("parseScenarioParam", () => {
 	test("undefined for absent, zero, negative, fractional or non-numeric values", () => {
 		for (const raw of [undefined, null, "", 0, -1, 1.5, "abc", true]) {
 			expect(parseScenarioParam(raw)).toBeUndefined();
+		}
+	});
+});
+
+describe("parseExampleParam", () => {
+	test("accepts a block-row key", () => {
+		expect(parseExampleParam("0-3")).toBe("0-3");
+		expect(parseExampleParam("12-0")).toBe("12-0");
+	});
+
+	test("undefined for absent, malformed and non-string values", () => {
+		for (const raw of [
+			undefined,
+			null,
+			"",
+			"3",
+			"0-",
+			"a-b",
+			"-1-0",
+			3,
+			true,
+		]) {
+			expect(parseExampleParam(raw)).toBeUndefined();
 		}
 	});
 });

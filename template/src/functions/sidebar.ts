@@ -11,9 +11,21 @@ export const SIDEBAR_RESIZE_STEP = 16;
 /** 16rem, the default shipped by `ui/sidebar.tsx` (16px root font). */
 export const SIDEBAR_DEFAULT_WIDTH = 256;
 
+export const RAIL_MIN_WIDTH = 240;
+export const RAIL_MAX_WIDTH = 560;
+export const RAIL_RESIZE_STEP = SIDEBAR_RESIZE_STEP;
+/** The mockup's 300px outline rail. */
+export const RAIL_DEFAULT_WIDTH = 300;
+
+const clampWidth = (width: number, min: number, max: number) =>
+	Math.min(max, Math.max(min, width));
+
 /** Width after a resize gesture, kept within the usable range. */
 export const resizeSidebarWidth = (width: number, delta: number) =>
-	Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, width + delta));
+	clampWidth(width + delta, SIDEBAR_MIN_WIDTH, SIDEBAR_MAX_WIDTH);
+
+export const resizeRailWidth = (width: number, delta: number) =>
+	clampWidth(width + delta, RAIL_MIN_WIDTH, RAIL_MAX_WIDTH);
 
 const FEATURES_PREFIX = "/features/";
 
