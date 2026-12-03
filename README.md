@@ -82,7 +82,8 @@ git clone https://github.com/Odonno/piccali-cli
 cd piccali-cli
 cd template
 bun install
-bun run build
+bun run build:spa
+bun run build:inlined
 cd ..
 cargo build --release
 # binary is at ./target/release/piccali-cli
