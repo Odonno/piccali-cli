@@ -1,5 +1,6 @@
-import type { FolderNode, Step } from "@/schemas/data";
-import type { StepGroup } from "@/types/steps";
+import type { Feature, FolderNode, Rule, StepType } from "@/schemas/data";
+import type { FeaturePath } from "@/types/navigation";
+import type { StepGroup, StepUsage } from "@/types/steps";
 
 /**
  * Replace varying tokens in a step text with regex-like placeholders.
@@ -56,82 +57,144 @@ export const toSlug = (type: string, pattern: string): string =>
 		.replace(/[^a-z0-9$]+/g, "-")
 		.replace(/^-+|-+$/g, "");
 
-/** Visit a single step and register it in the seen set / unique list. */
-const visitStep = (step: Step, seen: Set<string>, unique: Step[]): void => {
-	const key = `${step.type}:${step.text}`;
-
-	if (!seen.has(key)) {
-		seen.add(key);
-		unique.push(step);
-	}
-};
-
-/** Recursively collect all unique (type, text) steps from a folder tree. */
-export const collectUniqueStepsFromFolders = (
-	folders: FolderNode[],
-	seen: Set<string> = new Set<string>(),
-	unique: Step[] = [],
-): Step[] => {
-	for (const folder of folders) {
-		for (const feature of folder.features ?? []) {
-			for (const step of feature.background?.steps ?? []) {
-				visitStep(step, seen, unique);
-			}
-
-			for (const scenario of feature.scenarios ?? []) {
-				for (const step of scenario.steps) {
-					visitStep(step, seen, unique);
-				}
-			}
-
-			for (const rule of feature.rules ?? []) {
-				for (const step of rule.background?.steps ?? []) {
-					visitStep(step, seen, unique);
-				}
-
-				for (const scenario of rule.scenarios ?? []) {
-					for (const step of scenario.steps) {
-						visitStep(step, seen, unique);
-					}
-				}
-			}
+/** Every step occurrence of a feature: background, scenarios, then each rule's background and scenarios. */
+const collectFeatureUsages = (
+	feature: Feature,
+	path: FeaturePath,
+): StepUsage[] => {
+	const usages: StepUsage[] = [];
+	const visit = (subject: Feature | Rule, owner: { rule?: Rule }) => {
+		for (const step of subject.background?.steps ?? []) {
+			usages.push({ step, feature, path, ...owner });
 		}
+		(subject.scenarios ?? []).forEach((scenario, index) => {
+			for (const step of scenario.steps) {
+				usages.push({
+					step,
+					feature,
+					path,
+					...owner,
+					scenarioIndex: index + 1,
+				});
+			}
+		});
+	};
 
-		collectUniqueStepsFromFolders(folder.folders ?? [], seen, unique);
+	visit(feature, {});
+	for (const rule of feature.rules ?? []) {
+		visit(rule, { rule });
 	}
 
-	return unique;
+	return usages;
 };
 
-/** Group a flat list of unique steps by (type, pattern) into StepGroups. */
-export const groupStepsByPattern = (unique: Step[]): StepGroup[] => {
+/** Recursively collect every step occurrence in a folder tree. */
+export const collectStepUsages = (
+	folders: FolderNode[],
+	folderPath: number[] = [],
+): StepUsage[] =>
+	folders.flatMap((folder, folderIndex) => [
+		...(folder.features ?? []).flatMap((feature, featureIndex) =>
+			collectFeatureUsages(feature, {
+				folderPath: [...folderPath, folderIndex],
+				featureIndex,
+			}),
+		),
+		...collectStepUsages(folder.folders ?? [], [...folderPath, folderIndex]),
+	]);
+
+/** Group occurrences by (type, pattern) into StepGroups; `matches` keeps one step per distinct text. */
+export const groupStepsByPattern = (usages: StepUsage[]): StepGroup[] => {
 	const groupMap = new Map<string, StepGroup>();
+	const seen = new Set<string>();
 
-	for (const step of unique) {
+	for (const usage of usages) {
+		const { step } = usage;
 		const pattern = toPattern(step.text);
-		const slug = toSlug(step.type, pattern);
-		const groupKey = slug;
+		const id = toSlug(step.type, pattern);
+		const textKey = `${step.type}:${step.text}`;
 
-		const existing = groupMap.get(groupKey);
-		if (existing) {
-			existing.matches.push(step);
+		const group = groupMap.get(id);
+		if (group) {
+			group.usages.push(usage);
+			if (!seen.has(textKey)) {
+				group.matches.push(step);
+			}
 		} else {
-			groupMap.set(groupKey, {
-				id: toSlug(step.type, pattern),
+			groupMap.set(id, {
+				id,
 				type: step.type,
 				pattern,
 				matches: [step],
+				usages: [usage],
 			});
 		}
+		seen.add(textKey);
 	}
 
 	return Array.from(groupMap.values());
 };
 
 /** Collect all unique steps across the entire folder tree, deduplicated by (text + type). */
-export const collectUniqueSteps = (folders: FolderNode[]): StepGroup[] => {
-	const seen = new Set<string>();
-	const unique = collectUniqueStepsFromFolders(folders, seen);
+export const collectUniqueSteps = (folders: FolderNode[]): StepGroup[] =>
+	groupStepsByPattern(collectStepUsages(folders));
 
-	return groupStepsByPattern(unique);
+export type PatternPart = { text: string; param: boolean };
+
+/** Split a pattern into text and placeholder parts (`(.+)`, `(\d+)`…) so the UI can chip the parameters. */
+export const splitPattern = (pattern: string): PatternPart[] =>
+	pattern
+		.split(/(\([^()]*\))/)
+		.filter(Boolean)
+		.map((text) => ({
+			text,
+			param: text.startsWith("(") && text.endsWith(")"),
+		}));
+
+/**
+ * Continuation keywords as written in the feature file; `Step.type` is already
+ * resolved to Given/When/Then by the parser, `Step.keyword` keeps the original.
+ * shortcut: literal English keywords only; localized Gherkin dialects would need their keyword table.
+ */
+export const isContinuation = (keyword: string): boolean =>
+	keyword.trim() === "And" || keyword.trim() === "But";
+
+const matchesSearch = (group: StepGroup, search: string): boolean =>
+	!search ||
+	group.pattern.toLowerCase().includes(search) ||
+	group.matches.some((match) => match.text.toLowerCase().includes(search)) ||
+	group.usages.some((usage) =>
+		usage.feature.name.toLowerCase().includes(search),
+	);
+
+export type StepGroupFilter = {
+	/** Resolved step types to keep. */
+	types: ReadonlySet<StepType>;
+	/** Keep only groups with at least one `And`/`But` usage. */
+	continuationOnly: boolean;
+	/** Lower-cased substring matched against the pattern, the step texts and the feature names. */
+	search: string;
 };
+
+/** Groups passing every filter, in the given order. */
+export const filterStepGroups = (
+	groups: StepGroup[],
+	filter: StepGroupFilter,
+): StepGroup[] =>
+	groups.filter(
+		(group) =>
+			filter.types.has(group.type) &&
+			(!filter.continuationOnly ||
+				group.usages.some((usage) => isContinuation(usage.step.keyword))) &&
+			matchesSearch(group, filter.search),
+	);
+
+/** Distinct texts written with `And`/`But` in a group, in order of first use. */
+export const continuationTexts = (group: StepGroup): string[] =>
+	Array.from(
+		new Set(
+			group.usages
+				.filter((usage) => isContinuation(usage.step.keyword))
+				.map((usage) => usage.step.text),
+		),
+	);

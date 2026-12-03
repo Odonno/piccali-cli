@@ -1,39 +1,68 @@
 import { v4 as uuidv4 } from "uuid";
 import { describe, expect, test } from "vitest";
-import type { FolderNode, Step, StepType } from "@/schemas/data";
+import type {
+	Feature,
+	FolderNode,
+	Rule,
+	Scenario,
+	Step,
+	StepType,
+} from "@/schemas/data";
+import type { StepUsage } from "@/types/steps";
 import {
 	collectUniqueSteps,
+	continuationTexts,
+	filterStepGroups,
 	groupStepsByPattern,
+	isContinuation,
 	normalizePlaceholders,
+	splitPattern,
 	toPattern,
 	toSlug,
 } from "./steps";
 
-const makeStep = (type: StepType, text: string, keyword = type): Step => ({
+const makeStep = (
+	type: StepType,
+	text: string,
+	keyword: string = type,
+): Step => ({
 	id: uuidv4(),
 	keyword,
 	type,
 	text,
 });
 
+const makeScenario = (steps: Step[]): Scenario => ({
+	id: uuidv4(),
+	keyword: "Scenario",
+	name: "Test Scenario",
+	steps,
+});
+
+const makeFeature = (
+	scenarios: Scenario[],
+	extra: Partial<Feature> = {},
+): Feature => ({
+	id: "feat-1",
+	keyword: "Feature",
+	name: "Test Feature",
+	scenarios,
+	...extra,
+});
+
 const makeFolder = (steps: Step[]): FolderNode => ({
 	name: "root",
-	features: [
-		{
-			id: "feat-1",
-			keyword: "Feature",
-			name: "Test Feature",
-			scenarios: [
-				{
-					id: "sc-1",
-					keyword: "Scenario",
-					name: "Test Scenario",
-					steps,
-				},
-			],
-		},
-	],
+	features: [makeFeature([makeScenario(steps)])],
 });
+
+/** Occurrences of `steps` in the test feature, one per scenario, as the collector reports them. */
+const usagesOf = (steps: Step[]): StepUsage[] =>
+	steps.map((step, index) => ({
+		step,
+		feature: makeFeature([]),
+		path: { folderPath: [0], featureIndex: 0 },
+		scenarioIndex: index + 1,
+	}));
 
 describe("toPattern", () => {
 	test("leaves plain text unchanged", () => {
@@ -228,7 +257,7 @@ describe("groupStepsByPattern", () => {
 			makeStep("Given", 'I set "username" to "alice"'),
 			makeStep("Given", 'I set "username" to "bob"'),
 		];
-		const groups = groupStepsByPattern(steps);
+		const groups = groupStepsByPattern(usagesOf(steps));
 		expect(groups).toHaveLength(1);
 		expect(groups[0].matches).toHaveLength(2);
 	});
@@ -239,7 +268,141 @@ describe("groupStepsByPattern", () => {
 			makeStep("When", "the system is ready"),
 			makeStep("Then", "the system is ready"),
 		];
-		const groups = groupStepsByPattern(steps);
+		const groups = groupStepsByPattern(usagesOf(steps));
 		expect(groups).toHaveLength(3);
+	});
+});
+
+describe("step usages", () => {
+	test("every occurrence is recorded with its feature, path and 1-based scenario index", () => {
+		const step = makeStep("Given", "I am logged in");
+		const feature = makeFeature([makeScenario([step]), makeScenario([step])]);
+		const folder: FolderNode = {
+			name: "root",
+			folders: [{ name: "sub", features: [feature] }],
+		};
+
+		const groups = collectUniqueSteps([folder]);
+		expect(groups).toHaveLength(1);
+		const group = groups[0];
+		expect(group.matches).toHaveLength(1);
+		expect(group.usages).toHaveLength(2);
+		expect(group.usages.map((usage) => usage.scenarioIndex)).toEqual([1, 2]);
+		expect(group.usages[0]).toMatchObject({
+			feature,
+			path: { folderPath: [0, 0], featureIndex: 0 },
+		});
+	});
+
+	test("background steps have no scenario index and rule steps carry their rule", () => {
+		const rule: Rule = {
+			id: "rule-1",
+			keyword: "Rule",
+			name: "Saving",
+			scenarios: [makeScenario([makeStep("When", "I click save")])],
+		};
+		const feature = makeFeature([], {
+			background: {
+				keyword: "Background",
+				steps: [makeStep("Given", "the system is ready")],
+			},
+			rules: [rule],
+		});
+
+		const groups = collectUniqueSteps([{ name: "root", features: [feature] }]);
+		const background = groups.find((group) => group.type === "Given");
+		const inRule = groups.find((group) => group.type === "When");
+		expect(background?.usages[0]).not.toHaveProperty("scenarioIndex");
+		expect(inRule?.usages[0]).toMatchObject({ rule, scenarioIndex: 1 });
+	});
+});
+
+describe("continuation (And/But) filter", () => {
+	const allGroups = () =>
+		collectUniqueSteps([
+			makeFolder([
+				makeStep("Given", "I am logged in"),
+				makeStep("When", "I click save"),
+				makeStep("When", "I click cancel", "And "),
+				makeStep("When", "I click help", "But "),
+			]),
+		]);
+	const types = new Set<StepType>(["Given", "When"]);
+	const textsOf = (groups: ReturnType<typeof allGroups>) =>
+		groups.map((group) => group.matches[0]?.text);
+
+	test("isContinuation trims the keyword and accepts only And or But", () => {
+		expect(isContinuation("And ")).toBe(true);
+		expect(isContinuation("But")).toBe(true);
+		expect(isContinuation("Given ")).toBe(false);
+		expect(isContinuation("Andalusian")).toBe(false);
+	});
+
+	test("continuationOnly keeps just the groups with an And/But usage", () => {
+		const kept = filterStepGroups(allGroups(), {
+			types,
+			continuationOnly: true,
+			search: "",
+		});
+		expect(textsOf(kept)).toEqual(["I click cancel", "I click help"]);
+	});
+
+	test("filters narrow by type and search the pattern, the values and the feature names", () => {
+		const all = { types, continuationOnly: false, search: "" };
+		expect(
+			filterStepGroups(allGroups(), {
+				...all,
+				types: new Set<StepType>(["Given"]),
+			}).map((group) => group.type),
+		).toEqual(["Given"]);
+		expect(
+			textsOf(filterStepGroups(allGroups(), { ...all, search: "click save" })),
+		).toEqual(["I click save"]);
+		expect(
+			filterStepGroups(allGroups(), { ...all, search: "test feature" }),
+		).toHaveLength(4);
+		expect(
+			filterStepGroups(allGroups(), { ...all, search: "nowhere" }),
+		).toEqual([]);
+	});
+
+	test("continuationTexts lists a group's And/But-written texts, distinct, in order of first use", () => {
+		const groups = collectUniqueSteps([
+			makeFolder([
+				makeStep("When", 'I click "save"', "And "),
+				makeStep("When", 'I click "cancel"'),
+				makeStep("When", 'I click "help"', "But "),
+				makeStep("When", 'I click "save"', "And "),
+			]),
+		]);
+		expect(groups).toHaveLength(1);
+		expect(groups[0].matches).toHaveLength(3);
+		expect(continuationTexts(groups[0])).toEqual([
+			'I click "save"',
+			'I click "help"',
+		]);
+	});
+});
+
+describe("splitPattern", () => {
+	test("splits a pattern into text and placeholder parts", () => {
+		expect(splitPattern('the contract "(.+)" is selected')).toEqual([
+			{ text: 'the contract "', param: false },
+			{ text: "(.+)", param: true },
+			{ text: '" is selected', param: false },
+		]);
+	});
+
+	test("a pattern without placeholders is a single text part", () => {
+		expect(splitPattern("I am logged in")).toEqual([
+			{ text: "I am logged in", param: false },
+		]);
+	});
+
+	test("edge placeholders leave no empty parts", () => {
+		expect(splitPattern("(\\d+) items")).toEqual([
+			{ text: "(\\d+)", param: true },
+			{ text: " items", param: false },
+		]);
 	});
 });

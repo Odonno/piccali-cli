@@ -60,6 +60,8 @@ export const computeScenarioStepGroups = (scenario: Scenario): StepGroup[] => {
 			type: step.type,
 			pattern,
 			matches: [step as Step],
+			// Usages only matter to the steps page; this scenario-local view has no feature context.
+			usages: [],
 		});
 	}
 
