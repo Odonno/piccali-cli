@@ -40,7 +40,7 @@ export const AppSidebar: Component = () => {
 	});
 
 	return (
-		<Sidebar collapsible="icon">
+		<Sidebar collapsible="icon" class="print:hidden">
 			{/* pt-5 + pb-4: the mockup's 16px sidebar padding, since the registry panel has none.
 			    Icon-collapsed: 8px sides center the 32px buttons on the header's brand box. */}
 			<SidebarHeader class="gap-1 px-0 pt-5 pb-4 group-data-[collapsible=icon]:px-2">

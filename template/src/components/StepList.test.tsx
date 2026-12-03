@@ -22,9 +22,11 @@ const makeStep = (
 const renderToStaticMarkup = (ui: () => JSX.Element) =>
 	render(ui).container.innerHTML;
 
-// Trailing quote omitted: Solid/jsdom serialize style as `style="color: var(--primary);"`
-const PRIMARY = 'style="color: var(--primary);';
-const MUTED = 'style="color: var(--muted-foreground);';
+// jsdom serializes style as `style="color: var(--primary); background-color: color-mix(...);"`
+const PRIMARY = "color: var(--primary)";
+const WHEN = "color: var(--type-date)";
+const THEN = "color: var(--type-number)";
+const CONJUNCTION = "color: var(--type-boolean)";
 
 const count = (markup: string, snippet: string) =>
 	markup.split(snippet).length - 1;
@@ -40,8 +42,10 @@ describe("StepList keyword coloring", () => {
 				]}
 			/>
 		));
-		expect(count(markup, PRIMARY)).toBe(3);
-		expect(markup).not.toContain("var(--muted-foreground)");
+		expect(count(markup, PRIMARY)).toBe(1);
+		expect(count(markup, WHEN)).toBe(1);
+		expect(count(markup, THEN)).toBe(1);
+		expect(markup).not.toContain(CONJUNCTION);
 	});
 
 	test("French primary keywords are highlighted via step type", () => {
@@ -54,11 +58,13 @@ describe("StepList keyword coloring", () => {
 				]}
 			/>
 		));
-		expect(count(markup, PRIMARY)).toBe(3);
-		expect(markup).not.toContain("var(--muted-foreground)");
+		expect(count(markup, PRIMARY)).toBe(1);
+		expect(count(markup, WHEN)).toBe(1);
+		expect(count(markup, THEN)).toBe(1);
+		expect(markup).not.toContain(CONJUNCTION);
 	});
 
-	test("French conjunction keywords (Et, Mais) are muted", () => {
+	test("French conjunction keywords (Et, Mais) take the conjunction colour", () => {
 		const markup = renderToStaticMarkup(() => (
 			<StepList
 				steps={[
@@ -69,8 +75,9 @@ describe("StepList keyword coloring", () => {
 				]}
 			/>
 		));
-		expect(count(markup, PRIMARY)).toBe(2);
-		expect(count(markup, MUTED)).toBe(2);
+		expect(count(markup, PRIMARY)).toBe(1);
+		expect(count(markup, WHEN)).toBe(1);
+		expect(count(markup, CONJUNCTION)).toBe(2);
 	});
 
 	test("keywords are displayed trimmed", () => {

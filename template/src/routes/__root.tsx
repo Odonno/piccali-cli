@@ -38,13 +38,13 @@ const RootComponent = () => {
 			</Match>
 			<Match when={true}>
 				<SidebarProvider style={{ "--sidebar-width": `${sidebarWidth()}px` }}>
-					<div class="flex flex-col h-svh w-full">
+					<div class="flex flex-col h-svh w-full print:h-auto">
 						<AppHeader />
 
 						<div class="flex flex-1 min-h-0">
 							<AppSidebar />
 							<SidebarInset class="flex-1 min-w-0">
-								<ScrollArea class="h-full">
+								<ScrollArea class="h-full print:h-auto print:overflow-visible">
 									<main>
 										<Outlet />
 									</main>

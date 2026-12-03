@@ -25,7 +25,7 @@ export const StepTextWithVars: Component<{
 					const value = () => resolveVar(part(), props.vars);
 					return (
 						<Show when={value() !== undefined} fallback={<span>{part()}</span>}>
-							<span class="rounded px-1 py-0.5 text-violet-600 dark:text-violet-400 bg-violet-100 dark:bg-violet-950/60 font-semibold font-mono text-[0.8em]">
+							<span class="rounded-lg px-1.5 py-0.5 text-violet-600 dark:text-violet-400 bg-violet-100 dark:bg-violet-950/60 font-semibold font-mono text-[0.8em]">
 								{value()}
 							</span>
 						</Show>

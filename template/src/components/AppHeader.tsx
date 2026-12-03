@@ -31,7 +31,7 @@ export const AppHeader: Component = () => {
 	const settingsMounted = createMemo((prev) => prev || settingsOpen());
 
 	return (
-		<header class="flex h-16 items-center border-b bg-background shrink-0">
+		<header class="flex h-16 items-center border-b bg-background shrink-0 print:hidden">
 			{/* Brand: exactly the sidebar width in both states, with the sidebar's own transition, so the next
 			    column centers and starts where the page content does at every frame. The title truncates away
 			    as the column shrinks to the icon width; the trigger then slides out into the content gutter. */}

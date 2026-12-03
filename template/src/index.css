@@ -180,6 +180,36 @@
     }
 }
 
+/* ─── Print ────────────────────────────────────────────────────────── */
+/* Printed pages get the light palette whatever the active theme, so a dark theme does not
+   become a page of ink. Overrides the resolved tokens rather than --theme-* (the theme
+   provider sets those inline); same specificity as the blocks above, later in the file. */
+@media print {
+    :root, .dark {
+        --background: #ffffff;
+        --foreground: #09090b;
+        --card: #ffffff;
+        --card-foreground: #09090b;
+        --popover: #ffffff;
+        --popover-foreground: #09090b;
+        --primary: #3b4cf8;
+        --primary-foreground: #f8fafc;
+        --secondary: #f4f4f5;
+        --secondary-foreground: #18181b;
+        --muted: #f4f4f5;
+        --muted-foreground: #71717a;
+        --accent: #f4f4f5;
+        --accent-foreground: #18181b;
+        --border: #e4e4e7;
+        --input: #e4e4e7;
+        --ring: #a1a1aa;
+        --type-boolean: #2563eb;
+        --type-number: #059669;
+        --type-date: #d97706;
+        --type-string: #e11d48;
+    }
+}
+
 /* ─── Scrollbar ─────────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 5px;
