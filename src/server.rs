@@ -22,6 +22,8 @@ struct ServerState {
     title: String,
     /// Feature flags — included in `metadata.json`.
     features: format::MetadataFeatures,
+    /// CLI version for the viewer's branding footer; `None` omits it from `metadata.json`.
+    version: Option<String>,
     /// Map from `/images/{output_name}` → absolute source path on disk.
     /// Used to serve local images referenced in feature descriptions.
     images: HashMap<String, PathBuf>,
@@ -43,8 +45,13 @@ impl ServerState {
     fn get_metadata_json(&self) -> std::result::Result<&str, &str> {
         self.metadata_json
             .get_or_init(|| {
-                format::format_metadata(&self.title, &self.asset_refs, &self.features)
-                    .map_err(|e| e.to_string())
+                format::format_metadata(
+                    &self.title,
+                    &self.asset_refs,
+                    &self.features,
+                    self.version.as_deref(),
+                )
+                .map_err(|e| e.to_string())
             })
             .as_deref()
             .map_err(|e| e.as_str())
@@ -60,6 +67,8 @@ impl ServerState {
 /// `asset_refs` is the optional list of additional asset files specified via
 /// `--assets`. They are served at `/{rel_path}` before the SPA fallback.
 ///
+/// `version` is the CLI version written to `metadata.json`; `None` hides the viewer's branding.
+///
 /// Requests are handled concurrently — each incoming request is dispatched to a
 /// new thread so that parallel browser requests (assets + data) never block each
 /// other.
@@ -73,6 +82,7 @@ pub fn serve(
     image_refs: Vec<ImageRef>,
     asset_refs: Vec<AssetRef>,
     features: format::MetadataFeatures,
+    version: Option<String>,
 ) -> Result<()> {
     let addr = format!("127.0.0.1:{port}");
     let server =
@@ -100,6 +110,7 @@ pub fn serve(
         document,
         title,
         features,
+        version,
         images,
         assets,
         asset_refs,

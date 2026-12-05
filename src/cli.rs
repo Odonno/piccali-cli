@@ -139,6 +139,11 @@ pub struct Cli {
     #[arg(long, value_name = "FEATURE", value_enum)]
     pub features: Vec<FeatureFlag>,
 
+    /// Hide the piccali-cli branding (repository link and version) in the viewer's sidebar.
+    /// Only supported with --format html or the built-in HTTP server.
+    #[arg(long)]
+    pub disable_branding: bool,
+
     /// Subcommand to run. When omitted, the default behavior (generate documentation) applies.
     #[command(subcommand)]
     pub command: Option<Command>,

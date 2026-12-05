@@ -147,3 +147,25 @@ fn invalid_feature_flag_fails() {
             "invalid value 'bogus' for '--features <FEATURE>'",
         ));
 }
+
+#[test]
+fn disable_branding_with_json_format_fails() {
+    piccali()
+        .args(["--format", "json", "--dry-run", "--disable-branding"])
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains(
+            "--disable-branding is not supported for the json formatter",
+        ));
+}
+
+#[test]
+fn disable_branding_with_markdown_format_fails() {
+    piccali()
+        .args(["--format", "markdown", "--dry-run", "--disable-branding"])
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains(
+            "--disable-branding is not supported for the markdown formatter",
+        ));
+}

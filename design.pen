@@ -1559,6 +1559,14 @@
                   "fontWeight": "normal"
                 }
               ]
+            },
+            {
+              "id": "PXxye",
+              "type": "ref",
+              "ref": "u76ae",
+              "name": "Sidebar Footer",
+              "width": "fill_container",
+              "height": "fill_container"
             }
           ]
         }
@@ -2475,6 +2483,14 @@
                   "fontWeight": "normal"
                 }
               ]
+            },
+            {
+              "id": "H8sOt",
+              "type": "ref",
+              "ref": "u76ae",
+              "name": "Sidebar Footer",
+              "width": "fill_container",
+              "height": "fill_container"
             }
           ]
         },
@@ -5423,6 +5439,14 @@
                   "fontWeight": "normal"
                 }
               ]
+            },
+            {
+              "id": "Ky3YF",
+              "type": "ref",
+              "ref": "u76ae",
+              "name": "Sidebar Footer",
+              "width": "fill_container",
+              "height": "fill_container"
             }
           ]
         },
@@ -8152,6 +8176,14 @@
                   "fontWeight": "normal"
                 }
               ]
+            },
+            {
+              "id": "qTuKw",
+              "type": "ref",
+              "ref": "u76ae",
+              "name": "Sidebar Footer",
+              "width": "fill_container",
+              "height": "fill_container"
             }
           ]
         },
@@ -12408,6 +12440,14 @@
                   "height": 6
                 }
               ]
+            },
+            {
+              "id": "j5IHcf",
+              "type": "ref",
+              "ref": "u76ae",
+              "name": "Sidebar Footer",
+              "width": "fill_container",
+              "height": "fill_container"
             }
           ]
         },
@@ -15373,6 +15413,14 @@
                   "height": 6
                 }
               ]
+            },
+            {
+              "id": "Ljq0V",
+              "type": "ref",
+              "ref": "u76ae",
+              "name": "Sidebar Footer",
+              "width": "fill_container",
+              "height": "fill_container"
             }
           ]
         },
@@ -18658,6 +18706,14 @@
                   "height": 6
                 }
               ]
+            },
+            {
+              "id": "NQb2f",
+              "type": "ref",
+              "ref": "u76ae",
+              "name": "Sidebar Footer",
+              "width": "fill_container",
+              "height": "fill_container"
             }
           ]
         },
@@ -22207,6 +22263,14 @@
                   "height": 6
                 }
               ]
+            },
+            {
+              "id": "jzNjC",
+              "type": "ref",
+              "ref": "u76ae",
+              "name": "Sidebar Footer",
+              "width": "fill_container",
+              "height": "fill_container"
             }
           ]
         },
@@ -25443,6 +25507,14 @@
                   "fontWeight": "normal"
                 }
               ]
+            },
+            {
+              "id": "sGPeK",
+              "type": "ref",
+              "ref": "u76ae",
+              "name": "Sidebar Footer",
+              "width": "fill_container",
+              "height": "fill_container"
             }
           ]
         },
@@ -33023,6 +33095,81 @@
                   "fontWeight": "normal"
                 }
               ]
+            },
+            {
+              "id": "aWmyX",
+              "type": "ref",
+              "ref": "u76ae",
+              "name": "Sidebar Footer",
+              "width": "fill_container",
+              "height": "fill_container"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "u76ae",
+      "x": 320,
+      "y": 290,
+      "name": "Sidebar Footer",
+      "reusable": true,
+      "width": 264,
+      "layout": "vertical",
+      "justifyContent": "end",
+      "children": [
+        {
+          "type": "frame",
+          "id": "QdYlz",
+          "name": "Footer Divider",
+          "width": "fill_container",
+          "height": 1,
+          "fill": "$border-subtle"
+        },
+        {
+          "type": "frame",
+          "id": "SHZco",
+          "name": "Footer Row",
+          "width": "fill_container",
+          "gap": 8,
+          "padding": [
+            10,
+            20
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "icon",
+              "id": "b6n5Xk",
+              "name": "GitHub Icon",
+              "width": 14,
+              "height": 14,
+              "icon": "github",
+              "library": "lucide",
+              "fill": "$text-secondary"
+            },
+            {
+              "type": "text",
+              "id": "BIpmh",
+              "name": "GitHub Link",
+              "fill": "$text-secondary",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Odonno/piccali-cli",
+              "fontFamily": "$font-body",
+              "fontSize": 12,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "sWmRM",
+              "name": "Version",
+              "fill": "$text-muted",
+              "content": "v0.15.0",
+              "fontFamily": "$font-mono",
+              "fontSize": 11,
+              "fontWeight": "normal"
             }
           ]
         }

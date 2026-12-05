@@ -19,6 +19,7 @@ const defaultFeatures: PiccaliMetadataFeatures = {
 
 export const MetadataSchema = v.object({
 	title: v.exactOptional(v.string(), "Cucumber docs"),
+	version: v.exactOptional(v.string()),
 	createdAt: v.pipe(v.string(), v.toDate()),
 	styles: v.exactOptional(v.array(v.string()), []),
 	scripts: v.exactOptional(v.array(v.string()), []),

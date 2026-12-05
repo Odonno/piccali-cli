@@ -21,6 +21,8 @@ pub struct HtmlOptions<'a> {
     pub base_url: Option<&'a str>,
     pub lang: Option<&'a str>,
     pub features: &'a MetadataFeatures,
+    /// CLI version written to `metadata.json`; `None` omits it (`--disable-branding`).
+    pub version: Option<&'a str>,
 }
 
 #[derive(Serialize)]
@@ -31,6 +33,9 @@ struct Metadata<'a> {
     scripts: Vec<String>,
     styles: Vec<String>,
     features: MetadataFeatures,
+    /// CLI version shown by the viewer's branding footer; absent when branding is disabled.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    version: Option<&'a str>,
 }
 
 /// Format a document as a pretty-printed JSON string.
@@ -41,10 +46,12 @@ pub fn format_json(document: &Document) -> Result<String> {
 /// Produce the `metadata.json` payload as a pretty-printed JSON string.
 ///
 /// `scripts` and `styles` are derived from `asset_refs` (filtered by `.js` / `.css` extension).
+/// `version` is the CLI version (`env!("CARGO_PKG_VERSION")`); `None` leaves it out.
 pub fn format_metadata(
     title: &str,
     asset_refs: &[AssetRef],
     features: &MetadataFeatures,
+    version: Option<&str>,
 ) -> Result<String> {
     let mut scripts = Vec::<String>::new();
     let mut styles = Vec::<String>::new();
@@ -64,6 +71,7 @@ pub fn format_metadata(
         scripts,
         styles,
         features: features.clone(),
+        version,
     };
     serde_json::to_string_pretty(&metadata).wrap_err("Metadata JSON serialization failed")
 }
@@ -143,7 +151,7 @@ pub fn format_html(
         .wrap_err_with(|| format!("Failed to write {}", data_path.display()))?;
 
     // Write metadata.json
-    let metadata_json = format_metadata(title, asset_refs, options.features)?;
+    let metadata_json = format_metadata(title, asset_refs, options.features, options.version)?;
     let metadata_path = output_dir.join("metadata.json");
     std::fs::write(&metadata_path, metadata_json)
         .wrap_err_with(|| format!("Failed to write {}", metadata_path.display()))?;
@@ -216,7 +224,8 @@ pub fn format_html_self_contained(
 
     // A `</script>` inside a feature description would end the tag early, so `<` is written as its JSON escape.
     let data_json = format_json(document)?.replace('<', "\\u003c");
-    let metadata_json = format_metadata(title, &[], options.features)?.replace('<', "\\u003c");
+    let metadata_json =
+        format_metadata(title, &[], options.features, options.version)?.replace('<', "\\u003c");
     // Anchored on the module script: `</head>` also occurs inside the inlined bundle.
     let app_script = html
         .find("<script type=\"module\"")
@@ -621,7 +630,7 @@ mod tests {
 
     #[test]
     fn metadata_contains_title_and_created_at() {
-        let json = format_metadata("My Docs", &[], &MetadataFeatures::default()).unwrap();
+        let json = format_metadata("My Docs", &[], &MetadataFeatures::default(), None).unwrap();
         let v = parse_metadata(&json);
         assert_eq!(v["title"], "My Docs");
         assert!(v["createdAt"].as_str().is_some_and(|s| s.ends_with('Z')));
@@ -629,7 +638,7 @@ mod tests {
 
     #[test]
     fn metadata_features_default_to_false() {
-        let json = format_metadata("test", &[], &MetadataFeatures::default()).unwrap();
+        let json = format_metadata("test", &[], &MetadataFeatures::default(), None).unwrap();
         let v = parse_metadata(&json);
         assert_eq!(v["features"]["scenarioOutlineImprovements"], false);
     }
@@ -639,15 +648,30 @@ mod tests {
         let features = MetadataFeatures {
             scenario_outline_improvements: true,
         };
-        let json = format_metadata("test", &[], &features).unwrap();
+        let json = format_metadata("test", &[], &features, None).unwrap();
         let v = parse_metadata(&json);
         assert_eq!(v["features"]["scenarioOutlineImprovements"], true);
     }
 
     #[test]
+    fn metadata_contains_version() {
+        let json =
+            format_metadata("test", &[], &MetadataFeatures::default(), Some("1.2.3")).unwrap();
+        let v = parse_metadata(&json);
+        assert_eq!(v["version"], "1.2.3");
+    }
+
+    #[test]
+    fn metadata_omits_version_when_branding_disabled() {
+        let json = format_metadata("test", &[], &MetadataFeatures::default(), None).unwrap();
+        let v = parse_metadata(&json);
+        assert!(v.get("version").is_none(), "version must be absent: {v}");
+    }
+
+    #[test]
     fn metadata_user_js_asset_added_to_scripts() {
         let asset = make_asset("custom/extra.js");
-        let json = format_metadata("test", &[asset], &MetadataFeatures::default()).unwrap();
+        let json = format_metadata("test", &[asset], &MetadataFeatures::default(), None).unwrap();
         let v = parse_metadata(&json);
         let scripts: Vec<&str> = v["scripts"]
             .as_array()
@@ -664,7 +688,7 @@ mod tests {
     #[test]
     fn metadata_user_css_asset_added_to_styles() {
         let asset = make_asset("custom/theme.css");
-        let json = format_metadata("test", &[asset], &MetadataFeatures::default()).unwrap();
+        let json = format_metadata("test", &[asset], &MetadataFeatures::default(), None).unwrap();
         let v = parse_metadata(&json);
         let styles: Vec<&str> = v["styles"]
             .as_array()
@@ -681,7 +705,7 @@ mod tests {
     #[test]
     fn metadata_non_js_css_asset_not_added() {
         let asset = make_asset("images/logo.png");
-        let json = format_metadata("test", &[asset], &MetadataFeatures::default()).unwrap();
+        let json = format_metadata("test", &[asset], &MetadataFeatures::default(), None).unwrap();
         let v = parse_metadata(&json);
         let scripts: Vec<&str> = v["scripts"]
             .as_array()

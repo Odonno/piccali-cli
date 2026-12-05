@@ -79,6 +79,19 @@ fn run() -> Result<()> {
         }
     }
 
+    // --disable-branding is only supported for HTML output and the HTTP server
+    if cli.disable_branding {
+        match &cli.format {
+            Some(Format::Html) | None => {}
+            Some(Format::Json) => {
+                bail!("--disable-branding is not supported for the json formatter.")
+            }
+            Some(Format::Markdown) => {
+                bail!("--disable-branding is not supported for the markdown formatter.")
+            }
+        }
+    }
+
     // Validate that --tag-prefix and --tag-url-template are always paired
     if cli.tag_prefix.len() != cli.tag_url_template.len() {
         bail!(
@@ -135,6 +148,8 @@ fn run() -> Result<()> {
             .features
             .contains(&FeatureFlag::ScenarioOutlineImprovements),
     };
+    // The viewer shows its branding footer only when a version is present.
+    let version = (!cli.disable_branding).then_some(env!("CARGO_PKG_VERSION"));
 
     match cli.format {
         None => {
@@ -145,6 +160,7 @@ fn run() -> Result<()> {
                 image_refs,
                 asset_refs,
                 features,
+                version.map(str::to_string),
             )?;
         }
         Some(Format::Html) => {
@@ -157,6 +173,7 @@ fn run() -> Result<()> {
                 base_url: cli.base_url.as_deref(),
                 lang: cli.lang.as_deref(),
                 features: &features,
+                version,
             };
             if cli.self_contained {
                 format::format_html_self_contained(

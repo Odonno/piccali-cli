@@ -222,3 +222,53 @@ fn self_contained_conflicts_with_base_url_and_assets() {
         .failure()
         .stderr(predicates::str::contains("cannot be used with"));
 }
+
+#[test]
+fn html_metadata_contains_cli_version() {
+    let output_dir = tempfile::tempdir().expect("failed to create temp dir");
+
+    piccali()
+        .args([
+            "--format",
+            "html",
+            "--output",
+            output_dir.path().to_str().unwrap(),
+            "--input",
+            "features/WarrantyAlert/*.feature",
+        ])
+        .assert()
+        .success();
+
+    let metadata_json = std::fs::read_to_string(output_dir.path().join("metadata.json"))
+        .expect("metadata.json not found");
+    let metadata: serde_json::Value = serde_json::from_str(&metadata_json).unwrap();
+
+    assert_eq!(metadata["version"], env!("CARGO_PKG_VERSION"));
+}
+
+#[test]
+fn html_disable_branding_omits_version_from_metadata() {
+    let output_dir = tempfile::tempdir().expect("failed to create temp dir");
+
+    piccali()
+        .args([
+            "--format",
+            "html",
+            "--disable-branding",
+            "--output",
+            output_dir.path().to_str().unwrap(),
+            "--input",
+            "features/WarrantyAlert/*.feature",
+        ])
+        .assert()
+        .success();
+
+    let metadata_json = std::fs::read_to_string(output_dir.path().join("metadata.json"))
+        .expect("metadata.json not found");
+    let metadata: serde_json::Value = serde_json::from_str(&metadata_json).unwrap();
+
+    assert!(
+        metadata.get("version").is_none(),
+        "version must be absent with --disable-branding, got: {metadata}"
+    );
+}

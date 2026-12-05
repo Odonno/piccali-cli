@@ -285,6 +285,8 @@ Options:
           URL template for tagged links. Use {id} as placeholder for the part after the prefix (e.g. "https://jira.example.com/browse/{id}"). Repeat to match each --tag-prefix in order
       --features <FEATURE>
           Feature flag to enable in the viewer (e.g. "scenario-outline-improvements"). Written to metadata.json. Repeat for multiple features. Off by default [possible values: scenario-outline-improvements]
+      --disable-branding
+          Hide the piccali-cli branding (repository link and version) in the viewer's sidebar. Only supported with --format html or the built-in HTTP server
   -h, --help
           Print help (see more with '--help')
   -V, --version
