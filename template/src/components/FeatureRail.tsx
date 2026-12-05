@@ -34,7 +34,7 @@ const writeOpen = (open: boolean) => {
 
 const readWidth = () => {
 	const stored = Number(localStorage.getItem(RAIL_WIDTH_STORAGE_KEY));
-	return stored > 0 ? resizeRailWidth(stored, 0) : RAIL_DEFAULT_WIDTH;
+	return stored > 0 ? resizeRailWidth(stored) : RAIL_DEFAULT_WIDTH;
 };
 
 type FeatureRailProps = {
@@ -61,8 +61,8 @@ export const FeatureRail: Component<FeatureRailProps> = (props) => {
 		writeOpen(next);
 	};
 
-	const resize = (delta: number) => {
-		const next = resizeRailWidth(width(), delta);
+	const resize = (proposed: number) => {
+		const next = resizeRailWidth(proposed);
 		localStorage.setItem(RAIL_WIDTH_STORAGE_KEY, String(next));
 		setWidth(next);
 	};

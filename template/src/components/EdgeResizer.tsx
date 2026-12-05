@@ -11,8 +11,8 @@ type EdgeResizerProps = {
 	min: number;
 	max: number;
 	step: number;
-	/** Signed width change, already oriented by `side`; the owner clamps and stores it. */
-	onResize: (delta: number) => void;
+	/** Proposed width (start width + pointer travel), oriented by `side`; the owner clamps and stores it. */
+	onResize: (width: number) => void;
 	onToggle: () => void;
 	/** Drags are ignored — a collapsed panel has no width to resize. */
 	collapsed?: boolean;
@@ -28,6 +28,7 @@ export const EdgeResizer: Component<EdgeResizerProps> = (props) => {
 
 	let dragging = false;
 	let startX = 0;
+	let startWidth = 0;
 
 	const sign = () => (props.side === "right" ? 1 : -1);
 
@@ -43,6 +44,7 @@ export const EdgeResizer: Component<EdgeResizerProps> = (props) => {
 		event.currentTarget.setPointerCapture(event.pointerId);
 		dragging = true;
 		startX = event.clientX;
+		startWidth = props.width;
 	};
 
 	const onPointerMove = (event: PointerEvent) => {
@@ -51,7 +53,7 @@ export const EdgeResizer: Component<EdgeResizerProps> = (props) => {
 		// 2px slop so a plain click toggles instead of resizing
 		if (resizing() || Math.abs(delta) > 2) {
 			setResizing(true);
-			props.onResize(delta);
+			props.onResize(startWidth + delta);
 		}
 	};
 
@@ -65,7 +67,7 @@ export const EdgeResizer: Component<EdgeResizerProps> = (props) => {
 		if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
 		event.preventDefault();
 		const direction = event.key === "ArrowLeft" ? -1 : 1;
-		props.onResize(direction * props.step * sign());
+		props.onResize(props.width + direction * props.step * sign());
 	};
 
 	return (

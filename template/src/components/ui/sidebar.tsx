@@ -238,10 +238,11 @@ const Sidebar: Component<SidebarProps> = (rawProps) => {
 				>
 					{/* In-flow panel: the app shell (__root.tsx) sizes this row below the
 					    header. shortcut: offcanvas collapse and side=right relied on the old
-					    fixed classes, unused in this app (icon/left only). */}
+					    fixed classes, unused in this app (icon/left only).
+					    No width transition while the edge handle drags, so the edge tracks the pointer. */}
 					<div
 						class={cn(
-							"w-(--sidebar-width) relative hidden h-full transition-[width] duration-200 ease-linear md:flex",
+							"w-(--sidebar-width) relative hidden h-full transition-[width] duration-200 ease-linear has-[[data-resizing]]:transition-none md:flex",
 							// Adjust the padding for floating and inset variants.
 							local.variant === "floating" || local.variant === "inset"
 								? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4)_+2px)]"

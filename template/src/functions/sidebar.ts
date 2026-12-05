@@ -20,12 +20,12 @@ export const RAIL_DEFAULT_WIDTH = 300;
 const clampWidth = (width: number, min: number, max: number) =>
 	Math.min(max, Math.max(min, width));
 
-/** Width after a resize gesture, kept within the usable range. */
-export const resizeSidebarWidth = (width: number, delta: number) =>
-	clampWidth(width + delta, SIDEBAR_MIN_WIDTH, SIDEBAR_MAX_WIDTH);
+/** A proposed sidebar width, kept within the usable range. */
+export const resizeSidebarWidth = (width: number) =>
+	clampWidth(width, SIDEBAR_MIN_WIDTH, SIDEBAR_MAX_WIDTH);
 
-export const resizeRailWidth = (width: number, delta: number) =>
-	clampWidth(width + delta, RAIL_MIN_WIDTH, RAIL_MAX_WIDTH);
+export const resizeRailWidth = (width: number) =>
+	clampWidth(width, RAIL_MIN_WIDTH, RAIL_MAX_WIDTH);
 
 const FEATURES_PREFIX = "/features/";
 

@@ -63,21 +63,20 @@ describe("openKeysForLocation", () => {
 });
 
 describe("resizeSidebarWidth", () => {
-	test("applies the delta", () => {
-		expect(resizeSidebarWidth(256, 44)).toBe(300);
-		expect(resizeSidebarWidth(256, -40)).toBe(216);
+	test("keeps a width inside the range", () => {
+		expect(resizeSidebarWidth(300)).toBe(300);
 	});
 
 	test("clamps to the min and max width", () => {
-		expect(resizeSidebarWidth(SIDEBAR_MIN_WIDTH, -100)).toBe(SIDEBAR_MIN_WIDTH);
-		expect(resizeSidebarWidth(SIDEBAR_MAX_WIDTH, 100)).toBe(SIDEBAR_MAX_WIDTH);
+		expect(resizeSidebarWidth(SIDEBAR_MIN_WIDTH - 100)).toBe(SIDEBAR_MIN_WIDTH);
+		expect(resizeSidebarWidth(SIDEBAR_MAX_WIDTH + 100)).toBe(SIDEBAR_MAX_WIDTH);
 	});
 });
 
 describe("resizeRailWidth", () => {
-	test("applies the delta and clamps to the rail's range", () => {
-		expect(resizeRailWidth(300, -60)).toBe(RAIL_MIN_WIDTH);
-		expect(resizeRailWidth(300, 400)).toBe(RAIL_MAX_WIDTH);
-		expect(resizeRailWidth(300, -32)).toBe(268);
+	test("clamps to the rail's range", () => {
+		expect(resizeRailWidth(RAIL_MIN_WIDTH - 60)).toBe(RAIL_MIN_WIDTH);
+		expect(resizeRailWidth(RAIL_MAX_WIDTH + 400)).toBe(RAIL_MAX_WIDTH);
+		expect(resizeRailWidth(268)).toBe(268);
 	});
 });

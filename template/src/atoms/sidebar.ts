@@ -8,7 +8,7 @@ export const sidebarOpenKeysAtom = createAtom<Record<string, boolean>>({
 
 const readStoredWidth = () => {
 	const stored = Number(localStorage.getItem(SIDEBAR_WIDTH_STORAGE_KEY));
-	return stored > 0 ? resizeSidebarWidth(stored, 0) : SIDEBAR_DEFAULT_WIDTH;
+	return stored > 0 ? resizeSidebarWidth(stored) : SIDEBAR_DEFAULT_WIDTH;
 };
 
 /** Sidebar width in px, persisted across reloads. */

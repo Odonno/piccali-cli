@@ -22,7 +22,7 @@ export const SidebarResizer: Component = () => {
 			min={SIDEBAR_MIN_WIDTH}
 			max={SIDEBAR_MAX_WIDTH}
 			step={SIDEBAR_RESIZE_STEP}
-			onResize={(delta) => setSidebarWidth(resizeSidebarWidth(width(), delta))}
+			onResize={(next) => setSidebarWidth(resizeSidebarWidth(next))}
 			onToggle={toggleSidebar}
 			collapsed={state() === "collapsed"}
 			label="Resize sidebar"
