@@ -66,9 +66,10 @@ const ROW_ICONS =
 	"[&>svg]:size-3.5 [&>svg]:text-muted-foreground/60 data-[active=true]:[&>svg]:text-primary";
 const CHEVRON_CLASS =
 	"!size-3 shrink-0 transition-transform duration-200 group-data-[collapsible=icon]:hidden";
-/** Guide line and indent of a children list: the first level sits under the parent's chevron. */
+/** Guide line and indent of a children list: the first level sits under the parent's chevron.
+ * translate-x-0: the registry's 1px nudge pokes past the flush right edge of the overflow-auto content, drawing a horizontal scrollbar. */
 const CHILDREN_CLASS = (firstLevel: boolean) =>
-	cn("mx-0 gap-0 px-0 py-0", firstLevel ? "ml-[26px]" : "ml-5");
+	cn("mx-0 translate-x-0 gap-0 px-0 py-0", firstLevel ? "ml-[26px]" : "ml-5");
 const labelClass = (highlighted: boolean) =>
 	cn("truncate", highlighted && "font-semibold");
 const countClass = (highlighted: boolean) =>
