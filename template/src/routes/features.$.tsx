@@ -30,11 +30,11 @@ const FeatureOrRulePage = () => {
 	const splat = () => params()._splat ?? "";
 	const segments = createMemo(() => splat().split("/").filter(Boolean));
 
-	/** Location of scenario `index` (0-based). A pinned example row travels along; each scenario honours it only when it has that row. */
+	/** Location of scenario `index` (0-based). A pinned example row belongs to the scenario it was pinned on, so it is not carried over. */
 	const scenarioLocation = (index: number) => ({
 		to: "/features/$",
 		params: { _splat: splat() },
-		search: { scenario: index + 1, example: search().example } as FeatureSearch,
+		search: { scenario: index + 1 } as FeatureSearch,
 	});
 
 	/** Selects the scenario at `index` (0-based) through the URL, without adding a history entry. */
@@ -50,14 +50,11 @@ const FeatureOrRulePage = () => {
 			replace: true,
 		});
 
-	/** Shareable URL of a scenario — scenario only, a pinned row is not part of it; built through the router so the single-file build's hash routes come out right. */
+	/** Shareable URL of a scenario; built through the router so the single-file build's hash routes come out right. */
 	const hrefForScenario = (index: number) =>
 		new URL(
 			router.history.createHref(
-				router.buildLocation({
-					...scenarioLocation(index),
-					search: { scenario: index + 1 },
-				}).href,
+				router.buildLocation(scenarioLocation(index)).href,
 			),
 			location.href,
 		).href;

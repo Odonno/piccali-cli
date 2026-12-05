@@ -4,6 +4,7 @@ import {
 	type Component,
 	createEffect,
 	createMemo,
+	createSignal,
 	For,
 	on,
 	Show,
@@ -49,9 +50,11 @@ type ScenarioCardProps = {
  */
 export const ScenarioCard: Component<ScenarioCardProps> = (props) => {
 	const improvements = useSelector(scenarioImprovementsAtom);
-	// The pinned row belongs to the active scenario only, so a stale `?example=` never leaks here.
+	// Row previewed in memory, shown while the card is not the active one.
+	const [localExample, setLocalExample] = createSignal<ExampleRowKey>();
+	// Active card: the pinned row belongs to it only, so a stale `?example=` never leaks here.
 	const selectedExample = () =>
-		props.active ? props.activeExample() : undefined;
+		props.active ? props.activeExample() : localExample();
 
 	const isOutline = () => isScenarioOutline(props.scenario);
 	const stepCount = () => props.scenario.steps.length;
@@ -71,14 +74,22 @@ export const ScenarioCard: Component<ScenarioCardProps> = (props) => {
 	let root: HTMLDivElement | undefined;
 	let clicked = false;
 	createEffect(
-		on(
-			() => props.active,
-			(active, prev) => {
-				if (active && !prev && !clicked)
-					root?.scrollIntoView({ block: "start" });
-				clicked = false;
-			},
-		),
+		on([() => props.active, () => props.activeExample()], ([active], prev) => {
+			const wasActive = prev?.[0] ?? false;
+			if (active && !wasActive && !clicked)
+				root?.scrollIntoView({ block: "start" });
+			// The previewed row follows the card between memory and the URL, so it never
+			// disappears: pinned when the card becomes active, kept in memory when a
+			// scenario change resets the URL row.
+			const local = localExample();
+			if (active && !wasActive && local) {
+				props.onSelectExample(local);
+				setLocalExample(undefined);
+			} else if (!active && wasActive && prev?.[1]) {
+				setLocalExample(prev[1]);
+			}
+			clicked = false;
+		}),
 	);
 
 	const select = () => {
@@ -249,8 +260,12 @@ export const ScenarioCard: Component<ScenarioCardProps> = (props) => {
 													const key = (): ExampleRowKey =>
 														`${examplesIndex()}-${rowIndex()}`;
 													const isSelected = () => selectedExample() === key();
-													const toggle = () =>
-														props.onSelectExample(isSelected() ? null : key());
+													const toggle = () => {
+														const next = isSelected() ? null : key();
+														// Active card: pin through the URL; otherwise preview in memory only.
+														if (props.active) props.onSelectExample(next);
+														else setLocalExample(next ?? undefined);
+													};
 
 													return (
 														<TableRow
