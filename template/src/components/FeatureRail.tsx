@@ -1,15 +1,10 @@
 import { ChevronsLeft, ChevronsRight } from "lucide-solid";
-import { type Component, createMemo, createSignal, For, Show } from "solid-js";
-import { RAIL_WIDTH_STORAGE_KEY } from "@/constants/storage/rail";
+import { type Component, createMemo, createSignal, Show } from "solid-js";
+import { ActiveExampleSection } from "@/components/ActiveExampleSection";
 import { EdgeResizer } from "@/components/EdgeResizer";
-import { SectionLabel } from "@/components/SectionLabel";
-import { StepTextWithVars } from "@/components/StepTextWithVars";
-import {
-	type ExampleRowKey,
-	exampleChips,
-	isSingleParameter,
-	resolveExampleVars,
-} from "@/functions/examples";
+import { OutlineNav } from "@/components/OutlineNav";
+import { RAIL_WIDTH_STORAGE_KEY } from "@/constants/storage/rail";
+import { type ExampleRowKey, resolveExampleVars } from "@/functions/examples";
 import { isScenarioOutline } from "@/functions/scenario";
 import {
 	RAIL_DEFAULT_WIDTH,
@@ -18,7 +13,6 @@ import {
 	RAIL_RESIZE_STEP,
 	resizeRailWidth,
 } from "@/functions/sidebar";
-import { cn } from "@/lib/utils";
 import type { Scenario } from "@/schemas/data";
 
 const RAIL_COOKIE = "rail:state";
@@ -82,24 +76,6 @@ export const FeatureRail: Component<FeatureRailProps> = (props) => {
 			? resolveExampleVars(scenario.examples, props.activeExample())
 			: null;
 	});
-	/** Block of the selected row (first block when none); its header names the parameters. */
-	const paramHeader = createMemo(() => {
-		const scenario = outline();
-		if (!scenario) return [];
-		const [blockIndex] = (props.activeExample() ?? "0-0").split("-");
-		return scenario.examples[Number(blockIndex)]?.table.header ?? [];
-	});
-	const single = createMemo(() => {
-		const scenario = outline();
-		return scenario ? isSingleParameter(scenario.examples) : false;
-	});
-	const chips = createMemo(() => {
-		const scenario = outline();
-		return scenario ? exampleChips(scenario.examples) : [];
-	});
-	// Only the active outline's title follows the pinned row, like its card head.
-	const varsFor = (index: number) =>
-		props.activeScenario() === index + 1 ? vars() : null;
 
 	return (
 		<div
@@ -112,133 +88,25 @@ export const FeatureRail: Component<FeatureRailProps> = (props) => {
 					class="flex h-full flex-col gap-4 overflow-y-auto border-l border-border bg-sidebar px-5 py-8"
 				>
 					<Show when={outline()}>
-						<section class="flex flex-col gap-2">
-							<SectionLabel>Active example</SectionLabel>
-							<div class="flex flex-col gap-3 rounded-[6px] border border-border bg-card p-3">
-								<div class="flex flex-col gap-2">
-									<For each={paramHeader()}>
-										{(name) => (
-											<div class="flex items-center gap-2">
-												<span class="font-mono text-[11px] font-semibold text-muted-foreground">
-													{name}
-												</span>
-												<div class="flex-1" />
-												<span
-													class={cn(
-														"truncate font-mono font-bold text-violet-600 dark:text-violet-400",
-														single() ? "text-xl" : "text-[15px]",
-													)}
-												>
-													{vars()?.[name] || "—"}
-												</span>
-											</div>
-										)}
-									</For>
-								</div>
+						{(scenario) => (
+							<>
+								<ActiveExampleSection
+									outline={scenario()}
+									vars={vars}
+									activeExample={props.activeExample}
+									onSelectExample={props.onSelectExample}
+								/>
 								<div class="h-px bg-border" />
-								<div class="flex flex-wrap gap-1.5">
-									<For each={chips()}>
-										{(chip) => {
-											const selected = () => props.activeExample() === chip.key;
-											return (
-												<button
-													type="button"
-													onClick={() =>
-														props.onSelectExample(selected() ? null : chip.key)
-													}
-													title={chip.title}
-													aria-pressed={selected()}
-													class={cn(
-														"max-w-32 truncate rounded-[5px] px-2.5 py-0.5 font-mono text-xs cursor-pointer",
-														selected()
-															? "border border-violet-500/40 bg-violet-600/15 font-bold text-violet-600 dark:border-violet-400/40 dark:text-violet-400"
-															: "bg-secondary text-muted-foreground hover:text-foreground",
-													)}
-												>
-													{chip.label}
-												</button>
-											);
-										}}
-									</For>
-								</div>
-							</div>
-						</section>
-						<div class="h-px bg-border" />
+							</>
+						)}
 					</Show>
 
-					<section class="flex flex-col gap-2">
-						<SectionLabel>On this page</SectionLabel>
-						<nav class="flex flex-col gap-0.5">
-							<For each={props.scenarios}>
-								{(scenario, index) => {
-									const isActive = () => props.activeScenario() === index() + 1;
-									const isOutline = () => isScenarioOutline(scenario);
-									const accent = () =>
-										isOutline()
-											? "text-violet-600 dark:text-violet-400"
-											: "text-primary";
-									const stepCount = () => scenario.steps.length;
-									const exampleCount = () =>
-										(scenario.examples ?? []).reduce(
-											(total, ex) => total + ex.table.rows.length,
-											0,
-										);
-
-									return (
-										<button
-											type="button"
-											onClick={() => props.onSelectScenario(index())}
-											aria-current={isActive() ? "true" : undefined}
-											class={cn(
-												"flex w-full flex-col gap-[5px] rounded-r-[6px] border-l-2 py-2 pr-2.5 pl-3 text-left cursor-pointer",
-												isActive()
-													? isOutline()
-														? "border-violet-500 bg-violet-600/10 dark:border-violet-400"
-														: "border-primary bg-primary/10"
-													: "border-transparent hover:bg-accent/50",
-											)}
-										>
-											<div class="flex items-center gap-2 font-mono text-[10px] font-bold">
-												<span
-													class={
-														isActive() ? accent() : "text-muted-foreground/70"
-													}
-												>
-													{String(index() + 1).padStart(2, "0")}
-												</span>
-												<span
-													class={cn("tracking-[0.5px] uppercase", accent())}
-												>
-													{scenario.keyword}
-												</span>
-											</div>
-											<div
-												class={cn(
-													"text-[13px] leading-[18px]",
-													isActive()
-														? "font-semibold text-foreground"
-														: "text-muted-foreground",
-												)}
-											>
-												<StepTextWithVars
-													text={scenario.name}
-													vars={varsFor(index())}
-												/>
-											</div>
-											<div class="font-mono text-[10px] text-muted-foreground">
-												{stepCount()} step{stepCount() !== 1 ? "s" : ""}
-												<Show when={isOutline()}>
-													{" "}
-													· {exampleCount()} example
-													{exampleCount() !== 1 ? "s" : ""}
-												</Show>
-											</div>
-										</button>
-									);
-								}}
-							</For>
-						</nav>
-					</section>
+					<OutlineNav
+						scenarios={props.scenarios}
+						activeScenario={props.activeScenario}
+						vars={vars}
+						onSelectScenario={props.onSelectScenario}
+					/>
 				</aside>
 
 				<EdgeResizer

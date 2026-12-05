@@ -1,23 +1,16 @@
-import { Link } from "@tanstack/solid-router";
 import { useSelector } from "@tanstack/solid-store";
-import { FileText, Folder, TriangleAlert } from "lucide-solid";
+import { Folder } from "lucide-solid";
 import { type Component, createMemo, For, Show } from "solid-js";
-import { warningScenariosAtom } from "@/atoms/scenarioImprovements";
 import { foldersAtom } from "@/atoms/state";
 import { Breadcrumb } from "@/components/Breadcrumb";
-import { FolderCard, FOLDER_GRID_CLASS } from "@/components/FolderCard";
+import { FeatureList } from "@/components/FeatureList";
+import { FOLDER_GRID_CLASS, FolderCard } from "@/components/FolderCard";
 import { SectionLabel } from "@/components/SectionLabel";
 import { StatsRow } from "@/components/StatsRow";
-import { TagBadge } from "@/components/TagBadge";
-import { Badge } from "@/components/ui/badge";
 import {
 	buildCrumbs,
-	buildFeatureUrl,
 	buildFolderUrl,
 	countFeaturesInFolders,
-	featureHasWarnings,
-	featureLabel,
-	featureScenarioCount,
 } from "@/functions/feature";
 import { isScenarioOutline } from "@/functions/scenario";
 import { collectFeatures, collectScenarios } from "@/functions/state";
@@ -32,7 +25,6 @@ type FolderContentProps = {
 /** Folder page: breadcrumb, stats, sub-folder cards and the features in this folder. */
 export const FolderContent: Component<FolderContentProps> = (props) => {
 	const folders = useSelector(foldersAtom);
-	const warningScenarioIds = useSelector(warningScenariosAtom);
 
 	/** Each ancestor links to its own page; the folder itself is the current crumb. */
 	const crumbs = createMemo(() =>
@@ -102,53 +94,10 @@ export const FolderContent: Component<FolderContentProps> = (props) => {
 						</p>
 					}
 				>
-					<ul class="flex flex-col overflow-hidden rounded-xl border bg-card">
-						<For each={props.folder.features}>
-							{(feature, featureIndex) => {
-								const featureUrl = createMemo(() =>
-									buildFeatureUrl(folders(), {
-										folderPath: props.folderPath,
-										featureIndex: featureIndex(),
-									}),
-								);
-								const count = featureScenarioCount(feature);
-
-								return (
-									<li class="border-b last:border-b-0">
-										<Link
-											to={featureUrl()}
-											class="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40"
-										>
-											<FileText class="size-4 shrink-0 text-muted-foreground" />
-											<span class="min-w-0 flex-1 truncate text-sm font-medium">
-												{featureLabel(feature)}
-											</span>
-											<Show when={(feature.tags?.length ?? 0) > 0}>
-												<span class="hidden items-center gap-1 lg:flex">
-													<For each={feature.tags}>
-														{(tag) => <TagBadge tag={tag} small />}
-													</For>
-												</span>
-											</Show>
-											<Show
-												when={featureHasWarnings(feature, warningScenarioIds())}
-											>
-												<TriangleAlert class="size-3.5 shrink-0 text-amber-500" />
-											</Show>
-											<Show when={count > 0}>
-												<Badge
-													variant="secondary"
-													class="h-4 shrink-0 px-1.5 text-[10px] tabular-nums"
-												>
-													{count}
-												</Badge>
-											</Show>
-										</Link>
-									</li>
-								);
-							}}
-						</For>
-					</ul>
+					<FeatureList
+						features={props.folder.features ?? []}
+						folderPath={props.folderPath}
+					/>
 				</Show>
 			</section>
 		</div>
