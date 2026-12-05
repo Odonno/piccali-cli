@@ -9,6 +9,7 @@ Embed Solid/Vite viewer, serve via built-in HTTP server.
 - Frontend code: `template/` (Solid 1.9, Vite 8, TanStack Router, solid-ui v1 on Kobalte)
 - Gherkin samples: `features/`
 - Example Vitest project: `examples/vitest/` — runs some of those features with `@amiceli/vitest-cucumber` and produces the Vitest JSON report the viewer's Test report feature is built against
+- Example Playwright project: `examples/playwright/` — runs other features with `playwright-bdd` against a tiny fake app and produces the Playwright JSON report (with screenshot and video attachments) the viewer's E2E report feature is built against
 
 ## Repo Layout
 
@@ -29,9 +30,15 @@ piccali-cli/
 │   └── snapshots/
 ├── features/
 ├── examples/
-│   └── vitest/
-│       ├── scripts/report.ts
-│       └── src/
+│   ├── vitest/
+│   │   ├── scripts/report.ts
+│   │   └── src/
+│   └── playwright/
+│       ├── app/
+│       ├── features/
+│       ├── scripts/
+│       ├── src/steps/
+│       └── playwright.config.ts
 └── template/
     ├── package.json
     ├── biome.json
@@ -91,6 +98,17 @@ Snapshots stored in `tests/snapshots/`. Commit updated `.snap` files when behavi
 - Lint: `bun run lint`
 - Format check: `bun run format`
 - The specs reference the root `features/` by absolute path: never edit those features for the example's sake (they are the Rust snapshot fixtures) — red and skipped states come from the specs' fakes and `excludeTags`. Report shape and library quirks: `examples/vitest/README.md`
+
+### Example: Playwright E2E report (run from `examples/playwright`)
+
+- Install deps: `bun install`, then once: `bunx playwright install chromium`
+- Run the specs once: `bun run test` — exits 1 on purpose, one scenario is red by design
+- Run the specs, write `reports/playwright.json` and check the fixture: `bun run report`
+- Regenerate the specs on `.feature` changes: `bun run test:watch`; Playwright UI mode: `bun run test:ui`
+- Type-check: `bun run check:types`
+- Lint: `bun run lint`
+- Format check: `bun run format`
+- Same rule for the root `features/`: referenced by absolute path, never edited. The red comes from a deliberate bug in `app/`, the skip from `@skip` on the example's own `features/DealerSearch.feature`. Report shape and library quirks: `examples/playwright/README.md`
 
 ## Code Style Guidelines
 
@@ -176,6 +194,7 @@ Snapshots stored in `tests/snapshots/`. Commit updated `.snap` files when behavi
 
 - Integration tests are in `tests/*.rs` and use `assert_cmd`.
 - `examples/vitest` is not a Rust test: it produces the test report the viewer's Test report feature consumes (`bun run report`).
+- `examples/playwright` is not a Rust test either: it produces the report the E2E report feature consumes (`bun run report`).
 - Use `predicates` for stderr/stdout checks.
 - Snapshot-heavy tests use `insta`.
 - Test names should describe behavior, not implementation detail.
@@ -192,6 +211,11 @@ Snapshots stored in `tests/snapshots/`. Commit updated `.snap` files when behavi
   - `bun run lint`
   - `bun run test`
 - the `examples/vitest` verification gates should succeed
+  - `bun run check:types`
+  - `bun run lint`
+  - `bun run format`
+  - `bun run report`
+- the `examples/playwright` verification gates should succeed
   - `bun run check:types`
   - `bun run lint`
   - `bun run format`

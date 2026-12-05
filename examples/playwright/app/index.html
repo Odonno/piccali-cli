@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Dealer directory</title>
+		<style>
+			body {
+				margin: 0;
+				padding: 24px;
+				font-family: system-ui, sans-serif;
+				color: #1f2937;
+			}
+			form,
+			.toolbar {
+				display: flex;
+				gap: 12px;
+				align-items: center;
+			}
+			input,
+			select,
+			button {
+				padding: 6px 10px;
+				font: inherit;
+			}
+			table {
+				margin-top: 16px;
+				border-collapse: collapse;
+			}
+			td,
+			th {
+				padding: 6px 12px;
+				border: 1px solid #d1d5db;
+				text-align: left;
+			}
+			#message {
+				color: #b91c1c;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Dealer directory</h1>
+		<form class="toolbar">
+			<label>
+				Dealer name
+				<input id="dealer-name" />
+			</label>
+			<label>
+				VIN
+				<input id="vin" />
+			</label>
+			<button id="search" type="button">Search</button>
+			<button id="reset" type="button">Reset</button>
+			<button id="download" type="button">Export</button>
+		</form>
+		<p class="toolbar">
+			<label>
+				Items per page
+				<select id="page-size">
+					<option>5</option>
+					<option selected>10</option>
+					<option>25</option>
+					<option>50</option>
+					<option>100</option>
+				</select>
+			</label>
+			<button id="next-page" type="button">Next page</button>
+			<span>Page <span id="page-number">1</span></span>
+			<span><span id="row-count">0</span> rows</span>
+		</p>
+		<p id="empty">No results yet.</p>
+		<p id="message"></p>
+		<table id="results" hidden>
+			<thead>
+				<tr>
+					<th>Company Name</th>
+					<th>VIN</th>
+					<th>Scope</th>
+				</tr>
+			</thead>
+			<tbody></tbody>
+		</table>
+		<script type="module" src="/app.js"></script>
+	</body>
+</html>
