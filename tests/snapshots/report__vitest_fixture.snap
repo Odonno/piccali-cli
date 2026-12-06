@@ -1,0 +1,1162 @@
+---
+source: tests/report.rs
+expression: report
+---
+{
+  "features": [
+    {
+      "counts": {
+        "failed": 1,
+        "passed": 4,
+        "skipped": 0
+      },
+      "file": "RechercheParImmatriculation.spec.ts",
+      "name": "Recherche de contrats par immatriculation",
+      "scenarios": [
+        {
+          "durationMs": 2.0410120000000376,
+          "keyword": "Contexte",
+          "name": "",
+          "status": "passed",
+          "steps": [
+            {
+              "durationMs": 1.502476999999999,
+              "index": 0,
+              "keyword": "Étant donné",
+              "status": "passed",
+              "text": "un véhicule immatriculé \"AB-123-CD\""
+            },
+            {
+              "durationMs": 0.5385350000000386,
+              "index": 1,
+              "keyword": "Et",
+              "status": "passed",
+              "text": "un contrat \"22815092700\" associé à ce véhicule"
+            }
+          ]
+        },
+        {
+          "durationMs": 1.2213920000000087,
+          "keyword": "Scénario",
+          "name": "Recherche par immatriculation existante",
+          "status": "passed",
+          "steps": [
+            {
+              "durationMs": 0.15679199999999582,
+              "index": 0,
+              "keyword": "Quand",
+              "status": "passed",
+              "text": "je saisis l'immatriculation \"AB-123-CD\""
+            },
+            {
+              "durationMs": 0.14651100000000383,
+              "index": 1,
+              "keyword": "Et",
+              "status": "passed",
+              "text": "je clique sur le bouton \"rechercher\""
+            },
+            {
+              "durationMs": 0.34993300000000715,
+              "index": 2,
+              "keyword": "Alors",
+              "status": "passed",
+              "text": "le contrat \"22815092700\" est affiché"
+            },
+            {
+              "durationMs": 0.5681560000000019,
+              "index": 3,
+              "keyword": "Et",
+              "status": "passed",
+              "text": "la carte de services suivante est visible:"
+            }
+          ]
+        },
+        {
+          "durationMs": 0.540625999999989,
+          "keyword": "Scénario",
+          "name": "Recherche sans résultat",
+          "status": "passed",
+          "steps": [
+            {
+              "durationMs": 0.13171199999999317,
+              "index": 0,
+              "keyword": "Quand",
+              "status": "passed",
+              "text": "je saisis l'immatriculation \"ZZ-999-ZZ\""
+            },
+            {
+              "durationMs": 0.14133099999999388,
+              "index": 1,
+              "keyword": "Et",
+              "status": "passed",
+              "text": "je clique sur le bouton \"rechercher\""
+            },
+            {
+              "durationMs": 0.1375319999999931,
+              "index": 2,
+              "keyword": "Mais",
+              "status": "passed",
+              "text": "aucun contrat n'est trouvé"
+            },
+            {
+              "durationMs": 0.1300510000000088,
+              "index": 3,
+              "keyword": "Alors",
+              "status": "passed",
+              "text": "le message \"Aucun contrat trouvé pour cette immatriculation\" est affiché"
+            }
+          ]
+        },
+        {
+          "durationMs": 4.651869000000019,
+          "keyword": "Plan du scénario",
+          "name": "Recherche avec des caractères accentués",
+          "rows": [
+            {
+              "durationMs": 0.2562329999999946,
+              "status": "passed",
+              "steps": [
+                0,
+                1
+              ]
+            },
+            {
+              "durationMs": 4.104233000000022,
+              "status": "failed",
+              "steps": [
+                2,
+                3
+              ]
+            },
+            {
+              "durationMs": 0.14091200000001436,
+              "status": "passed",
+              "steps": [
+                4,
+                5
+              ]
+            },
+            {
+              "durationMs": 0.15049099999998816,
+              "status": "passed",
+              "steps": [
+                6,
+                7
+              ]
+            }
+          ],
+          "status": "failed",
+          "steps": [
+            {
+              "durationMs": 0.11620100000000376,
+              "index": 0,
+              "keyword": "Quand",
+              "status": "passed",
+              "text": "je saisis l'immatriculation \"AB-123-CD\""
+            },
+            {
+              "durationMs": 0.14003199999999083,
+              "index": 1,
+              "keyword": "Alors",
+              "status": "passed",
+              "text": "le résultat de la recherche est \"trouvé\""
+            },
+            {
+              "durationMs": 0.09558100000000992,
+              "index": 0,
+              "keyword": "Quand",
+              "status": "passed",
+              "text": "je saisis l'immatriculation \"ÀÇ-ÉÎ-ÔÛ\""
+            },
+            {
+              "durationMs": 4.008652000000012,
+              "error": {
+                "location": "examples/vitest/src/Localization/RechercheParImmatriculation.spec.ts:130:37",
+                "message": "AssertionError: expected 'non trouvé' to be 'trouvé' // Object.is equality"
+              },
+              "index": 1,
+              "keyword": "Alors",
+              "status": "failed",
+              "text": "le résultat de la recherche est \"trouvé\""
+            },
+            {
+              "durationMs": 0.061230999999992264,
+              "index": 0,
+              "keyword": "Quand",
+              "status": "passed",
+              "text": "je saisis l'immatriculation \"ab-123-cd\""
+            },
+            {
+              "durationMs": 0.0796810000000221,
+              "index": 1,
+              "keyword": "Alors",
+              "status": "passed",
+              "text": "le résultat de la recherche est \"trouvé (insensible)\""
+            },
+            {
+              "durationMs": 0.056860000000000355,
+              "index": 0,
+              "keyword": "Quand",
+              "status": "passed",
+              "text": "je saisis l'immatriculation \"éà-456-ü\""
+            },
+            {
+              "durationMs": 0.0936309999999878,
+              "index": 1,
+              "keyword": "Alors",
+              "status": "passed",
+              "text": "le résultat de la recherche est \"non trouvé\""
+            }
+          ]
+        },
+        {
+          "durationMs": 0.17342199999998795,
+          "keyword": "Scénario",
+          "name": "Détail de l'audit",
+          "status": "passed",
+          "steps": [
+            {
+              "durationMs": 0.17342199999998795,
+              "index": 0,
+              "keyword": "Alors",
+              "status": "passed",
+              "text": "la piste d'audit de la carte contient:"
+            }
+          ]
+        }
+      ],
+      "status": "failed"
+    },
+    {
+      "counts": {
+        "failed": 1,
+        "passed": 3,
+        "skipped": 2
+      },
+      "file": "Search.spec.ts",
+      "name": "Search by dealer name",
+      "scenarios": [
+        {
+          "durationMs": 1.4732449999999917,
+          "keyword": "Background",
+          "name": "",
+          "rule": "The search should display results in the results table",
+          "status": "passed",
+          "steps": [
+            {
+              "durationMs": 1.0173300000000012,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "the following dealer contracts:"
+            },
+            {
+              "durationMs": 0.24362299999999948,
+              "index": 1,
+              "keyword": "And",
+              "status": "passed",
+              "text": "the company \"CENTRAL AUTO GROUP\" has the following branches:"
+            },
+            {
+              "durationMs": 0.2122919999999908,
+              "index": 2,
+              "keyword": "And",
+              "status": "passed",
+              "text": "the company \"RAINBOW MOTORS INC\" has the following branches:"
+            }
+          ]
+        },
+        {
+          "durationMs": 6.367706999999967,
+          "keyword": "Scenario",
+          "name": "Search by dealer name",
+          "rule": "The search should display results in the results table",
+          "status": "passed",
+          "steps": [
+            {
+              "durationMs": 0.170661999999993,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "I am a user on the home page"
+            },
+            {
+              "durationMs": 5.422136999999992,
+              "index": 1,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I search \"test\""
+            },
+            {
+              "durationMs": 0.7749079999999822,
+              "index": 2,
+              "keyword": "Then",
+              "status": "passed",
+              "text": "the following results are displayed"
+            }
+          ]
+        },
+        {
+          "durationMs": 0.5462150000000179,
+          "keyword": "Scenario",
+          "name": "I press the enter key after typing my search and get my results",
+          "rule": "The search should display results in the results table",
+          "status": "passed",
+          "steps": [
+            {
+              "durationMs": 0.16835100000000125,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "I am a user on the home page"
+            },
+            {
+              "durationMs": 0.10987099999999828,
+              "index": 1,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I type \"test\" in the search field"
+            },
+            {
+              "durationMs": 0.10195100000001388,
+              "index": 2,
+              "keyword": "And",
+              "status": "passed",
+              "text": "I press enter in the search field"
+            },
+            {
+              "durationMs": 0.16604200000000446,
+              "index": 3,
+              "keyword": "Then",
+              "status": "passed",
+              "text": "the following results are displayed"
+            }
+          ]
+        },
+        {
+          "keyword": "Scenario Outline",
+          "name": "When I type <search> in the search the button is <status>",
+          "rows": [
+            {
+              "status": "skipped",
+              "steps": [
+                0,
+                1,
+                2
+              ]
+            },
+            {
+              "status": "skipped",
+              "steps": [
+                3,
+                4,
+                5
+              ]
+            },
+            {
+              "status": "skipped",
+              "steps": [
+                6,
+                7,
+                8
+              ]
+            },
+            {
+              "status": "skipped",
+              "steps": [
+                9,
+                10,
+                11
+              ]
+            },
+            {
+              "status": "skipped",
+              "steps": [
+                12,
+                13,
+                14
+              ]
+            }
+          ],
+          "rule": "Search requires at least 3 characters",
+          "status": "skipped",
+          "steps": [
+            {
+              "index": 0,
+              "keyword": "Given",
+              "status": "skipped",
+              "text": "I am a user on the home page"
+            },
+            {
+              "index": 1,
+              "keyword": "When",
+              "status": "skipped",
+              "text": "I search \"\""
+            },
+            {
+              "index": 2,
+              "keyword": "Then",
+              "status": "skipped",
+              "text": "the \"Search\" button is disabled"
+            },
+            {
+              "index": 0,
+              "keyword": "Given",
+              "status": "skipped",
+              "text": "I am a user on the home page"
+            },
+            {
+              "index": 1,
+              "keyword": "When",
+              "status": "skipped",
+              "text": "I search \"a\""
+            },
+            {
+              "index": 2,
+              "keyword": "Then",
+              "status": "skipped",
+              "text": "the \"Search\" button is disabled"
+            },
+            {
+              "index": 0,
+              "keyword": "Given",
+              "status": "skipped",
+              "text": "I am a user on the home page"
+            },
+            {
+              "index": 1,
+              "keyword": "When",
+              "status": "skipped",
+              "text": "I search \"ab\""
+            },
+            {
+              "index": 2,
+              "keyword": "Then",
+              "status": "skipped",
+              "text": "the \"Search\" button is disabled"
+            },
+            {
+              "index": 0,
+              "keyword": "Given",
+              "status": "skipped",
+              "text": "I am a user on the home page"
+            },
+            {
+              "index": 1,
+              "keyword": "When",
+              "status": "skipped",
+              "text": "I search \"abc\""
+            },
+            {
+              "index": 2,
+              "keyword": "Then",
+              "status": "skipped",
+              "text": "the \"Search\" button is enabled"
+            },
+            {
+              "index": 0,
+              "keyword": "Given",
+              "status": "skipped",
+              "text": "I am a user on the home page"
+            },
+            {
+              "index": 1,
+              "keyword": "When",
+              "status": "skipped",
+              "text": "I search \"azeazeaze\""
+            },
+            {
+              "index": 2,
+              "keyword": "Then",
+              "status": "skipped",
+              "text": "the \"Search\" button is enabled"
+            }
+          ]
+        },
+        {
+          "keyword": "Scenario",
+          "name": "Search by dealer name with no results",
+          "rule": "When I have no results, the message \"No results found...\" tells me so",
+          "status": "skipped",
+          "steps": [
+            {
+              "index": 0,
+              "keyword": "Given",
+              "status": "skipped",
+              "text": "I am a user on the home page"
+            },
+            {
+              "index": 1,
+              "keyword": "When",
+              "status": "skipped",
+              "text": "I search \"test\""
+            },
+            {
+              "index": 2,
+              "keyword": "Then",
+              "status": "skipped",
+              "text": "the error message \"No results found for the search performed\" appears"
+            }
+          ]
+        },
+        {
+          "durationMs": 3.488917000000015,
+          "keyword": "Scenario",
+          "name": "Search by dealer name with error",
+          "rule": "When the search returns an error, the message \"No results found...\" tells me so",
+          "status": "failed",
+          "steps": [
+            {
+              "durationMs": 0.08137100000001851,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "I am a user on the home page and the search returns an error"
+            },
+            {
+              "durationMs": 0.09635099999999852,
+              "index": 1,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I search \"test\""
+            },
+            {
+              "durationMs": 3.311194999999998,
+              "error": {
+                "location": "examples/vitest/src/SearchByDealer/Search.spec.ts:134:44",
+                "message": "AssertionError: expected null to be 'No results found for the search perfo…' // Object.is equality"
+              },
+              "index": 2,
+              "keyword": "Then",
+              "status": "failed",
+              "text": "the error message \"No results found for the search performed\" appears"
+            }
+          ]
+        }
+      ],
+      "status": "failed"
+    },
+    {
+      "counts": {
+        "failed": 1,
+        "passed": 5,
+        "skipped": 0
+      },
+      "file": "SearchByVin.spec.ts",
+      "name": "Search by VIN",
+      "scenarios": [
+        {
+          "durationMs": 1.8292700000000368,
+          "keyword": "Background",
+          "name": "",
+          "rule": "The search should display results in the results table",
+          "status": "passed",
+          "steps": [
+            {
+              "durationMs": 1.1832220000000009,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "the following dealer contracts:"
+            },
+            {
+              "durationMs": 0.3194750000000397,
+              "index": 1,
+              "keyword": "And",
+              "status": "passed",
+              "text": "the company \"CENTRAL AUTO GROUP\" has the following branches:"
+            },
+            {
+              "durationMs": 0.3265729999999962,
+              "index": 2,
+              "keyword": "And",
+              "status": "passed",
+              "text": "the company \"RAINBOW MOTORS INC\" has the following branches:"
+            }
+          ]
+        },
+        {
+          "durationMs": 6.332958000000019,
+          "keyword": "Scenario",
+          "name": "Search by VIN",
+          "rule": "The search should display results in the results table",
+          "status": "passed",
+          "steps": [
+            {
+              "durationMs": 0.177172000000013,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "I am a user on the home page"
+            },
+            {
+              "durationMs": 5.340257000000008,
+              "index": 1,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I search by VIN \"1HGCM82633A004352\""
+            },
+            {
+              "durationMs": 0.815528999999998,
+              "index": 2,
+              "keyword": "Then",
+              "status": "passed",
+              "text": "the following results are displayed"
+            }
+          ]
+        },
+        {
+          "durationMs": 0.6219869999999901,
+          "keyword": "Scenario",
+          "name": "I press the enter key after typing my search and get my results",
+          "rule": "The search should display results in the results table",
+          "status": "passed",
+          "steps": [
+            {
+              "durationMs": 0.1794219999999882,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "I am a user on the home page"
+            },
+            {
+              "durationMs": 0.09902099999999336,
+              "index": 1,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I search by VIN"
+            },
+            {
+              "durationMs": 0.08252100000001406,
+              "index": 2,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I type \"1HGCM82633A004352\" in the search field"
+            },
+            {
+              "durationMs": 0.0971010000000092,
+              "index": 3,
+              "keyword": "And",
+              "status": "passed",
+              "text": "I press enter in the search field"
+            },
+            {
+              "durationMs": 0.16392199999998525,
+              "index": 4,
+              "keyword": "Then",
+              "status": "passed",
+              "text": "the following results are displayed"
+            }
+          ]
+        },
+        {
+          "durationMs": 0.32051400000000285,
+          "keyword": "Scenario",
+          "name": "Search by VIN with error",
+          "rule": "The search should display results in the results table",
+          "status": "passed",
+          "steps": [
+            {
+              "durationMs": 0.08148099999999658,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "I am a user on the home page and the search returns an error"
+            },
+            {
+              "durationMs": 0.07431099999999446,
+              "index": 1,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I search by VIN \"0000000000\""
+            },
+            {
+              "durationMs": 0.1647220000000118,
+              "index": 2,
+              "keyword": "Then",
+              "status": "passed",
+              "text": "the error message \"No results found for the search performed\" appears"
+            }
+          ]
+        },
+        {
+          "durationMs": 6.8419210000000135,
+          "keyword": "Scenario Outline",
+          "name": "Search with exactly one result",
+          "rows": [
+            {
+              "durationMs": 6.8419210000000135,
+              "status": "failed",
+              "steps": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          ],
+          "rule": "The search should display results in the results table",
+          "status": "failed",
+          "steps": [
+            {
+              "durationMs": 0.11810199999999328,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "I am a user on the home page"
+            },
+            {
+              "durationMs": 0.06705000000002315,
+              "index": 1,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I search by VIN"
+            },
+            {
+              "durationMs": 0.08870999999999185,
+              "index": 2,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I type \"1HGCM82633A004352\" in the search field"
+            },
+            {
+              "durationMs": 0.09274099999998953,
+              "index": 3,
+              "keyword": "And",
+              "status": "passed",
+              "text": "I press enter in the search field"
+            },
+            {
+              "durationMs": 6.475318000000016,
+              "error": {
+                "location": "examples/vitest/src/support/dealers.ts:89:32",
+                "message": "AssertionError: expected [ { …(6) }, { …(6) }, { …(6) }, …(2) ] to deeply equal [ { …(6) } ]"
+              },
+              "index": 4,
+              "keyword": "Then",
+              "status": "failed",
+              "text": "the following results are displayed"
+            }
+          ]
+        },
+        {
+          "durationMs": 1.235591999999997,
+          "keyword": "Scenario Outline",
+          "name": "When I type <search> in the VIN search the button is <status>",
+          "rows": [
+            {
+              "durationMs": 0.30916399999998134,
+              "status": "passed",
+              "steps": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "durationMs": 0.188682,
+              "status": "passed",
+              "steps": [
+                4,
+                5,
+                6,
+                7
+              ]
+            },
+            {
+              "durationMs": 0.2142930000000547,
+              "status": "passed",
+              "steps": [
+                8,
+                9,
+                10,
+                11
+              ]
+            },
+            {
+              "durationMs": 0.16471099999998273,
+              "status": "passed",
+              "steps": [
+                12,
+                13,
+                14,
+                15
+              ]
+            },
+            {
+              "durationMs": 0.16563099999999054,
+              "status": "passed",
+              "steps": [
+                16,
+                17,
+                18,
+                19
+              ]
+            },
+            {
+              "durationMs": 0.1931109999999876,
+              "status": "passed",
+              "steps": [
+                20,
+                21,
+                22,
+                23
+              ]
+            }
+          ],
+          "rule": "Search requires at least 9 characters",
+          "status": "passed",
+          "steps": [
+            {
+              "durationMs": 0.07387099999999691,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "I am a user on the home page"
+            },
+            {
+              "durationMs": 0.055560999999983096,
+              "index": 1,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I search by VIN"
+            },
+            {
+              "durationMs": 0.06643099999999436,
+              "index": 2,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I type \"\" in the search field"
+            },
+            {
+              "durationMs": 0.11330100000000698,
+              "index": 3,
+              "keyword": "Then",
+              "status": "passed",
+              "text": "the \"Search\" button is disabled"
+            },
+            {
+              "durationMs": 0.05160000000000764,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "I am a user on the home page"
+            },
+            {
+              "durationMs": 0.04001100000002111,
+              "index": 1,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I search by VIN"
+            },
+            {
+              "durationMs": 0.03862999999998351,
+              "index": 2,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I type \"0\" in the search field"
+            },
+            {
+              "durationMs": 0.05844099999998775,
+              "index": 3,
+              "keyword": "Then",
+              "status": "passed",
+              "text": "the \"Search\" button is disabled"
+            },
+            {
+              "durationMs": 0.05227100000001883,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "I am a user on the home page"
+            },
+            {
+              "durationMs": 0.04993000000001757,
+              "index": 1,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I search by VIN"
+            },
+            {
+              "durationMs": 0.045741000000020904,
+              "index": 2,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I type \"01\" in the search field"
+            },
+            {
+              "durationMs": 0.06635099999999738,
+              "index": 3,
+              "keyword": "Then",
+              "status": "passed",
+              "text": "the \"Search\" button is disabled"
+            },
+            {
+              "durationMs": 0.04160099999998579,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "I am a user on the home page"
+            },
+            {
+              "durationMs": 0.03386000000000422,
+              "index": 1,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I search by VIN"
+            },
+            {
+              "durationMs": 0.03406000000001086,
+              "index": 2,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I type \"01234567\" in the search field"
+            },
+            {
+              "durationMs": 0.055189999999981865,
+              "index": 3,
+              "keyword": "Then",
+              "status": "passed",
+              "text": "the \"Search\" button is disabled"
+            },
+            {
+              "durationMs": 0.04034999999998945,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "I am a user on the home page"
+            },
+            {
+              "durationMs": 0.033189999999990505,
+              "index": 1,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I search by VIN"
+            },
+            {
+              "durationMs": 0.03337000000001922,
+              "index": 2,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I type \"012345678\" in the search field"
+            },
+            {
+              "durationMs": 0.05872099999999136,
+              "index": 3,
+              "keyword": "Then",
+              "status": "passed",
+              "text": "the \"Search\" button is enabled"
+            },
+            {
+              "durationMs": 0.04006100000000856,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "I am a user on the home page"
+            },
+            {
+              "durationMs": 0.031589999999994234,
+              "index": 1,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I search by VIN"
+            },
+            {
+              "durationMs": 0.04703000000000657,
+              "index": 2,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I type \"0123456789\" in the search field"
+            },
+            {
+              "durationMs": 0.07442999999997824,
+              "index": 3,
+              "keyword": "Then",
+              "status": "passed",
+              "text": "the \"Search\" button is enabled"
+            }
+          ]
+        }
+      ],
+      "status": "failed"
+    },
+    {
+      "counts": {
+        "failed": 0,
+        "passed": 4,
+        "skipped": 0
+      },
+      "file": "WarrantyAlert.spec.ts",
+      "name": "Unconfigured warranty alert",
+      "scenarios": [
+        {
+          "durationMs": 1.864411000000004,
+          "keyword": "Scenario",
+          "name": "Display alert when some warranties are not configured",
+          "status": "passed",
+          "steps": [
+            {
+              "durationMs": 1.0818220000000025,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "unconfigured warranties exist"
+            },
+            {
+              "durationMs": 0.20841299999999308,
+              "index": 1,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I am on the main page"
+            },
+            {
+              "durationMs": 0.3872440000000097,
+              "index": 2,
+              "keyword": "Then",
+              "status": "passed",
+              "text": "an alert is displayed with the message \"Warning: You have new warranties to configure\""
+            },
+            {
+              "durationMs": 0.18693199999999877,
+              "index": 3,
+              "keyword": "And",
+              "status": "passed",
+              "text": "a download link is visible"
+            }
+          ]
+        },
+        {
+          "durationMs": 0.40537499999997806,
+          "keyword": "Scenario",
+          "name": "No alert when all warranties are configured",
+          "status": "passed",
+          "steps": [
+            {
+              "durationMs": 0.14456199999999342,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "no unconfigured warranties exist"
+            },
+            {
+              "durationMs": 0.11683099999999058,
+              "index": 1,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I am on the main page"
+            },
+            {
+              "durationMs": 0.14398199999999406,
+              "index": 2,
+              "keyword": "Then",
+              "status": "passed",
+              "text": "no alert is displayed"
+            }
+          ]
+        },
+        {
+          "durationMs": 0.6668580000000048,
+          "keyword": "Scenario",
+          "name": "Download the warranty alert file",
+          "status": "passed",
+          "steps": [
+            {
+              "durationMs": 0.13005199999999206,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "unconfigured warranties exist"
+            },
+            {
+              "durationMs": 0.13508099999999956,
+              "index": 1,
+              "keyword": "And",
+              "status": "passed",
+              "text": "a warranty alert file is available"
+            },
+            {
+              "durationMs": 0.15639200000001097,
+              "index": 2,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I am on the main page"
+            },
+            {
+              "durationMs": 0.12290099999999882,
+              "index": 3,
+              "keyword": "And",
+              "status": "passed",
+              "text": "I click the download link"
+            },
+            {
+              "durationMs": 0.12243200000000344,
+              "index": 4,
+              "keyword": "Then",
+              "status": "passed",
+              "text": "the file is downloaded successfully"
+            }
+          ]
+        },
+        {
+          "durationMs": 0.5105459999999908,
+          "keyword": "Scenario",
+          "name": "Warranty alert file unavailable",
+          "status": "passed",
+          "steps": [
+            {
+              "durationMs": 0.10242100000000676,
+              "index": 0,
+              "keyword": "Given",
+              "status": "passed",
+              "text": "unconfigured warranties exist"
+            },
+            {
+              "durationMs": 0.07526099999999758,
+              "index": 1,
+              "keyword": "And",
+              "status": "passed",
+              "text": "retrieving the warranty alert file produces the error \"Unable to download the warranty alert file\""
+            },
+            {
+              "durationMs": 0.0636909999999915,
+              "index": 2,
+              "keyword": "When",
+              "status": "passed",
+              "text": "I am on the main page"
+            },
+            {
+              "durationMs": 0.0465899999999948,
+              "index": 3,
+              "keyword": "And",
+              "status": "passed",
+              "text": "I click the download link"
+            },
+            {
+              "durationMs": 0.0915910000000082,
+              "index": 4,
+              "keyword": "Then",
+              "status": "passed",
+              "text": "an error message is displayed with the text \"Unable to download the warranty alert file\""
+            },
+            {
+              "durationMs": 0.130991999999992,
+              "index": 5,
+              "keyword": "But",
+              "status": "passed",
+              "text": "the file is not downloaded"
+            }
+          ]
+        }
+      ],
+      "status": "passed"
+    }
+  ],
+  "startedAt": "2026-12-05T16:01:11.176Z",
+  "totals": {
+    "failed": 3,
+    "passed": 16,
+    "skipped": 2
+  }
+}

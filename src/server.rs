@@ -24,6 +24,8 @@ struct ServerState {
     features: format::MetadataFeatures,
     /// CLI version for the viewer's branding footer; `None` omits it from `metadata.json`.
     version: Option<String>,
+    /// Normalized test report served at `/report.json` and marked in `metadata.json`; `None` serves 404.
+    test_report: Option<format::TestReport>,
     /// Map from `/images/{output_name}` → absolute source path on disk.
     /// Used to serve local images referenced in feature descriptions.
     images: HashMap<String, PathBuf>,
@@ -50,12 +52,29 @@ impl ServerState {
                     &self.asset_refs,
                     &self.features,
                     self.version.as_deref(),
+                    self.test_report.as_ref().map(format::TestReport::meta),
                 )
                 .map_err(|e| e.to_string())
             })
             .as_deref()
             .map_err(|e| e.as_str())
     }
+
+    /// `/report.json`, or `None` when no test report was imported.
+    fn get_report_json(&self) -> Option<std::result::Result<String, String>> {
+        self.test_report
+            .as_ref()
+            .map(|report| serde_json::to_string_pretty(report).map_err(|e| e.to_string()))
+    }
+}
+
+/// What the built-in HTTP server writes into `metadata.json` (and `report.json`).
+pub struct ServerOptions {
+    pub features: format::MetadataFeatures,
+    /// CLI version for the viewer's branding footer; `None` omits it from `metadata.json`.
+    pub version: Option<String>,
+    /// Normalized report imported with `--test-report`; `None` serves 404 at `/report.json`.
+    pub test_report: Option<format::TestReport>,
 }
 
 /// Start a local HTTP server on `port`, serving the embedded frontend and the
@@ -67,7 +86,9 @@ impl ServerState {
 /// `asset_refs` is the optional list of additional asset files specified via
 /// `--assets`. They are served at `/{rel_path}` before the SPA fallback.
 ///
-/// `version` is the CLI version written to `metadata.json`; `None` hides the viewer's branding.
+/// `options` carries what goes into `metadata.json`: feature flags, the CLI version (`None`
+/// hides the viewer's branding) and the normalized report imported with `--test-report`
+/// (served at `/report.json`; its presence in `metadata.json` shows the Test report section).
 ///
 /// Requests are handled concurrently — each incoming request is dispatched to a
 /// new thread so that parallel browser requests (assets + data) never block each
@@ -81,8 +102,7 @@ pub fn serve(
     title: String,
     image_refs: Vec<ImageRef>,
     asset_refs: Vec<AssetRef>,
-    features: format::MetadataFeatures,
-    version: Option<String>,
+    options: ServerOptions,
 ) -> Result<()> {
     let addr = format!("127.0.0.1:{port}");
     let server =
@@ -109,8 +129,9 @@ pub fn serve(
         metadata_json: OnceLock::new(),
         document,
         title,
-        features,
-        version,
+        features: options.features,
+        version: options.version,
+        test_report: options.test_report,
         images,
         assets,
         asset_refs,
@@ -141,6 +162,12 @@ fn handle_request(request: tiny_http::Request, state: &ServerState) {
         match state.get_metadata_json() {
             Ok(json) => (json.as_bytes().to_vec(), "application/json", 200),
             Err(e) => (e.as_bytes().to_vec(), "text/plain", 500),
+        }
+    } else if path == "/report.json" {
+        match state.get_report_json() {
+            Some(Ok(json)) => (json.into_bytes(), "application/json", 200),
+            Some(Err(e)) => (e.into_bytes(), "text/plain", 500),
+            None => (b"No test report".to_vec(), "text/plain", 404),
         }
     } else if let Some(image_name) = path.strip_prefix("/images/") {
         // Serve a local image from disk.

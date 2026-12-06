@@ -1,6 +1,6 @@
 use clap::Parser;
 use cli::{Cli, Command, FeatureFlag, Format};
-use color_eyre::eyre::{Result, bail, eyre};
+use color_eyre::eyre::{Result, WrapErr, bail, eyre};
 use std::collections::HashMap;
 
 mod assets;
@@ -14,6 +14,7 @@ mod keywords;
 mod lsp;
 mod models;
 mod parser;
+mod report;
 mod server;
 
 fn main() -> Result<()> {
@@ -140,6 +141,32 @@ fn run() -> Result<()> {
     let folders = parser::build_folder_tree(entries);
     let document = models::Document { folders };
 
+    // --test-report is only supported for HTML output and the HTTP server
+    let test_report = cli
+        .test_report
+        .as_ref()
+        .map(|path| -> Result<format::TestReport> {
+            match &cli.format {
+                Some(Format::Html) | None => {}
+                Some(Format::Json) => {
+                    bail!("--test-report is not supported for the json formatter.")
+                }
+                Some(Format::Markdown) => {
+                    bail!("--test-report is not supported for the markdown formatter.")
+                }
+            }
+            let json = std::fs::read_to_string(path)
+                .wrap_err_with(|| format!("Failed to read test report {}", path.display()))?;
+            let report = report::parse_vitest_report(&json, &document)
+                .wrap_err_with(|| format!("Invalid test report {}", path.display()))?;
+            Ok(format::TestReport {
+                report,
+                run_id: cli.test_report_run_id.clone(),
+                env: cli.test_report_env.clone(),
+            })
+        });
+    let test_report = test_report.transpose()?;
+
     let default_title = "Cucumber docs";
     let title = cli.title.as_deref().unwrap_or(default_title);
 
@@ -159,8 +186,11 @@ fn run() -> Result<()> {
                 title.to_string(),
                 image_refs,
                 asset_refs,
-                features,
-                version.map(str::to_string),
+                server::ServerOptions {
+                    features,
+                    version: version.map(str::to_string),
+                    test_report,
+                },
             )?;
         }
         Some(Format::Html) => {
@@ -174,6 +204,7 @@ fn run() -> Result<()> {
                 lang: cli.lang.as_deref(),
                 features: &features,
                 version,
+                test_report: test_report.as_ref(),
             };
             if cli.self_contained {
                 format::format_html_self_contained(

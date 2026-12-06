@@ -3,6 +3,7 @@ use crate::models::{
     Background, Document, Examples, Feature, FolderNode, Rule, Scenario, Step, Table, Tag,
 };
 use crate::parser::{AssetRef, ImageRef, encode_url_path};
+use crate::report::{Report, TestReportMeta};
 use base64::{Engine as _, prelude::BASE64_STANDARD};
 use color_eyre::eyre::{Result, WrapErr, eyre};
 use jiff::Timestamp;
@@ -23,6 +24,32 @@ pub struct HtmlOptions<'a> {
     pub features: &'a MetadataFeatures,
     /// CLI version written to `metadata.json`; `None` omits it (`--disable-branding`).
     pub version: Option<&'a str>,
+    /// Normalized test report and its `metadata.json` marker; `None` writes no `report.json`.
+    pub test_report: Option<&'a TestReport>,
+}
+
+/// A test run imported with `--test-report`: the normalized `report.json` payload plus
+/// the run labels re-emitted in `metadata.json`, whose `testReport` presence shows the
+/// viewer's Test report section.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TestReport {
+    #[serde(flatten)]
+    pub report: Report,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub run_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub env: Option<String>,
+}
+
+impl TestReport {
+    /// The `metadata.json` marker; `Some` iff a report was imported.
+    pub fn meta(&self) -> TestReportMeta {
+        TestReportMeta {
+            run_id: self.run_id.clone(),
+            env: self.env.clone(),
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -33,6 +60,9 @@ struct Metadata<'a> {
     scripts: Vec<String>,
     styles: Vec<String>,
     features: MetadataFeatures,
+    /// Marker of an imported test report; absent when none was given, which hides the viewer's Test report section.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    test_report: Option<TestReportMeta>,
     /// CLI version shown by the viewer's branding footer; absent when branding is disabled.
     #[serde(skip_serializing_if = "Option::is_none")]
     version: Option<&'a str>,
@@ -47,11 +77,13 @@ pub fn format_json(document: &Document) -> Result<String> {
 ///
 /// `scripts` and `styles` are derived from `asset_refs` (filtered by `.js` / `.css` extension).
 /// `version` is the CLI version (`env!("CARGO_PKG_VERSION")`); `None` leaves it out.
+/// `test_report` is the marker of an imported test report; `None` leaves the section out.
 pub fn format_metadata(
     title: &str,
     asset_refs: &[AssetRef],
     features: &MetadataFeatures,
     version: Option<&str>,
+    test_report: Option<TestReportMeta>,
 ) -> Result<String> {
     let mut scripts = Vec::<String>::new();
     let mut styles = Vec::<String>::new();
@@ -72,6 +104,7 @@ pub fn format_metadata(
         styles,
         features: features.clone(),
         version,
+        test_report,
     };
     serde_json::to_string_pretty(&metadata).wrap_err("Metadata JSON serialization failed")
 }
@@ -151,10 +184,25 @@ pub fn format_html(
         .wrap_err_with(|| format!("Failed to write {}", data_path.display()))?;
 
     // Write metadata.json
-    let metadata_json = format_metadata(title, asset_refs, options.features, options.version)?;
+    let metadata_json = format_metadata(
+        title,
+        asset_refs,
+        options.features,
+        options.version,
+        options.test_report.map(TestReport::meta),
+    )?;
     let metadata_path = output_dir.join("metadata.json");
     std::fs::write(&metadata_path, metadata_json)
         .wrap_err_with(|| format!("Failed to write {}", metadata_path.display()))?;
+
+    // Write report.json (only when a test report was imported)
+    if let Some(test_report) = options.test_report {
+        let report_json = serde_json::to_string_pretty(test_report)
+            .wrap_err("Report JSON serialization failed")?;
+        let report_path = output_dir.join("report.json");
+        std::fs::write(&report_path, report_json)
+            .wrap_err_with(|| format!("Failed to write {}", report_path.display()))?;
+    }
 
     // Copy local images into output_dir/images/
     if !image_refs.is_empty() {
@@ -224,8 +272,27 @@ pub fn format_html_self_contained(
 
     // A `</script>` inside a feature description would end the tag early, so `<` is written as its JSON escape.
     let data_json = format_json(document)?.replace('<', "\\u003c");
-    let metadata_json =
-        format_metadata(title, &[], options.features, options.version)?.replace('<', "\\u003c");
+    let metadata_json = format_metadata(
+        title,
+        &[],
+        options.features,
+        options.version,
+        options.test_report.map(TestReport::meta),
+    )?
+    .replace('<', "\\u003c");
+    let report_tag = options
+        .test_report
+        .map(|test_report| {
+            serde_json::to_string(test_report)
+                .wrap_err("Report JSON serialization failed")
+                .map(|json| {
+                    format!(
+                        "<script type=\"application/json\" id=\"piccali-report\">{}</script>",
+                        json.replace('<', "\\u003c")
+                    )
+                })
+        })
+        .transpose()?;
     // Anchored on the module script: `</head>` also occurs inside the inlined bundle.
     let app_script = html
         .find("<script type=\"module\"")
@@ -234,9 +301,16 @@ pub fn format_html_self_contained(
         app_script,
         &format!(
             "<script type=\"application/json\" id=\"piccali-data\">{data_json}</script>\n    \
-             <script type=\"application/json\" id=\"piccali-metadata\">{metadata_json}</script>\n    "
+             <script type=\"application/json\" id=\"piccali-metadata\">{metadata_json}</script>\n    ",
         ),
     );
+    if let Some(tag) = report_tag {
+        // Re-anchor after the first insertion moved the module script.
+        let app_script = html
+            .find("<script type=\"module\"")
+            .ok_or_else(|| eyre!("single-file template has no module script"))?;
+        html.insert_str(app_script, &format!("{tag}\n    "));
+    }
 
     for img in image_refs {
         let bytes = std::fs::read(&img.src_path)
@@ -630,7 +704,8 @@ mod tests {
 
     #[test]
     fn metadata_contains_title_and_created_at() {
-        let json = format_metadata("My Docs", &[], &MetadataFeatures::default(), None).unwrap();
+        let json =
+            format_metadata("My Docs", &[], &MetadataFeatures::default(), None, None).unwrap();
         let v = parse_metadata(&json);
         assert_eq!(v["title"], "My Docs");
         assert!(v["createdAt"].as_str().is_some_and(|s| s.ends_with('Z')));
@@ -638,7 +713,7 @@ mod tests {
 
     #[test]
     fn metadata_features_default_to_false() {
-        let json = format_metadata("test", &[], &MetadataFeatures::default(), None).unwrap();
+        let json = format_metadata("test", &[], &MetadataFeatures::default(), None, None).unwrap();
         let v = parse_metadata(&json);
         assert_eq!(v["features"]["scenarioOutlineImprovements"], false);
     }
@@ -648,30 +723,64 @@ mod tests {
         let features = MetadataFeatures {
             scenario_outline_improvements: true,
         };
-        let json = format_metadata("test", &[], &features, None).unwrap();
+        let json = format_metadata("test", &[], &features, None, None).unwrap();
         let v = parse_metadata(&json);
         assert_eq!(v["features"]["scenarioOutlineImprovements"], true);
     }
 
     #[test]
     fn metadata_contains_version() {
-        let json =
-            format_metadata("test", &[], &MetadataFeatures::default(), Some("1.2.3")).unwrap();
+        let json = format_metadata(
+            "test",
+            &[],
+            &MetadataFeatures::default(),
+            Some("1.2.3"),
+            None,
+        )
+        .unwrap();
         let v = parse_metadata(&json);
         assert_eq!(v["version"], "1.2.3");
     }
 
     #[test]
     fn metadata_omits_version_when_branding_disabled() {
-        let json = format_metadata("test", &[], &MetadataFeatures::default(), None).unwrap();
+        let json = format_metadata("test", &[], &MetadataFeatures::default(), None, None).unwrap();
         let v = parse_metadata(&json);
         assert!(v.get("version").is_none(), "version must be absent: {v}");
     }
 
     #[test]
+    fn metadata_test_report_marker_is_omitted_without_a_report() {
+        let json = format_metadata("test", &[], &MetadataFeatures::default(), None, None).unwrap();
+        let v = parse_metadata(&json);
+        assert!(
+            v.get("testReport").is_none(),
+            "testReport must be absent: {v}"
+        );
+    }
+
+    #[test]
+    fn metadata_test_report_marker_keeps_only_given_labels() {
+        let json = format_metadata(
+            "test",
+            &[],
+            &MetadataFeatures::default(),
+            None,
+            Some(TestReportMeta {
+                run_id: Some("#2381".into()),
+                env: None,
+            }),
+        )
+        .unwrap();
+        let v = parse_metadata(&json);
+        assert_eq!(v["testReport"], serde_json::json!({ "runId": "#2381" }));
+    }
+
+    #[test]
     fn metadata_user_js_asset_added_to_scripts() {
         let asset = make_asset("custom/extra.js");
-        let json = format_metadata("test", &[asset], &MetadataFeatures::default(), None).unwrap();
+        let json =
+            format_metadata("test", &[asset], &MetadataFeatures::default(), None, None).unwrap();
         let v = parse_metadata(&json);
         let scripts: Vec<&str> = v["scripts"]
             .as_array()
@@ -688,7 +797,8 @@ mod tests {
     #[test]
     fn metadata_user_css_asset_added_to_styles() {
         let asset = make_asset("custom/theme.css");
-        let json = format_metadata("test", &[asset], &MetadataFeatures::default(), None).unwrap();
+        let json =
+            format_metadata("test", &[asset], &MetadataFeatures::default(), None, None).unwrap();
         let v = parse_metadata(&json);
         let styles: Vec<&str> = v["styles"]
             .as_array()
@@ -705,7 +815,8 @@ mod tests {
     #[test]
     fn metadata_non_js_css_asset_not_added() {
         let asset = make_asset("images/logo.png");
-        let json = format_metadata("test", &[asset], &MetadataFeatures::default(), None).unwrap();
+        let json =
+            format_metadata("test", &[asset], &MetadataFeatures::default(), None, None).unwrap();
         let v = parse_metadata(&json);
         let scripts: Vec<&str> = v["scripts"]
             .as_array()

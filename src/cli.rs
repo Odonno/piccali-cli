@@ -144,6 +144,21 @@ pub struct Cli {
     #[arg(long)]
     pub disable_branding: bool,
 
+    /// Path to a test report (Vitest JSON reporter, Jest-compatible) to show in the viewer's
+    /// "Test report" section, next to the features it ran. Only supported with --format html
+    /// or the built-in HTTP server.
+    #[arg(long, value_name = "PATH")]
+    pub test_report: Option<std::path::PathBuf>,
+
+    /// Label of the test run shown in the viewer's sidebar (e.g. "#2381"). Requires --test-report.
+    #[arg(long, value_name = "ID", requires = "test_report")]
+    pub test_report_run_id: Option<String>,
+
+    /// Environment of the test run shown on the report overview (e.g. "vitest 3.2.4 · node 22").
+    /// Requires --test-report.
+    #[arg(long, value_name = "TEXT", requires = "test_report")]
+    pub test_report_env: Option<String>,
+
     /// Subcommand to run. When omitted, the default behavior (generate documentation) applies.
     #[command(subcommand)]
     pub command: Option<Command>,
