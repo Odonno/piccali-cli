@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/sidebar";
 import {
 	buildFolderUrl,
+	type FeatureBaseUrl,
 	folderKey,
 	folderTotalScenarioCount,
 } from "@/functions/feature";
@@ -37,6 +38,8 @@ type FolderTreeProps = {
 	rootFolders: FolderNode[];
 	folderPath: number[];
 	depth?: number;
+	/** URL space of the folder and feature links: the documentation, or the test report's copy of the tree. */
+	base?: FeatureBaseUrl;
 };
 
 /** The sidebar's folder rows: one collapsible per folder, nesting sub-folders and feature rows. */
@@ -60,7 +63,7 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 				const key = createMemo(() => folderKey(currentPath()));
 				const isOpen = createMemo(() => openKeys()[key()] ?? false);
 				const folderUrl = createMemo(() =>
-					buildFolderUrl(props.rootFolders, currentPath()),
+					buildFolderUrl(props.rootFolders, currentPath(), props.base),
 				);
 				const isActive = createMemo(() => location() === folderUrl());
 				// The folder holding the active page keeps an amber icon, open or closed.
@@ -124,6 +127,7 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 										rootFolders={props.rootFolders}
 										folderPath={currentPath()}
 										depth={(props.depth ?? 0) + 1}
+										base={props.base}
 									/>
 								</Show>
 
@@ -136,6 +140,7 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 											folderPath={currentPath()}
 											featureIndex={featureIdx()}
 											itemKey={`${key()}.f${featureIdx()}`}
+											base={props.base}
 										/>
 									)}
 								</For>

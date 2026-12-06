@@ -2,10 +2,27 @@ import type { JSX, ParentProps } from "solid-js";
 import { Show } from "solid-js";
 
 export const StatCard = (
-	props: ParentProps<{ icon: JSX.Element; value: number; label: string }>,
+	props: ParentProps<{
+		icon: JSX.Element;
+		/** A count, or a pre-formatted value such as a duration ("14.2s"). */
+		value: number | string;
+		label: string;
+		/** Icon tint; defaults to primary. Report cards pass their status color. */
+		color?: string;
+	}>,
 ) => (
 	<div class="flex flex-col gap-4 rounded-xl border bg-card p-5.5">
-		<div class="flex size-8.5 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+		<div
+			class="flex size-8.5 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"
+			style={
+				props.color
+					? {
+							color: props.color,
+							"background-color": `color-mix(in srgb, ${props.color} 12%, transparent)`,
+						}
+					: undefined
+			}
+		>
 			{props.icon}
 		</div>
 		<div class="min-w-0">

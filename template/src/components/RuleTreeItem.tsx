@@ -9,7 +9,7 @@ import {
 	SidebarMenuSubLink,
 } from "@/components/folderTreeRow";
 import { SidebarMenuSubItem } from "@/components/ui/sidebar";
-import { buildRuleUrl } from "@/functions/feature";
+import { buildRuleUrl, type FeatureBaseUrl } from "@/functions/feature";
 import { cn } from "@/lib/utils";
 import type { Feature, FolderNode, Rule } from "@/schemas/data";
 import type { FeaturePath } from "@/types/navigation";
@@ -22,6 +22,8 @@ type RuleTreeItemProps = {
 	featurePath: FeaturePath;
 	/** Root-level folders — used for URL building (paths are absolute from root). */
 	rootFolders: FolderNode[];
+	/** URL space of the rule link (report pages link into their own copy of the tree). */
+	base?: FeatureBaseUrl;
 };
 
 /** A rule row under its feature. */
@@ -34,6 +36,7 @@ export const RuleTreeItem: Component<RuleTreeItemProps> = (props) => {
 			props.featurePath,
 			props.feature,
 			props.rule,
+			props.base,
 		),
 	);
 	const ruleIsActive = createMemo(() => location() === ruleUrl());

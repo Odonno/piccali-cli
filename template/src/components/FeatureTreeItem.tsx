@@ -1,8 +1,9 @@
 import { useRouterState } from "@tanstack/solid-router";
-import { useAtom } from "@tanstack/solid-store";
+import { useAtom, useSelector } from "@tanstack/solid-store";
 import { ChevronRight, FileText } from "lucide-solid";
 import { type Component, createMemo, For, Show } from "solid-js";
 import { sidebarOpenKeysAtom } from "@/atoms/sidebar";
+import { reportJoinAtom } from "@/atoms/state";
 import { FeatureTooltipContent } from "@/components/FeatureTooltipContent";
 import {
 	CHEVRON_CLASS,
@@ -26,9 +27,13 @@ import {
 } from "@/components/ui/tooltip";
 import {
 	buildFeatureUrl,
+	type FeatureBaseUrl,
 	featureLabel,
 	featureScenarioCount,
+	isSameFeaturePath,
 } from "@/functions/feature";
+import { featureScore } from "@/functions/report";
+import { STATUS_COLOR } from "@/constants/report";
 import { cn } from "@/lib/utils";
 import type { Feature, FolderNode } from "@/schemas/data";
 import type { FeaturePath } from "@/types/navigation";
@@ -42,6 +47,8 @@ type FeatureTreeItemProps = {
 	featureIndex: number;
 	/** Open-key of this row in the sidebar's open-keys: `${folderKey}.f${featureIndex}`. */
 	itemKey: string;
+	/** URL space of the feature link; the report pages use their own copy of the tree. */
+	base?: FeatureBaseUrl;
 };
 
 /**
@@ -51,13 +58,14 @@ type FeatureTreeItemProps = {
 export const FeatureTreeItem: Component<FeatureTreeItemProps> = (props) => {
 	const [openKeys, setOpenKeys] = useAtom(sidebarOpenKeysAtom);
 	const location = useRouterState({ select: (s) => s.location.pathname });
+	const reportJoin = useSelector(reportJoinAtom);
 
 	const featurePath = createMemo<FeaturePath>(() => ({
 		folderPath: props.folderPath,
 		featureIndex: props.featureIndex,
 	}));
 	const featureUrl = createMemo(() =>
-		buildFeatureUrl(props.rootFolders, featurePath()),
+		buildFeatureUrl(props.rootFolders, featurePath(), props.base),
 	);
 	const hasRules = (props.feature.rules?.length ?? 0) > 0;
 	const featureCount = featureScenarioCount(props.feature);
@@ -69,9 +77,32 @@ export const FeatureTreeItem: Component<FeatureTreeItemProps> = (props) => {
 	);
 	const isFeatureOpen = createMemo(() => openKeys()[props.itemKey] ?? false);
 	const highlighted = () => isFeatureOpen() || featureIsActive();
+	// In report mode the row shows the feature's `passed/total` and a status dot instead of its scenario count.
+	const reportFeature = createMemo(
+		() =>
+			props.base === "/report/features" &&
+			reportJoin().find(
+				(j) => j.path && isSameFeaturePath(j.path, featurePath()),
+			)?.report,
+	);
 	const countSpan = (
-		<Show when={featureCount > 0}>
-			<span class={countClass(highlighted())}>{featureCount}</span>
+		<Show
+			when={reportFeature()}
+			fallback={
+				<Show when={featureCount > 0}>
+					<span class={countClass(highlighted())}>{featureCount}</span>
+				</Show>
+			}
+		>
+			{(f) => (
+				<>
+					<span class={countClass(highlighted())}>{featureScore(f())}</span>
+					<span
+						class="size-1.5 shrink-0 rounded-full group-data-[collapsible=icon]:hidden"
+						style={{ "background-color": STATUS_COLOR[f().status].text }}
+					/>
+				</>
+			)}
 		</Show>
 	);
 

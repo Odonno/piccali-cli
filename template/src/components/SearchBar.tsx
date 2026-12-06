@@ -1,5 +1,5 @@
 import { createHotkey } from "@tanstack/solid-hotkeys";
-import { useNavigate } from "@tanstack/solid-router";
+import { useNavigate, useRouterState } from "@tanstack/solid-router";
 import { useAtom, useSelector } from "@tanstack/solid-store";
 import { Search, X } from "lucide-solid";
 import {
@@ -35,6 +35,10 @@ export const SearchBar: Component = () => {
 	const folders = useSelector(foldersAtom);
 
 	const navigate = useNavigate();
+	// In report mode, search lands on the report's copy of the feature pages.
+	const location = useRouterState({ select: (s) => s.location.pathname });
+	const base = () =>
+		location().startsWith("/report") ? "/report/features" : "/features";
 
 	let inputRef: HTMLInputElement | undefined;
 	let containerRef: HTMLDivElement | undefined;
@@ -78,13 +82,13 @@ export const SearchBar: Component = () => {
 			const rule = feature.rules?.[selection.ruleIndex];
 			if (rule) {
 				navigate({
-					to: buildRuleUrl(folders(), selection.path, feature, rule),
+					to: buildRuleUrl(folders(), selection.path, feature, rule, base()),
 				});
 				return;
 			}
 		}
 
-		navigate({ to: buildFeatureUrl(folders(), selection.path) });
+		navigate({ to: buildFeatureUrl(folders(), selection.path, base()) });
 	};
 
 	const handleSelect = (result: SearchResult) => {

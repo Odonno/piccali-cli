@@ -1,11 +1,13 @@
 import { createAsyncAtom, createAtom } from "@tanstack/store";
 import * as v from "valibot";
 import { isScenarioOutline } from "@/functions/scenario";
-import { loadJson } from "@/functions/loadJson";
 import { collectFeatures, collectScenarios } from "@/functions/state";
 import { collectUniqueSteps } from "@/functions/steps";
+import { loadJson } from "@/functions/loadJson";
+import { joinReportFeatures } from "@/functions/report";
 import { DataSchema, type PiccaliData } from "@/schemas/data";
 import { MetadataSchema, type PiccaliMetadata } from "@/schemas/metadata";
+import { ReportSchema, type Report } from "@/schemas/report";
 
 const dataAsyncAtom = createAsyncAtom(async () => {
 	const data = await loadJson("piccali-data", "./data.json");
@@ -19,9 +21,19 @@ const metadataAsyncAtom = createAsyncAtom(async () => {
 	return v.parse(MetadataSchema, data) as PiccaliMetadata;
 });
 
-/** Error of a failed data/metadata fetch, or null while loading / once loaded. */
+// Always fetched: a loader cannot wait on `metadataAsyncAtom`, so `metadata.testReport`
+// alone decides whether the UI shows anything. A 404 (no report) is `null`, not an error.
+const reportAsyncAtom = createAsyncAtom(async () => {
+	const data = await loadJson("piccali-report", "./report.json", {
+		optional: true,
+	});
+
+	return data === null ? null : (v.parse(ReportSchema, data) as Report);
+});
+
+/** Error of a failed data/metadata/report fetch, or null while loading / once loaded. */
 export const loadErrorAtom = createAtom<Error | null>(() => {
-	for (const asyncAtom of [dataAsyncAtom, metadataAsyncAtom]) {
+	for (const asyncAtom of [dataAsyncAtom, metadataAsyncAtom, reportAsyncAtom]) {
 		const snapshot = asyncAtom.get();
 		if (snapshot.status === "error") {
 			return snapshot.error as Error;
@@ -39,6 +51,21 @@ export const metadataAtom = createAtom<PiccaliMetadata | null>(() => {
 	const snapshot = metadataAsyncAtom.get();
 	return snapshot.status === "done" ? snapshot.data : null;
 });
+
+/** The imported test report, or null while loading / when the project has none. */
+export const reportAtom = createAtom<Report | null>(() => {
+	const snapshot = reportAsyncAtom.get();
+	return snapshot.status === "done" ? snapshot.data : null;
+});
+
+export const reportFeaturesAtom = createAtom(
+	() => reportAtom.get()?.features ?? [],
+);
+
+/** Report features joined onto the folder tree; `path` is undefined when no data.json feature has that name. */
+export const reportJoinAtom = createAtom(() =>
+	joinReportFeatures(foldersAtom.get(), reportFeaturesAtom.get()),
+);
 
 export const isLoadingAtom = createAtom(() => {
 	return dataAtom.get() === null || metadataAtom.get() === null;

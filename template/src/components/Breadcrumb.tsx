@@ -14,12 +14,14 @@ const CrumbLink = createLink(BreadcrumbLink);
 
 type BreadcrumbProps = {
 	items: Crumb[];
+	/** Linked root crumb before `items`; the test report pages point it at their own overview. */
+	root?: Crumb;
 };
 
-/** Page breadcrumbs: a linked `Overview` root, then `items`; the one without an `href` is the current page. */
+/** Page breadcrumbs: a linked root (default `Overview`), then `items`; the one without an `href` is the current page. */
 export const Breadcrumb: Component<BreadcrumbProps> = (props) => {
 	const crumbs = createMemo(() => [
-		{ label: "Overview", href: "/" },
+		props.root ?? { label: "Overview", href: "/" },
 		...props.items,
 	]);
 

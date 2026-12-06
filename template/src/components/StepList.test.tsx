@@ -4,7 +4,7 @@ import type { JSX } from "solid-js";
 import { v4 as uuidv4 } from "uuid";
 import { describe, expect, test } from "vitest";
 import type { Step, StepType } from "@/schemas/data";
-import { StepList } from "./StepList";
+import { StepList, type StepStatus } from "./StepList";
 
 const makeStep = (
 	keyword: string,
@@ -85,6 +85,62 @@ describe("StepList keyword coloring", () => {
 			<StepList steps={[makeStep("Étant donné ", "Given", "un contrat")]} />
 		));
 		expect(markup).toContain(">Étant donné</span>");
+	});
+});
+
+describe("StepList report overlay", () => {
+	const steps = [
+		makeStep("Given ", "Given", "a contract"),
+		makeStep("When ", "When", "I search"),
+		makeStep("Then ", "Then", "it fails"),
+	];
+
+	test("without statuses the markup is identical to before (two grid columns, no icons)", () => {
+		const markup = renderToStaticMarkup(() => <StepList steps={steps} />);
+		expect(markup).toContain("grid-cols-[max-content_1fr]");
+		expect(markup).not.toContain("grid-cols-[max-content_max-content_1fr]");
+		expect(markup).not.toContain("<svg");
+	});
+
+	test("with statuses, one icon per reported step and the error panel under the failed one", () => {
+		const statuses = new Map<number, StepStatus>([
+			[0, { status: "passed" }],
+			[1, { status: "passed" }],
+			[2, { status: "failed", error: { message: "AssertionError: nope" } }],
+		]);
+		const { container } = render(() => (
+			<StepList steps={steps} statuses={statuses} />
+		));
+		expect(container.querySelectorAll("svg").length).toBe(3);
+		// One error panel: type chip + message, right under the failed step row.
+		const message = container.querySelector("p.whitespace-pre-wrap");
+		expect(message?.textContent).toContain("AssertionError: nope");
+		const panel = message?.parentElement;
+		expect(panel?.textContent).toContain("ASSERTION ERROR");
+		expect(panel?.previousElementSibling?.textContent).toContain("it fails");
+	});
+
+	test("not-run steps get the dashed icon and dimmed text", () => {
+		const { container } = render(() => (
+			<StepList
+				steps={steps}
+				statuses={new Map([[0, { status: "failed" }]])}
+				notRun={new Set([1, 2])}
+			/>
+		));
+		expect(container.querySelectorAll("svg.lucide-circle-dashed").length).toBe(
+			2,
+		);
+		expect(
+			container.querySelectorAll("[class~='text-muted-foreground/60']").length,
+		).toBe(2);
+	});
+
+	test("texts override the data.json text for a step", () => {
+		const { container } = render(() => (
+			<StepList steps={steps} texts={new Map([[1, 'I search "vin"']])} />
+		));
+		expect(container.textContent).toContain('I search "vin"');
 	});
 });
 

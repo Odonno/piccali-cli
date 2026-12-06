@@ -134,6 +134,9 @@ export const resolveFeature = (
 	return leaf?.features?.[featureIndex];
 };
 
+/** URL space feature pages live under: the documentation, or the test report's copy of the same tree. */
+export type FeatureBaseUrl = "/features" | "/report/features";
+
 /**
  * Build the URL path for a folder page.
  * Format: /features/<folder-slug>/.../<folder-slug>
@@ -141,6 +144,7 @@ export const resolveFeature = (
 export const buildFolderUrl = (
 	folders: FolderNode[],
 	folderPath: number[],
+	base: FeatureBaseUrl = "/features",
 ): string => {
 	const segments: string[] = [];
 	let nodes = folders;
@@ -150,7 +154,7 @@ export const buildFolderUrl = (
 		segments.push(folderUrlSlug(nodes, folder));
 		nodes = folder.folders ?? [];
 	}
-	return `/features/${segments.join("/")}`;
+	return `${base}/${segments.join("/")}`;
 };
 
 /**
@@ -160,13 +164,14 @@ export const buildFolderUrl = (
 export const buildFeatureUrl = (
 	folders: FolderNode[],
 	path: FeaturePath,
+	base: FeatureBaseUrl = "/features",
 ): string => {
 	const features = folderAtPath(folders, path.folderPath)?.features ?? [];
 	const feature = features[path.featureIndex];
 	const featureSlug = feature
 		? urlSlugOf(features, feature, featureLabel, (f) => f.id)
 		: "";
-	return `${buildFolderUrl(folders, path.folderPath)}/${featureSlug}`;
+	return `${buildFolderUrl(folders, path.folderPath, base)}/${featureSlug}`;
 };
 
 /**
@@ -178,6 +183,7 @@ export const buildRuleUrl = (
 	path: FeaturePath,
 	feature: Feature,
 	rule: Rule,
+	base: FeatureBaseUrl = "/features",
 ): string => {
 	const rules = feature.rules ?? [];
 	const ruleSlug = urlSlugOf(
@@ -186,7 +192,7 @@ export const buildRuleUrl = (
 		(r) => r.name || r.keyword,
 		(r) => r.id,
 	);
-	return `${buildFeatureUrl(folders, path)}/rules/${ruleSlug}`;
+	return `${buildFeatureUrl(folders, path, base)}/rules/${ruleSlug}`;
 };
 
 /** One breadcrumb entry; no `href` marks the current page. */
@@ -200,13 +206,24 @@ export const buildCrumbs = (
 	folders: FolderNode[],
 	ancestorPath: number[],
 	...trail: Crumb[]
+): Crumb[] => buildCrumbsIn("/features", folders, ancestorPath, trail);
+
+/** `buildCrumbs` under another URL space (the report pages link the folder crumbs to `/report/features/…`). */
+export const buildCrumbsIn = (
+	base: FeatureBaseUrl,
+	folders: FolderNode[],
+	ancestorPath: number[],
+	trail: Crumb[] = [],
 ): Crumb[] => {
 	const crumbs: Crumb[] = [];
 	for (let depth = 0; depth < ancestorPath.length; depth++) {
 		const path = ancestorPath.slice(0, depth + 1);
 		const folder = folderAtPath(folders, path);
 		if (!folder) break;
-		crumbs.push({ label: folder.name, href: buildFolderUrl(folders, path) });
+		crumbs.push({
+			label: folder.name,
+			href: buildFolderUrl(folders, path, base),
+		});
 	}
 	return [...crumbs, ...trail];
 };

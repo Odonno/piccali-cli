@@ -1,11 +1,12 @@
 import { useRouterState } from "@tanstack/solid-router";
 import { useAtom, useSelector } from "@tanstack/solid-store";
-import { BookMarked, Clapperboard, FlaskConical } from "lucide-solid";
+import { BookMarked, FlaskConical } from "lucide-solid";
 import { type Component, createEffect, createMemo, Show } from "solid-js";
 import { SiGithub } from "solid-icons/si";
 import { sidebarOpenKeysAtom } from "@/atoms/sidebar";
-import { foldersAtom, metadataAtom } from "@/atoms/state";
+import { foldersAtom, metadataAtom, reportAtom } from "@/atoms/state";
 import { FolderTree } from "@/components/FolderTree";
+import { SidebarMenuSubLink } from "@/components/folderTreeRow";
 import {
 	Sidebar,
 	SidebarContent,
@@ -14,34 +15,45 @@ import {
 	SidebarGroupContent,
 	SidebarHeader,
 	SidebarMenu,
-	SidebarMenuButton,
 	SidebarMenuItem,
 	SidebarSeparator,
 } from "@/components/ui/sidebar";
 import { SidebarResizer } from "@/components/SidebarResizer";
 import { countFeaturesInFolders } from "@/functions/feature";
+import { plural } from "@/functions/report";
 import { openKeysForLocation } from "@/functions/sidebar";
-
-// shortcut: no report data source yet, flip once the CLI emits runs.
-const SHOW_REPORT_NAV = false;
 
 const REPOSITORY_URL = "https://github.com/Odonno/piccali-cli";
 
 export const AppSidebar: Component = () => {
 	const folders = useSelector(foldersAtom);
 	const metadata = useSelector(metadataAtom);
+	const report = useSelector(reportAtom);
 	const totalFeatures = createMemo(() => countFeaturesInFolders(folders()));
 	const [openKeys, setOpenKeys] = useAtom(sidebarOpenKeysAtom);
 	const location = useRouterState({ select: (s) => s.location.pathname });
+	const inReport = () => location().startsWith("/report");
 
 	// Reveal the active row's ancestors on navigation; open-only, manual toggles stay.
+	// Report pages share the feature tree's open keys, so their `/report` prefix is stripped.
 	createEffect(() => {
-		const keys = openKeysForLocation(folders(), location());
+		const keys = openKeysForLocation(
+			folders(),
+			location().replace(/^\/report(?=\/)/, ""),
+		);
 		if (keys.every((key) => openKeys()[key])) return;
 		setOpenKeys({
 			...openKeys(),
 			...Object.fromEntries(keys.map((key) => [key, true])),
 		});
+	});
+
+	// The run id when the CLI was given one; otherwise the failure count, useful at a glance.
+	const reportMeta = createMemo(() => {
+		const runId = metadata()?.testReport?.runId ?? report()?.runId;
+		if (runId) return runId;
+		const failed = report()?.totals.failed ?? 0;
+		return failed > 0 ? `${failed} ${plural(failed, "failure")}` : undefined;
 	});
 
 	return (
@@ -51,8 +63,10 @@ export const AppSidebar: Component = () => {
 			<SidebarHeader class="gap-1 px-0 pt-5 pb-4 group-data-[collapsible=icon]:px-2">
 				<SidebarMenu>
 					<SidebarMenuItem>
-						<SidebarMenuButton
-							class="pointer-events-none border bg-card h-auto py-1.75 pl-5 pr-3 leading-tight"
+						<SidebarMenuSubLink
+							to="/"
+							isActive={!inReport()}
+							class="border border-transparent h-auto py-1.75 pl-5 pr-3 leading-tight data-[active=true]:border-border data-[active=true]:bg-card"
 							tooltip="Features"
 						>
 							<BookMarked class="text-primary" />
@@ -60,26 +74,29 @@ export const AppSidebar: Component = () => {
 							<span class="ml-auto shrink-0 font-mono text-[11px] text-muted-foreground group-data-[collapsible=icon]:hidden">
 								{totalFeatures()} file{totalFeatures() !== 1 ? "s" : ""}
 							</span>
-						</SidebarMenuButton>
+						</SidebarMenuSubLink>
 					</SidebarMenuItem>
-					<Show when={SHOW_REPORT_NAV}>
+					{/* `metadata.testReport` is the one signal that the project has a report. */}
+					<Show when={metadata()?.testReport}>
 						<SidebarMenuItem>
-							<SidebarMenuButton
-								class="text-muted-foreground h-auto py-1.75 pl-5 pr-3 leading-tight"
+							<SidebarMenuSubLink
+								to="/report"
+								isActive={inReport()}
+								class="border border-transparent h-auto py-1.75 pl-5 pr-3 leading-tight data-[active=true]:border-border data-[active=true]:bg-card data-[active=true]:text-sidebar-accent-foreground"
 								tooltip="Test Report"
 							>
-								<FlaskConical />
-								<span class="truncate text-[13px]">Test Report</span>
-							</SidebarMenuButton>
-						</SidebarMenuItem>
-						<SidebarMenuItem>
-							<SidebarMenuButton
-								class="text-muted-foreground h-auto py-1.75 pl-5 pr-3 leading-tight"
-								tooltip="E2E Report"
-							>
-								<Clapperboard />
-								<span class="truncate text-[13px]">E2E Report</span>
-							</SidebarMenuButton>
+								<FlaskConical class="data-[active=true]:text-type-number" />
+								<span class="truncate text-[13px] font-semibold">
+									Test Report
+								</span>
+								<Show when={reportMeta()}>
+									{(meta) => (
+										<span class="ml-auto shrink-0 font-mono text-[11px] text-muted-foreground group-data-[collapsible=icon]:hidden">
+											{meta()}
+										</span>
+									)}
+								</Show>
+							</SidebarMenuSubLink>
 						</SidebarMenuItem>
 					</Show>
 				</SidebarMenu>
@@ -95,6 +112,7 @@ export const AppSidebar: Component = () => {
 								folders={folders()}
 								rootFolders={folders()}
 								folderPath={[]}
+								base={inReport() ? "/report/features" : "/features"}
 							/>
 						</SidebarMenu>
 					</SidebarGroupContent>
