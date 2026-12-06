@@ -318,6 +318,8 @@ fn markdown_single_file_all_features_concatenated() {
             "markdown",
             "--output",
             output_file.to_str().unwrap(),
+            "--input",
+            "features/**/*.feature",
             "--title",
             "All Features",
         ])
