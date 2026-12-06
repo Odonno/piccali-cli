@@ -16,6 +16,8 @@
 
 **piccali-cli** turns your Gherkin `.feature` files into living documentation — either as a static JSON/HTML artifact or as a locally-served interactive viewer you can open in any browser.
 
+**Live demo here** — <https://piccali-cli.vercel.app/>
+
 ---
 
 ## Features
