@@ -53,6 +53,8 @@ piccali-cli/
 - Build debug: `cargo build`
 - Build release: `cargo build --release`
 - Run CLI (dry-run JSON): `cargo run -- --format json --dry-run`
+- Run viewer (HTTP server; `-p` port, default 3000): `cargo run -- -p 3941` — serves the frontend embedded at build time, so run `bun run turbo build` in `template/` first when template changed
+- Run viewer with the "Test report" section populated: `cargo run -- --test-report ./examples/vitest/reports/vitest.json` (see `examples/vitest` for how that report is produced)
 - Run all tests: `cargo test`
 - Run tests with captured output shown: `cargo test -- --nocapture`
 - Lint: `cargo clippy`
@@ -88,6 +90,11 @@ Snapshots stored in `tests/snapshots/`. Commit updated `.snap` files when behavi
 - Format fix: `bun run format:fix`
 - Test once: `bun run test`
 - Test watch: `bun run test:watch`
+
+### UI check loop (browser verification)
+
+- Frontend-only: from root `bun scripts/generate-data.ts` (writes `template/public/data.json` + `metadata.json`), then from `template/`: `bun run build:spa && bun x vite preview --port 3942 --strictPort`. For the full app use the viewer command under Rust instead.
+- Browser automation: Playwright is installed via mise (`mise prefix playwright`); drive it with a small `.cjs` script: `NODE_PATH=$(mise prefix playwright)/node_modules node script.cjs`.
 
 ### Example: Vitest test report (run from `examples/vitest`)
 
