@@ -26,6 +26,10 @@ struct ServerState {
     version: Option<String>,
     /// Normalized test report served at `/report.json` and marked in `metadata.json`; `None` serves 404.
     test_report: Option<format::TestReport>,
+    /// Normalized E2E report served at `/e2e-report.json` and marked in `metadata.json`; `None` serves 404.
+    e2e_report: Option<format::E2eReport>,
+    /// Map from `/e2e-report/{output_name}` → source path of a file-backed attachment on disk.
+    e2e_attachments: HashMap<String, PathBuf>,
     /// Map from `/images/{output_name}` → absolute source path on disk.
     /// Used to serve local images referenced in feature descriptions.
     images: HashMap<String, PathBuf>,
@@ -53,6 +57,7 @@ impl ServerState {
                     &self.features,
                     self.version.as_deref(),
                     self.test_report.as_ref().map(format::TestReport::meta),
+                    self.e2e_report.as_ref().map(format::E2eReport::meta),
                 )
                 .map_err(|e| e.to_string())
             })
@@ -66,6 +71,13 @@ impl ServerState {
             .as_ref()
             .map(|report| serde_json::to_string_pretty(report).map_err(|e| e.to_string()))
     }
+
+    /// `/e2e-report.json`, or `None` when no E2E report was imported.
+    fn get_e2e_report_json(&self) -> Option<std::result::Result<String, String>> {
+        self.e2e_report
+            .as_ref()
+            .map(|report| serde_json::to_string_pretty(report).map_err(|e| e.to_string()))
+    }
 }
 
 /// What the built-in HTTP server writes into `metadata.json` (and `report.json`).
@@ -75,6 +87,9 @@ pub struct ServerOptions {
     pub version: Option<String>,
     /// Normalized report imported with `--test-report`; `None` serves 404 at `/report.json`.
     pub test_report: Option<format::TestReport>,
+    /// Normalized E2E report imported with `--e2e-report`; `None` serves 404 at `/e2e-report.json`.
+    /// Its file-backed attachments are served at `/e2e-report/{output_name}` from their source paths.
+    pub e2e_report: Option<format::E2eReport>,
 }
 
 /// Start a local HTTP server on `port`, serving the embedded frontend and the
@@ -87,8 +102,10 @@ pub struct ServerOptions {
 /// `--assets`. They are served at `/{rel_path}` before the SPA fallback.
 ///
 /// `options` carries what goes into `metadata.json`: feature flags, the CLI version (`None`
-/// hides the viewer's branding) and the normalized report imported with `--test-report`
-/// (served at `/report.json`; its presence in `metadata.json` shows the Test report section).
+/// hides the viewer's branding), the normalized report imported with `--test-report`
+/// (served at `/report.json`; its presence in `metadata.json` shows the Test report section) and
+/// the E2E report imported with `--e2e-report` (served at `/e2e-report.json`, its file-backed
+/// attachments at `/e2e-report/{name}`; `metadata.e2eReport` shows the E2E report section).
 ///
 /// Requests are handled concurrently — each incoming request is dispatched to a
 /// new thread so that parallel browser requests (assets + data) never block each
@@ -131,7 +148,14 @@ pub fn serve(
         title,
         features: options.features,
         version: options.version,
+        e2e_attachments: options
+            .e2e_report
+            .iter()
+            .flat_map(|r| r.report.attachments.iter())
+            .map(|a| (a.output_name.clone(), a.src_path.clone()))
+            .collect(),
         test_report: options.test_report,
+        e2e_report: options.e2e_report,
         images,
         assets,
         asset_refs,
@@ -168,6 +192,31 @@ fn handle_request(request: tiny_http::Request, state: &ServerState) {
             Some(Ok(json)) => (json.into_bytes(), "application/json", 200),
             Some(Err(e)) => (e.into_bytes(), "text/plain", 500),
             None => (b"No test report".to_vec(), "text/plain", 404),
+        }
+    } else if path == "/e2e-report.json" {
+        match state.get_e2e_report_json() {
+            Some(Ok(json)) => (json.into_bytes(), "application/json", 200),
+            Some(Err(e)) => (e.into_bytes(), "text/plain", 500),
+            None => (b"No e2e report".to_vec(), "text/plain", 404),
+        }
+    } else if let Some(name) = path.strip_prefix("/e2e-report/") {
+        // A file-backed Playwright attachment, read from where the report says it is.
+        match state.e2e_attachments.get(decode_url_path(name).as_ref()) {
+            Some(src_path) => match std::fs::read(src_path) {
+                Ok(bytes) => (
+                    bytes,
+                    mime_guess::from_path(name)
+                        .first_raw()
+                        .unwrap_or("application/octet-stream"),
+                    200,
+                ),
+                Err(e) => (
+                    format!("Failed to read attachment: {e}").into_bytes(),
+                    "text/plain",
+                    500,
+                ),
+            },
+            None => (b"Attachment not found".to_vec(), "text/plain", 404),
         }
     } else if let Some(image_name) = path.strip_prefix("/images/") {
         // Serve a local image from disk.

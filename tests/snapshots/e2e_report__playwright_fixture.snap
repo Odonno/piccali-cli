@@ -1,0 +1,510 @@
+---
+source: tests/e2e_report.rs
+expression: report
+---
+{
+  "features": [
+    {
+      "background": {
+        "status": "passed",
+        "steps": [
+          {
+            "index": 0,
+            "keyword": "Given",
+            "status": "passed",
+            "text": "the following dealer contracts:"
+          },
+          {
+            "index": 1,
+            "keyword": "And",
+            "status": "passed",
+            "text": "the company \"CENTRAL AUTO GROUP\" has \"233\" branches"
+          },
+          {
+            "index": 2,
+            "keyword": "And",
+            "status": "passed",
+            "text": "I am a user on the home page"
+          }
+        ]
+      },
+      "counts": {
+        "failed": 1,
+        "passed": 2,
+        "skipped": 0
+      },
+      "file": "SearchByDealer/Paging.feature",
+      "name": "Search results pagination",
+      "scenarios": [
+        {
+          "keyword": "Scenario",
+          "name": "10 items per page by default",
+          "runs": [
+            {
+              "attachments": [],
+              "durationMs": 250.0,
+              "project": "root",
+              "status": "passed",
+              "steps": [
+                {
+                  "durationMs": 92.0,
+                  "index": 0,
+                  "keyword": "When",
+                  "status": "passed",
+                  "text": "I search \"central\""
+                },
+                {
+                  "durationMs": 6.0,
+                  "index": 1,
+                  "keyword": "Then",
+                  "status": "passed",
+                  "text": "the results are displayed with \"10\" items per page"
+                },
+                {
+                  "durationMs": 6.0,
+                  "index": 2,
+                  "keyword": "And",
+                  "status": "passed",
+                  "text": "I see \"10\" rows in the results table"
+                }
+              ],
+              "title": "10 items per page by default"
+            }
+          ],
+          "status": "passed"
+        },
+        {
+          "keyword": "Scenario",
+          "name": "Go to the next page",
+          "runs": [
+            {
+              "attachments": [
+                {
+                  "contentType": "video/webm",
+                  "name": "video",
+                  "url": "/e2e-report/Search-results-pagination_Go-to-the-next-page_video.webm"
+                },
+                {
+                  "contentType": "text/markdown",
+                  "name": "error-context",
+                  "url": "/e2e-report/Search-results-pagination_Go-to-the-next-page_error-context.markdown"
+                }
+              ],
+              "durationMs": 3326.0,
+              "project": "root",
+              "status": "failed",
+              "steps": [
+                {
+                  "durationMs": 58.0,
+                  "index": 0,
+                  "keyword": "When",
+                  "status": "passed",
+                  "text": "I search \"central\""
+                },
+                {
+                  "durationMs": 2.0,
+                  "index": 1,
+                  "keyword": "And",
+                  "status": "passed",
+                  "text": "I want to display \"5\" items per page"
+                },
+                {
+                  "durationMs": 28.0,
+                  "index": 2,
+                  "keyword": "And",
+                  "status": "passed",
+                  "text": "I go to the next page"
+                },
+                {
+                  "durationMs": 2.0,
+                  "index": 3,
+                  "keyword": "Then",
+                  "status": "passed",
+                  "text": "the results are displayed with \"5\" items per page"
+                },
+                {
+                  "durationMs": 3168.0,
+                  "error": {
+                    "expected": "5",
+                    "location": "examples/playwright/src/steps/paging.ts:41:11",
+                    "message": "expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('#results tbody tr')\nExpected: 5\nReceived: 0\n\nCall log:\n  - Expect \"toHaveCount\" locator('#results tbody tr') with timeout 5000ms\n  - waiting for locator('#results tbody tr')",
+                    "received": "0"
+                  },
+                  "index": 4,
+                  "keyword": "And",
+                  "status": "failed",
+                  "text": "I see \"5\" rows in the results table"
+                }
+              ],
+              "title": "Go to the next page"
+            }
+          ],
+          "status": "failed"
+        },
+        {
+          "keyword": "Scenario Outline",
+          "name": "I change the number of results to see <itemsPerPage> items per page",
+          "runs": [
+            {
+              "attachments": [
+                {
+                  "contentType": "image/png",
+                  "name": "screenshot",
+                  "url": "/e2e-report/Search-results-pagination_I-change-the-number-of-results-to-see-5-items-per-page_chromium_screenshot.png"
+                }
+              ],
+              "durationMs": 165.0,
+              "project": "chromium",
+              "status": "passed",
+              "steps": [
+                {
+                  "durationMs": 71.0,
+                  "index": 0,
+                  "keyword": "When",
+                  "status": "passed",
+                  "text": "I search \"central\""
+                },
+                {
+                  "durationMs": 4.0,
+                  "index": 1,
+                  "keyword": "And",
+                  "status": "passed",
+                  "text": "I want to display \"5\" items per page"
+                },
+                {
+                  "durationMs": 7.0,
+                  "index": 2,
+                  "keyword": "And",
+                  "status": "passed",
+                  "text": "I see \"5\" rows in the results table"
+                }
+              ],
+              "title": "I change the number of results to see 5 items per page"
+            },
+            {
+              "attachments": [
+                {
+                  "contentType": "image/png",
+                  "name": "screenshot",
+                  "url": "/e2e-report/Search-results-pagination_I-change-the-number-of-results-to-see-5-items-per-page_mobile_screenshot.png"
+                }
+              ],
+              "durationMs": 201.0,
+              "project": "mobile",
+              "status": "passed",
+              "steps": [
+                {
+                  "durationMs": 80.0,
+                  "index": 0,
+                  "keyword": "When",
+                  "status": "passed",
+                  "text": "I search \"central\""
+                },
+                {
+                  "durationMs": 5.0,
+                  "index": 1,
+                  "keyword": "And",
+                  "status": "passed",
+                  "text": "I want to display \"5\" items per page"
+                },
+                {
+                  "durationMs": 9.0,
+                  "index": 2,
+                  "keyword": "And",
+                  "status": "passed",
+                  "text": "I see \"5\" rows in the results table"
+                }
+              ],
+              "title": "I change the number of results to see 5 items per page"
+            },
+            {
+              "attachments": [],
+              "durationMs": 132.0,
+              "project": "chromium",
+              "status": "passed",
+              "steps": [
+                {
+                  "durationMs": 53.0,
+                  "index": 0,
+                  "keyword": "When",
+                  "status": "passed",
+                  "text": "I search \"central\""
+                },
+                {
+                  "durationMs": 3.0,
+                  "index": 1,
+                  "keyword": "And",
+                  "status": "passed",
+                  "text": "I want to display \"25\" items per page"
+                },
+                {
+                  "durationMs": 3.0,
+                  "index": 2,
+                  "keyword": "And",
+                  "status": "passed",
+                  "text": "I see \"25\" rows in the results table"
+                }
+              ],
+              "title": "I change the number of results to see 25 items per page"
+            }
+          ],
+          "status": "passed"
+        }
+      ],
+      "status": "failed"
+    },
+    {
+      "counts": {
+        "failed": 0,
+        "passed": 0,
+        "skipped": 1
+      },
+      "file": "SearchByDealer/Sort.feature",
+      "name": "Search results sorting",
+      "scenarios": [
+        {
+          "keyword": "Scenario",
+          "name": "Default sort",
+          "rule": "Default sort is by relevance.",
+          "runs": [
+            {
+              "attachments": [],
+              "durationMs": 0.0,
+              "project": "root",
+              "status": "skipped",
+              "steps": [],
+              "title": "Default sort"
+            }
+          ],
+          "status": "skipped"
+        }
+      ],
+      "status": "skipped"
+    },
+    {
+      "background": {
+        "status": "failed",
+        "steps": [
+          {
+            "index": 0,
+            "keyword": "Given",
+            "status": "failed",
+            "text": "the following dealer contracts:"
+          },
+          {
+            "index": 1,
+            "keyword": "And",
+            "status": "failed",
+            "text": "the company \"CENTRAL AUTO GROUP\" has the following branches:"
+          },
+          {
+            "index": 2,
+            "keyword": "And",
+            "status": "failed",
+            "text": "the company \"RAINBOW MOTORS INC\" has the following branches:"
+          }
+        ]
+      },
+      "counts": {
+        "failed": 1,
+        "passed": 1,
+        "skipped": 0
+      },
+      "file": "SearchByDealer/Reset.feature",
+      "name": "Search reset",
+      "scenarios": [
+        {
+          "keyword": "Scenario",
+          "name": "I search by dealer name then reset the search",
+          "runs": [
+            {
+              "attachments": [],
+              "durationMs": 274.0,
+              "project": "root",
+              "status": "passed",
+              "steps": [
+                {
+                  "durationMs": 19.0,
+                  "index": 0,
+                  "keyword": "Given",
+                  "status": "passed",
+                  "text": "I am a user on the home page"
+                },
+                {
+                  "durationMs": 89.0,
+                  "index": 1,
+                  "keyword": "And",
+                  "status": "passed",
+                  "text": "I search by dealer name \"CENTRAL AUTO GROUP\""
+                },
+                {
+                  "durationMs": 29.0,
+                  "index": 2,
+                  "keyword": "When",
+                  "status": "passed",
+                  "text": "I reset the search"
+                },
+                {
+                  "durationMs": 8.0,
+                  "index": 3,
+                  "keyword": "Then",
+                  "status": "passed",
+                  "text": "the dealer name field is empty"
+                },
+                {
+                  "durationMs": 4.0,
+                  "index": 4,
+                  "keyword": "And",
+                  "status": "passed",
+                  "text": "the results table is not visible"
+                }
+              ],
+              "title": "I search by dealer name then reset the search"
+            }
+          ],
+          "status": "passed"
+        },
+        {
+          "keyword": "Scenario",
+          "name": "I search by VIN then reset the search",
+          "runs": [
+            {
+              "attachments": [],
+              "durationMs": 63.0,
+              "error": {
+                "location": "examples/playwright/src/steps/dealers.ts:12:9",
+                "message": "Error: page.route: WebSocket error: connect ECONNREFUSED\n    at examples/playwright/src/steps/dealers.ts:12:9"
+              },
+              "project": "root",
+              "status": "failed",
+              "steps": [],
+              "title": "I search by VIN then reset the search"
+            }
+          ],
+          "status": "failed"
+        }
+      ],
+      "status": "failed"
+    },
+    {
+      "counts": {
+        "failed": 1,
+        "passed": 0,
+        "skipped": 1
+      },
+      "file": "SearchByDealer/Other.feature",
+      "name": "Page /other",
+      "scenarios": [
+        {
+          "keyword": "Scenario",
+          "name": "Other page",
+          "runs": [
+            {
+              "attachments": [],
+              "durationMs": 30000.0,
+              "error": {
+                "message": "Test timeout of 30000ms exceeded."
+              },
+              "project": "root",
+              "status": "failed",
+              "steps": [
+                {
+                  "durationMs": 127.0,
+                  "index": 0,
+                  "keyword": "When",
+                  "status": "passed",
+                  "text": "I search \"other\""
+                }
+              ],
+              "title": "Other page"
+            }
+          ],
+          "status": "failed"
+        },
+        {
+          "keyword": "Scenario",
+          "name": "Never ran",
+          "runs": [
+            {
+              "attachments": [],
+              "project": "root",
+              "status": "skipped",
+              "steps": [],
+              "title": "Never ran"
+            }
+          ],
+          "status": "skipped"
+        }
+      ],
+      "status": "failed"
+    },
+    {
+      "counts": {
+        "failed": 0,
+        "passed": 1,
+        "skipped": 0
+      },
+      "file": "features/DealerSearch.feature",
+      "name": "Dealer search attachments",
+      "scenarios": [
+        {
+          "keyword": "Scenario",
+          "name": "I take a picture of the results",
+          "runs": [
+            {
+              "attachments": [
+                {
+                  "contentType": "image/png",
+                  "name": "results",
+                  "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+                }
+              ],
+              "durationMs": 317.0,
+              "project": "example",
+              "status": "passed",
+              "steps": [
+                {
+                  "durationMs": 33.0,
+                  "index": 0,
+                  "keyword": "Given",
+                  "status": "passed",
+                  "text": "the company \"Apex Motors\" is in the directory"
+                },
+                {
+                  "durationMs": 90.0,
+                  "index": 1,
+                  "keyword": "When",
+                  "status": "passed",
+                  "text": "I search \"Apex\""
+                },
+                {
+                  "durationMs": 83.0,
+                  "index": 2,
+                  "keyword": "And",
+                  "status": "passed",
+                  "text": "I take a screenshot of the results"
+                },
+                {
+                  "durationMs": 6.0,
+                  "index": 3,
+                  "keyword": "Then",
+                  "status": "passed",
+                  "text": "I see \"1\" rows in the results table"
+                }
+              ],
+              "title": "I take a picture of the results"
+            }
+          ],
+          "status": "passed"
+        }
+      ],
+      "status": "passed"
+    }
+  ],
+  "startedAt": "2026-12-05T21:04:03.515Z",
+  "totals": {
+    "failed": 3,
+    "passed": 4,
+    "skipped": 2
+  }
+}

@@ -7,6 +7,7 @@ mod assets;
 mod check;
 mod cli;
 mod dialects;
+mod e2e_report;
 mod fix;
 mod fmt;
 mod format;
@@ -23,6 +24,25 @@ fn main() -> Result<()> {
     run()?;
 
     Ok(())
+}
+
+/// Loads a report given with `flag` (`--test-report`, `--e2e-report`): HTML output and the HTTP
+/// server only. `kind` names the report in error messages.
+fn load_report<T>(
+    flag: &str,
+    kind: &str,
+    path: &std::path::Path,
+    format: &Option<Format>,
+    parse: impl Fn(&str) -> Result<T>,
+) -> Result<T> {
+    match format {
+        Some(Format::Html) | None => {}
+        Some(Format::Json) => bail!("{flag} is not supported for the json formatter."),
+        Some(Format::Markdown) => bail!("{flag} is not supported for the markdown formatter."),
+    }
+    let json = std::fs::read_to_string(path)
+        .wrap_err_with(|| format!("Failed to read {kind} report {}", path.display()))?;
+    parse(&json).wrap_err_with(|| format!("Invalid {kind} report {}", path.display()))
 }
 
 fn run() -> Result<()> {
@@ -81,31 +101,35 @@ fn run() -> Result<()> {
     let folders = parser::build_folder_tree(entries);
     let document = models::Document { folders };
 
-    // --test-report is only supported for HTML output and the HTTP server
+    // --test-report and --e2e-report are only supported for HTML output and the HTTP server
     let test_report = cli
         .test_report
         .as_ref()
-        .map(|path| -> Result<format::TestReport> {
-            match &cli.format {
-                Some(Format::Html) | None => {}
-                Some(Format::Json) => {
-                    bail!("--test-report is not supported for the json formatter.")
-                }
-                Some(Format::Markdown) => {
-                    bail!("--test-report is not supported for the markdown formatter.")
-                }
-            }
-            let json = std::fs::read_to_string(path)
-                .wrap_err_with(|| format!("Failed to read test report {}", path.display()))?;
-            let report = report::parse_vitest_report(&json, &document)
-                .wrap_err_with(|| format!("Invalid test report {}", path.display()))?;
-            Ok(format::TestReport {
-                report,
-                run_id: cli.test_report_run_id.clone(),
-                env: cli.test_report_env.clone(),
+        .map(|path| {
+            load_report("--test-report", "test", path, &cli.format, |json| {
+                report::parse_vitest_report(json, &document).map(|report| format::TestReport {
+                    report,
+                    run_id: cli.test_report_run_id.clone(),
+                    env: cli.test_report_env.clone(),
+                })
             })
-        });
-    let test_report = test_report.transpose()?;
+        })
+        .transpose()?;
+    let e2e_report = cli
+        .e2e_report
+        .as_ref()
+        .map(|path| {
+            load_report("--e2e-report", "e2e", path, &cli.format, |json| {
+                e2e_report::parse_playwright_report(json, &document).map(|report| {
+                    format::E2eReport {
+                        report,
+                        run_id: cli.e2e_report_run_id.clone(),
+                        env: cli.e2e_report_env.clone(),
+                    }
+                })
+            })
+        })
+        .transpose()?;
 
     let default_title = "Cucumber docs";
     let title = cli.title.as_deref().unwrap_or(default_title);
@@ -130,6 +154,7 @@ fn run() -> Result<()> {
                     features,
                     version: version.map(str::to_string),
                     test_report,
+                    e2e_report,
                 },
             )?;
         }
@@ -145,6 +170,7 @@ fn run() -> Result<()> {
                 features: &features,
                 version,
                 test_report: test_report.as_ref(),
+                e2e_report: e2e_report.as_ref(),
             };
             if cli.self_contained {
                 format::format_html_self_contained(

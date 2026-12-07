@@ -33,7 +33,7 @@ pub enum Status {
 
 impl Status {
     /// Merge the statuses of parts into the status of the whole: any failure fails, otherwise any skip skips.
-    fn merge(self, other: Status) -> Status {
+    pub(crate) fn merge(self, other: Status) -> Status {
         match (self, other) {
             (Status::Failed, _) | (_, Status::Failed) => Status::Failed,
             (Status::Skipped, _) | (_, Status::Skipped) => Status::Skipped,
@@ -251,7 +251,8 @@ pub fn parse_vitest_report(json: &str, document: &Document) -> Result<Report> {
     })
 }
 
-fn collect_features(folders: &[crate::models::FolderNode]) -> Vec<&Feature> {
+/// Every feature of the document, depth-first, in folder order.
+pub(crate) fn collect_features(folders: &[crate::models::FolderNode]) -> Vec<&Feature> {
     folders
         .iter()
         .flat_map(|f| f.features.iter().chain(collect_features(&f.folders)))
@@ -490,7 +491,7 @@ fn sum_duration(iter: impl Iterator<Item = Option<f64>>) -> Option<f64> {
 /// (`Étant donné un véhi…` → `Étant donné` only through the dialect table; we keep the first word
 /// otherwise, which is right for And/But/When/Then/Alors/Quand/Et and wrong only for multi-word
 /// keywords not in the table).
-fn split_step_title(title: &str) -> (String, String) {
+pub(crate) fn split_step_title(title: &str) -> (String, String) {
     const MULTI_WORD: [&str; 6] = [
         "Étant donné",
         "Étant donnée",

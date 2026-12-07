@@ -1,4 +1,5 @@
 use crate::assets::{FAVICON_SVG, FrontendAssets, SELF_CONTAINED_INDEX};
+use crate::e2e_report;
 use crate::models::{
     Background, Document, Examples, Feature, FolderNode, Rule, Scenario, Step, Table, Tag,
 };
@@ -26,6 +27,8 @@ pub struct HtmlOptions<'a> {
     pub version: Option<&'a str>,
     /// Normalized test report and its `metadata.json` marker; `None` writes no `report.json`.
     pub test_report: Option<&'a TestReport>,
+    /// Normalized E2E report and its `metadata.json` marker; `None` writes no `e2e-report.json`.
+    pub e2e_report: Option<&'a E2eReport>,
 }
 
 /// A test run imported with `--test-report`: the normalized `report.json` payload plus
@@ -52,6 +55,29 @@ impl TestReport {
     }
 }
 
+/// An E2E run imported with `--e2e-report`: the normalized `e2e-report.json` payload plus the run
+/// labels re-emitted in `metadata.json`, whose `e2eReport` presence shows the viewer's E2E report section.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct E2eReport {
+    #[serde(flatten)]
+    pub report: e2e_report::Report,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub run_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub env: Option<String>,
+}
+
+impl E2eReport {
+    /// The `metadata.json` marker; `Some` iff a report was imported.
+    pub fn meta(&self) -> e2e_report::E2eReportMeta {
+        e2e_report::E2eReportMeta {
+            run_id: self.run_id.clone(),
+            env: self.env.clone(),
+        }
+    }
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Metadata<'a> {
@@ -63,6 +89,9 @@ struct Metadata<'a> {
     /// Marker of an imported test report; absent when none was given, which hides the viewer's Test report section.
     #[serde(skip_serializing_if = "Option::is_none")]
     test_report: Option<TestReportMeta>,
+    /// Marker of an imported E2E report; absent when none was given, which hides the viewer's E2E report section.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    e2e_report: Option<e2e_report::E2eReportMeta>,
     /// CLI version shown by the viewer's branding footer; absent when branding is disabled.
     #[serde(skip_serializing_if = "Option::is_none")]
     version: Option<&'a str>,
@@ -77,13 +106,14 @@ pub fn format_json(document: &Document) -> Result<String> {
 ///
 /// `scripts` and `styles` are derived from `asset_refs` (filtered by `.js` / `.css` extension).
 /// `version` is the CLI version (`env!("CARGO_PKG_VERSION")`); `None` leaves it out.
-/// `test_report` is the marker of an imported test report; `None` leaves the section out.
+/// `test_report` / `e2e_report` are the markers of imported reports; `None` leaves a section out.
 pub fn format_metadata(
     title: &str,
     asset_refs: &[AssetRef],
     features: &MetadataFeatures,
     version: Option<&str>,
     test_report: Option<TestReportMeta>,
+    e2e_report: Option<e2e_report::E2eReportMeta>,
 ) -> Result<String> {
     let mut scripts = Vec::<String>::new();
     let mut styles = Vec::<String>::new();
@@ -105,6 +135,7 @@ pub fn format_metadata(
         features: features.clone(),
         version,
         test_report,
+        e2e_report,
     };
     serde_json::to_string_pretty(&metadata).wrap_err("Metadata JSON serialization failed")
 }
@@ -190,6 +221,7 @@ pub fn format_html(
         options.features,
         options.version,
         options.test_report.map(TestReport::meta),
+        options.e2e_report.map(E2eReport::meta),
     )?;
     let metadata_path = output_dir.join("metadata.json");
     std::fs::write(&metadata_path, metadata_json)
@@ -202,6 +234,32 @@ pub fn format_html(
         let report_path = output_dir.join("report.json");
         std::fs::write(&report_path, report_json)
             .wrap_err_with(|| format!("Failed to write {}", report_path.display()))?;
+    }
+
+    // Write e2e-report.json and copy its file-backed attachments into output_dir/e2e-report/
+    if let Some(e2e_report) = options.e2e_report {
+        let report_json = serde_json::to_string_pretty(e2e_report)
+            .wrap_err("E2E report JSON serialization failed")?;
+        let report_path = output_dir.join("e2e-report.json");
+        std::fs::write(&report_path, report_json)
+            .wrap_err_with(|| format!("Failed to write {}", report_path.display()))?;
+
+        if !e2e_report.report.attachments.is_empty() {
+            let attachments_dir = output_dir.join("e2e-report");
+            std::fs::create_dir_all(&attachments_dir).wrap_err_with(|| {
+                format!("Failed to create directory {}", attachments_dir.display())
+            })?;
+            for attachment in &e2e_report.report.attachments {
+                let dest = attachments_dir.join(&attachment.output_name);
+                std::fs::copy(&attachment.src_path, &dest).wrap_err_with(|| {
+                    format!(
+                        "Failed to copy attachment {} to {}",
+                        attachment.src_path.display(),
+                        dest.display()
+                    )
+                })?;
+            }
+        }
     }
 
     // Copy local images into output_dir/images/
@@ -278,6 +336,8 @@ pub fn format_html_self_contained(
         options.features,
         options.version,
         options.test_report.map(TestReport::meta),
+        // --self-contained with --e2e-report is rejected by validation.
+        None,
     )?
     .replace('<', "\\u003c");
     let report_tag = options
@@ -704,8 +764,15 @@ mod tests {
 
     #[test]
     fn metadata_contains_title_and_created_at() {
-        let json =
-            format_metadata("My Docs", &[], &MetadataFeatures::default(), None, None).unwrap();
+        let json = format_metadata(
+            "My Docs",
+            &[],
+            &MetadataFeatures::default(),
+            None,
+            None,
+            None,
+        )
+        .unwrap();
         let v = parse_metadata(&json);
         assert_eq!(v["title"], "My Docs");
         assert!(v["createdAt"].as_str().is_some_and(|s| s.ends_with('Z')));
@@ -713,7 +780,8 @@ mod tests {
 
     #[test]
     fn metadata_features_default_to_false() {
-        let json = format_metadata("test", &[], &MetadataFeatures::default(), None, None).unwrap();
+        let json =
+            format_metadata("test", &[], &MetadataFeatures::default(), None, None, None).unwrap();
         let v = parse_metadata(&json);
         assert_eq!(v["features"]["scenarioOutlineImprovements"], false);
     }
@@ -723,7 +791,7 @@ mod tests {
         let features = MetadataFeatures {
             scenario_outline_improvements: true,
         };
-        let json = format_metadata("test", &[], &features, None, None).unwrap();
+        let json = format_metadata("test", &[], &features, None, None, None).unwrap();
         let v = parse_metadata(&json);
         assert_eq!(v["features"]["scenarioOutlineImprovements"], true);
     }
@@ -736,6 +804,7 @@ mod tests {
             &MetadataFeatures::default(),
             Some("1.2.3"),
             None,
+            None,
         )
         .unwrap();
         let v = parse_metadata(&json);
@@ -744,14 +813,16 @@ mod tests {
 
     #[test]
     fn metadata_omits_version_when_branding_disabled() {
-        let json = format_metadata("test", &[], &MetadataFeatures::default(), None, None).unwrap();
+        let json =
+            format_metadata("test", &[], &MetadataFeatures::default(), None, None, None).unwrap();
         let v = parse_metadata(&json);
         assert!(v.get("version").is_none(), "version must be absent: {v}");
     }
 
     #[test]
     fn metadata_test_report_marker_is_omitted_without_a_report() {
-        let json = format_metadata("test", &[], &MetadataFeatures::default(), None, None).unwrap();
+        let json =
+            format_metadata("test", &[], &MetadataFeatures::default(), None, None, None).unwrap();
         let v = parse_metadata(&json);
         assert!(
             v.get("testReport").is_none(),
@@ -770,6 +841,7 @@ mod tests {
                 run_id: Some("#2381".into()),
                 env: None,
             }),
+            None,
         )
         .unwrap();
         let v = parse_metadata(&json);
@@ -779,8 +851,15 @@ mod tests {
     #[test]
     fn metadata_user_js_asset_added_to_scripts() {
         let asset = make_asset("custom/extra.js");
-        let json =
-            format_metadata("test", &[asset], &MetadataFeatures::default(), None, None).unwrap();
+        let json = format_metadata(
+            "test",
+            &[asset],
+            &MetadataFeatures::default(),
+            None,
+            None,
+            None,
+        )
+        .unwrap();
         let v = parse_metadata(&json);
         let scripts: Vec<&str> = v["scripts"]
             .as_array()
@@ -797,8 +876,15 @@ mod tests {
     #[test]
     fn metadata_user_css_asset_added_to_styles() {
         let asset = make_asset("custom/theme.css");
-        let json =
-            format_metadata("test", &[asset], &MetadataFeatures::default(), None, None).unwrap();
+        let json = format_metadata(
+            "test",
+            &[asset],
+            &MetadataFeatures::default(),
+            None,
+            None,
+            None,
+        )
+        .unwrap();
         let v = parse_metadata(&json);
         let styles: Vec<&str> = v["styles"]
             .as_array()
@@ -815,8 +901,15 @@ mod tests {
     #[test]
     fn metadata_non_js_css_asset_not_added() {
         let asset = make_asset("images/logo.png");
-        let json =
-            format_metadata("test", &[asset], &MetadataFeatures::default(), None, None).unwrap();
+        let json = format_metadata(
+            "test",
+            &[asset],
+            &MetadataFeatures::default(),
+            None,
+            None,
+            None,
+        )
+        .unwrap();
         let v = parse_metadata(&json);
         let scripts: Vec<&str> = v["scripts"]
             .as_array()

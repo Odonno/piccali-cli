@@ -159,6 +159,21 @@ pub struct Cli {
     #[arg(long, value_name = "TEXT", requires = "test_report")]
     pub test_report_env: Option<String>,
 
+    /// Path to an E2E report (Playwright JSON reporter) to show in the viewer's "E2E report"
+    /// section, next to the features it ran. Only supported with --format html (without
+    /// --self-contained: videos and screenshots stay files) or the built-in HTTP server.
+    #[arg(long, value_name = "PATH")]
+    pub e2e_report: Option<std::path::PathBuf>,
+
+    /// Label of the E2E run shown in the viewer's sidebar (e.g. "#482"). Requires --e2e-report.
+    #[arg(long, value_name = "ID", requires = "e2e_report")]
+    pub e2e_report_run_id: Option<String>,
+
+    /// Environment of the E2E run shown on the report overview (e.g. "playwright 1.65 · chromium 131").
+    /// Requires --e2e-report.
+    #[arg(long, value_name = "TEXT", requires = "e2e_report")]
+    pub e2e_report_env: Option<String>,
+
     /// Subcommand to run. When omitted, the default behavior (generate documentation) applies.
     #[command(subcommand)]
     pub command: Option<Command>,

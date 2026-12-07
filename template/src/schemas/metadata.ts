@@ -2,7 +2,8 @@ import * as v from "valibot";
 
 const scenarioOutlineImprovements = false;
 
-const TestReportMetaSchema = v.object({
+/** The §testReport§ and §e2eReport§ markers share this shape: CLI labels only, both optional. */
+const ReportMetaSchema = v.object({
 	runId: v.optional(v.string()),
 	env: v.optional(v.string()),
 });
@@ -31,7 +32,9 @@ export const MetadataSchema = v.object({
 	features: v.exactOptional(MetadataFeaturesSchema, defaultFeatures),
 	// Present iff `--test-report` was given: the only signal that shows the Test report section.
 	// No default, so `metadata.testReport === undefined` is the check.
-	testReport: v.exactOptional(TestReportMetaSchema),
+	testReport: v.exactOptional(ReportMetaSchema),
+	// Same for `--e2e-report` and the E2E report section.
+	e2eReport: v.exactOptional(ReportMetaSchema),
 });
 
 export type PiccaliMetadata = v.InferOutput<typeof MetadataSchema>;

@@ -46,6 +46,13 @@ pub fn validate(cli: &Cli) -> Result<()> {
             Some(Format::Html) => {}
             _ => bail!("--self-contained is only supported with --format html."),
         }
+
+        // An E2E report's videos and screenshots stay files next to e2e-report.json.
+        if cli.e2e_report.is_some() {
+            bail!(
+                "--self-contained is not supported with --e2e-report; use the folder output or the HTTP server."
+            );
+        }
     }
 
     // --disable-branding is only supported for HTML output and the HTTP server

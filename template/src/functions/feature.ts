@@ -134,8 +134,8 @@ export const resolveFeature = (
 	return leaf?.features?.[featureIndex];
 };
 
-/** URL space feature pages live under: the documentation, or the test report's copy of the same tree. */
-export type FeatureBaseUrl = "/features" | "/report/features";
+/** URL space feature pages live under: the documentation, or a report's copy of the same tree. */
+export type FeatureBaseUrl = "/features" | "/report/features" | "/e2e/features";
 
 /**
  * Build the URL path for a folder page.

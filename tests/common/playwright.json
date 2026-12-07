@@ -1,0 +1,548 @@
+{
+	"config": {
+		"rootDir": "/repo/examples/playwright",
+		"version": "1.65.2",
+		"projects": [
+			{
+				"id": "root",
+				"name": "root"
+			},
+			{
+				"id": "mobile",
+				"name": "mobile"
+			}
+		]
+	},
+	"suites": [
+		{
+			"title": ".features-gen/root/SearchByDealer/Paging.feature.spec.js",
+			"file": ".features-gen/root/SearchByDealer/Paging.feature.spec.js",
+			"line": 1,
+			"column": 1,
+			"specs": [],
+			"suites": [
+				{
+					"title": "Search results pagination",
+					"file": ".features-gen/root/SearchByDealer/Paging.feature.spec.js",
+					"line": 1,
+					"column": 1,
+					"specs": [
+						{
+							"title": "10 items per page by default",
+							"ok": true,
+							"tags": [
+								"fix:33070"
+							],
+							"tests": [
+								{
+									"projectName": "root",
+									"status": "expected",
+									"expectedStatus": "passed",
+									"results": [
+										{
+											"status": "passed",
+											"duration": 250,
+											"steps": [
+												{
+													"title": "When I search \"central\"",
+													"duration": 92
+												},
+												{
+													"title": "Then the results are displayed with \"10\" items per page",
+													"duration": 6
+												},
+												{
+													"title": "And I see \"10\" rows in the results table",
+													"duration": 6
+												}
+											],
+											"errors": [],
+											"attachments": []
+										}
+									]
+								}
+							]
+						},
+						{
+							"title": "Go to the next page",
+							"ok": false,
+							"tags": [
+								"fix:33070"
+							],
+							"tests": [
+								{
+									"projectName": "root",
+									"status": "unexpected",
+									"expectedStatus": "passed",
+									"results": [
+										{
+											"status": "failed",
+											"duration": 3326,
+											"steps": [
+												{
+													"title": "When I search \"central\"",
+													"duration": 58
+												},
+												{
+													"title": "And I want to display \"5\" items per page",
+													"duration": 2
+												},
+												{
+													"title": "And I go to the next page",
+													"duration": 28
+												},
+												{
+													"title": "Then the results are displayed with \"5\" items per page",
+													"duration": 2
+												},
+												{
+													"title": "And I see \"5\" rows in the results table",
+													"duration": 3168,
+													"error": {
+														"message": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22m\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#results tbody tr')\nExpected: \u001b[32m5\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" locator('#results tbody tr') with timeout 5000ms\u001b[22m\u001b[2m\n  - waiting for locator('#results tbody tr')\u001b[22m",
+														"stack": "Error: expect(locator).toHaveCount(expected) failed\n    at /repo/node_modules/playwright-bdd/dist/runtime.js:10:5\n    at examples/playwright/src/steps/paging.ts:41:11\n    at /repo/node_modules/playwright-bdd/dist/index.js:88:20"
+													}
+												}
+											],
+											"errors": [
+												{
+													"message": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22m\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#results tbody tr')\nExpected: \u001b[32m5\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" locator('#results tbody tr') with timeout 5000ms\u001b[22m\u001b[2m\n  - waiting for locator('#results tbody tr')\u001b[22m",
+													"stack": "Error: expect(locator).toHaveCount(expected) failed\n    at /repo/node_modules/playwright-bdd/dist/runtime.js:10:5\n    at examples/playwright/src/steps/paging.ts:41:11\n    at /repo/node_modules/playwright-bdd/dist/index.js:88:20"
+												}
+											],
+											"attachments": [
+												{
+													"name": "video",
+													"contentType": "video/webm",
+													"path": "tests/common/playwright/video.webm"
+												},
+												{
+													"name": "error-context",
+													"contentType": "text/markdown",
+													"path": "tests/common/playwright/error-context.md"
+												}
+											]
+										}
+									]
+								}
+							]
+						}
+					],
+					"suites": [
+						{
+							"title": "I change the number of results to see <itemsPerPage> items per page",
+							"file": ".features-gen/root/SearchByDealer/Paging.feature.spec.js",
+							"line": 20,
+							"column": 1,
+							"specs": [
+								{
+									"title": "I change the number of results to see 5 items per page",
+									"ok": true,
+									"tags": [],
+									"tests": [
+										{
+											"projectName": "chromium",
+											"status": "expected",
+											"expectedStatus": "passed",
+											"results": [
+												{
+													"status": "passed",
+													"duration": 165,
+													"steps": [
+														{
+															"title": "When I search \"central\"",
+															"duration": 71
+														},
+														{
+															"title": "And I want to display \"5\" items per page",
+															"duration": 4
+														},
+														{
+															"title": "And I see \"5\" rows in the results table",
+															"duration": 7
+														}
+													],
+													"errors": [],
+													"attachments": [
+														{
+															"name": "screenshot",
+															"contentType": "image/png",
+															"path": "tests/common/playwright/row5-chromium.png"
+														}
+													]
+												}
+											]
+										},
+										{
+											"projectName": "mobile",
+											"status": "expected",
+											"expectedStatus": "passed",
+											"results": [
+												{
+													"status": "passed",
+													"duration": 201,
+													"steps": [
+														{
+															"title": "When I search \"central\"",
+															"duration": 80
+														},
+														{
+															"title": "And I want to display \"5\" items per page",
+															"duration": 5
+														},
+														{
+															"title": "And I see \"5\" rows in the results table",
+															"duration": 9
+														}
+													],
+													"errors": [],
+													"attachments": [
+														{
+															"name": "screenshot",
+															"contentType": "image/png",
+															"path": "tests/common/playwright/row5-mobile.png"
+														}
+													]
+												}
+											]
+										}
+									]
+								},
+								{
+									"title": "I change the number of results to see 25 items per page",
+									"ok": true,
+									"tags": [],
+									"tests": [
+										{
+											"projectName": "chromium",
+											"status": "flaky",
+											"expectedStatus": "passed",
+											"results": [
+												{
+													"status": "failed",
+													"duration": 900,
+													"steps": [
+														{
+															"title": "When I search \"central\"",
+															"duration": 53
+														},
+														{
+															"title": "And I see \"25\" rows in the results table",
+															"duration": 800,
+															"error": {
+																"message": "Error: expect(locator).toHaveCount(expected) failed\nExpected: 25\nReceived: 10"
+															}
+														}
+													],
+													"errors": [],
+													"attachments": []
+												},
+												{
+													"status": "passed",
+													"duration": 132,
+													"steps": [
+														{
+															"title": "When I search \"central\"",
+															"duration": 53
+														},
+														{
+															"title": "And I want to display \"25\" items per page",
+															"duration": 3
+														},
+														{
+															"title": "And I see \"25\" rows in the results table",
+															"duration": 3
+														}
+													],
+													"errors": [],
+													"attachments": []
+												}
+											]
+										}
+									]
+								}
+							],
+							"suites": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": ".features-gen/root/SearchByDealer/Sort.feature.spec.js",
+			"file": ".features-gen/root/SearchByDealer/Sort.feature.spec.js",
+			"line": 1,
+			"column": 1,
+			"specs": [],
+			"suites": [
+				{
+					"title": "Search results sorting",
+					"file": ".features-gen/root/SearchByDealer/Sort.feature.spec.js",
+					"line": 1,
+					"column": 1,
+					"specs": [],
+					"suites": [
+						{
+							"title": "Default sort is by relevance.",
+							"file": ".features-gen/root/SearchByDealer/Sort.feature.spec.js",
+							"line": 3,
+							"column": 1,
+							"specs": [
+								{
+									"title": "Default sort",
+									"ok": false,
+									"tags": [
+										"feat:21724"
+									],
+									"tests": [
+										{
+											"projectName": "root",
+											"status": "skipped",
+											"expectedStatus": "passed",
+											"results": [
+												{
+													"status": "skipped",
+													"duration": 0,
+													"steps": [],
+													"errors": [],
+													"attachments": []
+												}
+											]
+										}
+									]
+								}
+							],
+							"suites": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": ".features-gen/root/SearchByDealer/Reset.feature.spec.js",
+			"file": ".features-gen/root/SearchByDealer/Reset.feature.spec.js",
+			"line": 1,
+			"column": 1,
+			"specs": [],
+			"suites": [
+				{
+					"title": "Search reset",
+					"file": ".features-gen/root/SearchByDealer/Reset.feature.spec.js",
+					"line": 1,
+					"column": 1,
+					"specs": [
+						{
+							"title": "I search by dealer name then reset the search",
+							"ok": true,
+							"tags": [
+								"feat:25360"
+							],
+							"tests": [
+								{
+									"projectName": "root",
+									"status": "expected",
+									"expectedStatus": "passed",
+									"results": [
+										{
+											"status": "passed",
+											"duration": 274,
+											"steps": [
+												{
+													"title": "Given I am a user on the home page",
+													"duration": 19
+												},
+												{
+													"title": "And I search by dealer name \"CENTRAL AUTO GROUP\"",
+													"duration": 89
+												},
+												{
+													"title": "When I reset the search",
+													"duration": 29
+												},
+												{
+													"title": "Then the dealer name field is empty",
+													"duration": 8
+												},
+												{
+													"title": "And the results table is not visible",
+													"duration": 4
+												}
+											],
+											"errors": [],
+											"attachments": []
+										}
+									]
+								}
+							]
+						},
+						{
+							"title": "I search by VIN then reset the search",
+							"ok": false,
+							"tags": [
+								"feat:25360"
+							],
+							"tests": [
+								{
+									"projectName": "root",
+									"status": "unexpected",
+									"expectedStatus": "passed",
+									"results": [
+										{
+											"status": "failed",
+											"duration": 63,
+											"steps": [],
+											"errors": [
+												{
+													"message": "Error: page.route: WebSocket error: connect ECONNREFUSED\n    at examples/playwright/src/steps/dealers.ts:12:9",
+													"stack": "Error: page.route: WebSocket error: connect ECONNREFUSED\n    at examples/playwright/src/steps/dealers.ts:12:9"
+												}
+											],
+											"attachments": []
+										}
+									]
+								}
+							]
+						}
+					],
+					"suites": []
+				}
+			]
+		},
+		{
+			"title": ".features-gen/root/SearchByDealer/Other.feature.spec.js",
+			"file": ".features-gen/root/SearchByDealer/Other.feature.spec.js",
+			"line": 1,
+			"column": 1,
+			"specs": [],
+			"suites": [
+				{
+					"title": "Page /other",
+					"file": ".features-gen/root/SearchByDealer/Other.feature.spec.js",
+					"line": 1,
+					"column": 1,
+					"specs": [
+						{
+							"title": "Other page",
+							"ok": false,
+							"tags": [],
+							"tests": [
+								{
+									"projectName": "root",
+									"status": "unexpected",
+									"expectedStatus": "passed",
+									"results": [
+										{
+											"status": "timedOut",
+											"duration": 30000,
+											"steps": [
+												{
+													"title": "When I search \"other\"",
+													"duration": 127
+												}
+											],
+											"errors": [
+												{
+													"message": "Test timeout of 30000ms exceeded."
+												}
+											],
+											"attachments": []
+										}
+									]
+								}
+							]
+						},
+						{
+							"title": "Never ran",
+							"ok": false,
+							"tags": [],
+							"tests": [
+								{
+									"projectName": "root",
+									"status": "skipped",
+									"expectedStatus": "passed",
+									"results": []
+								}
+							]
+						}
+					],
+					"suites": []
+				}
+			]
+		},
+		{
+			"title": ".features-gen/example/features/DealerSearch.feature.spec.js",
+			"file": ".features-gen/example/features/DealerSearch.feature.spec.js",
+			"line": 1,
+			"column": 1,
+			"specs": [],
+			"suites": [
+				{
+					"title": "Dealer search attachments",
+					"file": ".features-gen/example/features/DealerSearch.feature.spec.js",
+					"line": 1,
+					"column": 1,
+					"specs": [
+						{
+							"title": "I take a picture of the results",
+							"ok": true,
+							"tags": [],
+							"tests": [
+								{
+									"projectName": "example",
+									"status": "expected",
+									"expectedStatus": "passed",
+									"results": [
+										{
+											"status": "passed",
+											"duration": 317,
+											"steps": [
+												{
+													"title": "Given the company \"Apex Motors\" is in the directory",
+													"duration": 33
+												},
+												{
+													"title": "When I search \"Apex\"",
+													"duration": 90
+												},
+												{
+													"title": "And I take a screenshot of the results",
+													"duration": 83
+												},
+												{
+													"title": "Then I see \"1\" rows in the results table",
+													"duration": 6
+												}
+											],
+											"errors": [],
+											"attachments": [
+												{
+													"name": "results",
+													"contentType": "image/png",
+													"body": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+												}
+											]
+										}
+									]
+								}
+							]
+						}
+					],
+					"suites": []
+				}
+			]
+		}
+	],
+	"errors": [
+		{
+			"message": "global setup flaked but was retried"
+		}
+	],
+	"stats": {
+		"startTime": "2026-12-05T21:04:03.515Z",
+		"duration": 4847.1,
+		"expected": 9,
+		"unexpected": 1,
+		"skipped": 2,
+		"flaky": 0
+	}
+}

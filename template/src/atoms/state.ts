@@ -7,6 +7,7 @@ import { loadJson } from "@/functions/loadJson";
 import { joinReportFeatures } from "@/functions/report";
 import { DataSchema, type PiccaliData } from "@/schemas/data";
 import { MetadataSchema, type PiccaliMetadata } from "@/schemas/metadata";
+import { E2eReportSchema, type E2eReport } from "@/schemas/e2eReport";
 import { ReportSchema, type Report } from "@/schemas/report";
 
 const dataAsyncAtom = createAsyncAtom(async () => {
@@ -31,9 +32,23 @@ const reportAsyncAtom = createAsyncAtom(async () => {
 	return data === null ? null : (v.parse(ReportSchema, data) as Report);
 });
 
+// Same for the E2E report (§--e2e-report§): always fetched, a 404 is §null§.
+const e2eReportAsyncAtom = createAsyncAtom(async () => {
+	const data = await loadJson("piccali-e2e-report", "./e2e-report.json", {
+		optional: true,
+	});
+
+	return data === null ? null : (v.parse(E2eReportSchema, data) as E2eReport);
+});
+
 /** Error of a failed data/metadata/report fetch, or null while loading / once loaded. */
 export const loadErrorAtom = createAtom<Error | null>(() => {
-	for (const asyncAtom of [dataAsyncAtom, metadataAsyncAtom, reportAsyncAtom]) {
+	for (const asyncAtom of [
+		dataAsyncAtom,
+		metadataAsyncAtom,
+		reportAsyncAtom,
+		e2eReportAsyncAtom,
+	]) {
 		const snapshot = asyncAtom.get();
 		if (snapshot.status === "error") {
 			return snapshot.error as Error;
@@ -61,6 +76,12 @@ export const reportAtom = createAtom<Report | null>(() => {
 export const reportFeaturesAtom = createAtom(
 	() => reportAtom.get()?.features ?? [],
 );
+
+/** The imported E2E report, or null while loading / when the project has none. */
+export const e2eReportAtom = createAtom<E2eReport | null>(() => {
+	const snapshot = e2eReportAsyncAtom.get();
+	return snapshot.status === "done" ? snapshot.data : null;
+});
 
 /** Report features joined onto the folder tree; `path` is undefined when no data.json feature has that name. */
 export const reportJoinAtom = createAtom(() =>
