@@ -14,8 +14,17 @@
 	},
 	"linter": {
 		"enabled": true,
+		"domains": {
+			"solid": "all"
+		},
 		"rules": {
-			"preset": "recommended"
+			"preset": "recommended",
+			"correctness": {
+				"noSolidDestructuredProps": "error"
+			},
+			"performance": {
+				"useSolidForComponent": "error"
+			}
 		}
 	},
 	"javascript": {
