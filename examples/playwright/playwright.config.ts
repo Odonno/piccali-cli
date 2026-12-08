@@ -15,7 +15,9 @@ export default defineConfig({
 	testMatch: "**/*.feature.spec.js",
 	outputDir: "test-results",
 	reporter: [["json", { outputFile: "reports/playwright.json" }], ["list"]],
-	use: { baseURL, video: "retain-on-failure" },
+	// The viewer's failure section shows Playwright's own screenshot next to the error; the video is
+	// kept because one scenario is red by design.
+	use: { baseURL, video: "retain-on-failure", screenshot: "only-on-failure" },
 	webServer: {
 		command: "bun scripts/serve.ts",
 		url: baseURL,

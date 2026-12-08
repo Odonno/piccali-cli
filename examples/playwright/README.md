@@ -4,7 +4,8 @@ A [Playwright](https://playwright.dev) project that runs three of the repo's roo
 feature of its own through [playwright-bdd](https://vitalets.github.io/playwright-bdd/), against a tiny
 fake dealer directory, and writes `reports/playwright.json` with Playwright's JSON reporter. That file
 is the fixture the viewer's **E2E report** feature is built against: it carries a green, a red and a
-skipped scenario, a plain scenario, a scenario outline with rows, a screenshot and a video.
+skipped scenario, a plain scenario, a scenario outline with rows, a video and screenshots (one on a passed
+scenario, Playwright's own on the failed one).
 
 ## Commands
 
@@ -24,7 +25,8 @@ Run from this directory with [bun](https://bun.sh). The first run downloads Chro
 
 `bun run report` is the gate used by CI: it ignores the test exit code and fails only when the report
 no longer has a passed, a failed and a skipped scenario, a plain scenario, an outline with rows, a
-screenshot, a video, a screenshot on a passed scenario, or when an attachment file is missing.
+video, a screenshot on a passed scenario, Playwright's own screenshot on the failed one, or when an
+attachment file is missing.
 
 ## How it is wired
 
@@ -46,10 +48,12 @@ screenshot, a video, a screenshot on a passed scenario, or when an attachment fi
 
 - **Red (1)** — _Search results pagination › Go to the next page_: in the app, clicking "Next page"
   empties the results table on purpose (`app/app.js`), so `I see "5" rows in the results table` fails.
-  The video is kept because of it (`video: 'retain-on-failure'`).
+  The video is kept because of it (`video: 'retain-on-failure'`) and Playwright attaches its own
+  failure screenshot (`screenshot: 'only-on-failure'`, the `screenshot` attachment): the viewer shows
+  both next to the error.
 - **Skipped (1)** — _Dealer search attachments › I export the results_ carries `@skip`. Only the
   example's own feature can carry it: a skip tag on a root feature would change the Rust snapshots.
-- **Screenshot (1)** — _Dealer search attachments › I take a picture of the results_ attaches
+- **Screenshot on a passed scenario (1)** — _Dealer search attachments › I take a picture of the results_ attaches
   `page.locator("#results").screenshot()` through `$testInfo.attach()` in a step. Playwright's JSON
   reporter has **no step-level attachments**, so it is reported on the scenario.
 
@@ -95,6 +99,11 @@ Playwright's JSON reporter. What the E2E report feature will consume:
 													"name": "video",
 													"contentType": "video/webm",
 													"path": "/abs/path/to/examples/playwright/test-results/…/video.webm"
+												},
+												{
+													"name": "screenshot", // Playwright's own (screenshot: 'only-on-failure')
+													"contentType": "image/png",
+													"path": "/abs/path/to/examples/playwright/test-results/…/test-failed-1.png"
 												},
 												{
 													"name": "results",

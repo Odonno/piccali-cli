@@ -1,5 +1,11 @@
 import type { JSX } from "solid-js";
-import { CircleCheck, CircleX, CircleMinus } from "lucide-solid";
+import {
+	CircleCheck,
+	CircleX,
+	CircleMinus,
+	Clapperboard,
+	FlaskConical,
+} from "lucide-solid";
 import dialects from "@cucumber/gherkin/dist/gherkin-languages.json";
 import { CONJUNCTION_KEYWORDS } from "@/constants/conjunctionKeywords";
 import type { ReportStatus } from "@/schemas/report";
@@ -30,6 +36,21 @@ export const STATUS_COLOR: Record<
 		border: "color-mix(in srgb, var(--type-date) 24%, transparent)",
 	},
 };
+
+/** What tells the Test report and the E2E report apart in the shared overview: sidebar/badge icon, badge label, title. */
+export const REPORT_KIND = {
+	test: {
+		icon: FlaskConical,
+		label: "TEST REPORT",
+		title: "Test Run Overview",
+	},
+	e2e: {
+		icon: Clapperboard,
+		label: "PLAYWRIGHT REPORT",
+		title: "E2E Run Overview",
+	},
+} as const;
+export type ReportKind = keyof typeof REPORT_KIND;
 
 /** Per-step / per-scenario status icons. */
 export const STATUS_ICON = {

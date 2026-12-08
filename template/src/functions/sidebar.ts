@@ -31,7 +31,8 @@ const FEATURES_PREFIX = "/features/";
 
 /**
  * Open-keys of every sidebar row that contains `pathname`: the folders along
- * the way, plus the feature row on a rule page. Open-only — callers merge these
+ * the way, plus the feature row on a rule or scenario page (the E2E report's `…/scenarios/N`).
+ * Open-only — callers merge these
  * into the open-keys without closing anything the user opened.
  */
 export const openKeysForLocation = (
@@ -43,8 +44,11 @@ export const openKeysForLocation = (
 		.slice(FEATURES_PREFIX.length)
 		.split("/")
 		.filter(Boolean);
-	const isRulePage = segments[segments.length - 2] === "rules";
-	const pageSegments = isRulePage ? segments.slice(0, -2) : segments;
+	const parent = segments[segments.length - 2];
+	const isRulePage = parent === "rules";
+	const isScenarioPage = parent === "scenarios";
+	const pageSegments =
+		isRulePage || isScenarioPage ? segments.slice(0, -2) : segments;
 	// Features win over same-slug folders, as the route does (see resolveFolderBySlug).
 	const feature = resolveFeatureBySlug(folders, pageSegments);
 	const folderPath =
@@ -54,7 +58,7 @@ export const openKeysForLocation = (
 	const keys = folderPath.map((_, depth) =>
 		folderKey(folderPath.slice(0, depth + 1)),
 	);
-	if (isRulePage && feature) {
+	if ((isRulePage || isScenarioPage) && feature) {
 		keys.push(`${folderKey(folderPath)}.f${feature.path.featureIndex}`);
 	}
 	return keys;

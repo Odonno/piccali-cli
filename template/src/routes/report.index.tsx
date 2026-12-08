@@ -1,17 +1,27 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { useSelector } from "@tanstack/solid-store";
 import { Show } from "solid-js";
-import { reportAtom } from "@/atoms/state";
+import { metadataAtom, reportAtom, reportJoinAtom } from "@/atoms/state";
 import { LoadingState } from "@/components/LoadingState";
 import { ReportOverview } from "@/components/report/ReportOverview";
 
 const ReportIndexPage = () => {
 	const report = useSelector(reportAtom);
+	const joined = useSelector(reportJoinAtom);
+	const metadata = useSelector(metadataAtom);
 
 	return (
 		// The report loads apart from the features, so it gets its own loading state.
 		<Show when={report()} fallback={<LoadingState />}>
-			<ReportOverview />
+			{(r) => (
+				<ReportOverview
+					report={r()}
+					joined={joined()}
+					runId={metadata()?.testReport?.runId ?? r().runId}
+					kind="test"
+					base="/report/features"
+				/>
+			)}
 		</Show>
 	);
 };

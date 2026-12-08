@@ -55,7 +55,7 @@ piccali-cli/
 - Run CLI (dry-run JSON): `cargo run -- --format json --dry-run`
 - Run viewer (HTTP server; `-p` port, default 3000): `cargo run -- -p 3941` — serves the frontend embedded at build time, so run `bun run turbo build` in `template/` first when template changed
 - Run viewer with the "Test report" section populated: `cargo run -- --test-report ./examples/vitest/reports/vitest.json` (see `examples/vitest` for how that report is produced)
-- Run viewer with the "E2E report" section populated: `cargo run -- --e2e-report ./examples/playwright/reports/playwright.json --e2e-report-run-id '#482'` (Playwright JSON reporter; see `examples/playwright`. Not with `--self-contained`: videos and screenshots stay files next to `e2e-report.json`)
+- Run viewer with the "E2E report" section populated: `cargo run -- --e2e-report ./examples/playwright/reports/playwright.json --e2e-report-run-id '#482' --e2e-report-env 'playwright 1.65 · chromium 131'` (Playwright JSON reporter; see `examples/playwright`. Not with `--self-contained`: videos and screenshots stay files next to `e2e-report.json`)
 - Run all tests: `cargo test`
 - Run tests with captured output shown: `cargo test -- --nocapture`
 - Lint: `cargo clippy`

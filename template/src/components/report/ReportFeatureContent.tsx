@@ -31,9 +31,9 @@ type Card = {
 const SCENARIO_LIMIT = 10;
 
 /** The data.json block a report block joins onto: same rule scope, same keyword (any case) and name; a Background by its rule scope. */
-const matchBlock = (
+export const matchBlock = (
 	feature: Feature,
-	scenario: ReportScenario,
+	scenario: Pick<ReportScenario, "name" | "keyword" | "rule">,
 ): Scenario | undefined => {
 	const scope = scenario.rule
 		? feature.rules?.find((r) => r.name === scenario.rule)

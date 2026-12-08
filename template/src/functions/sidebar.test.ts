@@ -57,6 +57,15 @@ describe("openKeysForLocation", () => {
 		).toEqual(["0", "0.f0"]);
 	});
 
+	test("scenario page (the E2E report) also opens the feature row", () => {
+		expect(
+			openKeysForLocation(
+				folders,
+				"/features/searchbydealer/search-results-pagination/scenarios/2",
+			),
+		).toEqual(["0", "0.f0"]);
+	});
+
 	test("unknown path opens nothing", () => {
 		expect(openKeysForLocation(folders, "/features/nope")).toEqual([]);
 	});

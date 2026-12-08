@@ -3,7 +3,8 @@ import { useAtom, useSelector } from "@tanstack/solid-store";
 import { ChevronRight, FileText } from "lucide-solid";
 import { type Component, createMemo, For, Show } from "solid-js";
 import { sidebarOpenKeysAtom } from "@/atoms/sidebar";
-import { reportJoinAtom } from "@/atoms/state";
+import { e2eReportJoinAtom, reportJoinAtom } from "@/atoms/state";
+import { E2eScenarioRows } from "@/components/e2e/E2eScenarioRows";
 import { FeatureTooltipContent } from "@/components/FeatureTooltipContent";
 import {
 	CHEVRON_CLASS,
@@ -59,6 +60,7 @@ export const FeatureTreeItem: Component<FeatureTreeItemProps> = (props) => {
 	const [openKeys, setOpenKeys] = useAtom(sidebarOpenKeysAtom);
 	const location = useRouterState({ select: (s) => s.location.pathname });
 	const reportJoin = useSelector(reportJoinAtom);
+	const e2eJoin = useSelector(e2eReportJoinAtom);
 
 	const featurePath = createMemo<FeaturePath>(() => ({
 		folderPath: props.folderPath,
@@ -77,13 +79,29 @@ export const FeatureTreeItem: Component<FeatureTreeItemProps> = (props) => {
 	);
 	const isFeatureOpen = createMemo(() => openKeys()[props.itemKey] ?? false);
 	const highlighted = () => isFeatureOpen() || featureIsActive();
-	// In report mode the row shows the feature's `passed/total` and a status dot instead of its scenario count.
-	const reportFeature = createMemo(
-		() =>
-			props.base === "/report/features" &&
-			reportJoin().find(
-				(j) => j.path && isSameFeaturePath(j.path, featurePath()),
-			)?.report,
+	// In a report's URL space the row shows the feature's `passed/total` and a status dot instead of its scenario count.
+	const reportFeature = createMemo(() => {
+		const join =
+			props.base === "/report/features"
+				? reportJoin()
+				: props.base === "/e2e/features"
+					? e2eJoin()
+					: [];
+		return join.find((j) => j.path && isSameFeaturePath(j.path, featurePath()))
+			?.report;
+	});
+	// The E2E report lists a feature's scenarios under its row while a scenario page below is open.
+	const e2eScenarios = createMemo(() =>
+		props.base === "/e2e/features" && featureIsAncestor()
+			? reportFeature()?.scenarios
+			: undefined,
+	);
+	const scenarioRows = (
+		<Show when={e2eScenarios()}>
+			{(scenarios) => (
+				<E2eScenarioRows scenarios={scenarios()} featureUrl={featureUrl} />
+			)}
+		</Show>
 	);
 	const countSpan = (
 		<Show
@@ -150,6 +168,7 @@ export const FeatureTreeItem: Component<FeatureTreeItemProps> = (props) => {
 									/>
 								)}
 							</For>
+							{scenarioRows}
 						</SidebarMenuSub>
 					</CollapsibleContent>
 				</Collapsible>
@@ -173,6 +192,7 @@ export const FeatureTreeItem: Component<FeatureTreeItemProps> = (props) => {
 					</TooltipContent>
 				</Tooltip>
 			</SidebarMenuSubItem>
+			{scenarioRows}
 		</Show>
 	);
 };

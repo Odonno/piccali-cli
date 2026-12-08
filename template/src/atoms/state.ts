@@ -4,6 +4,7 @@ import { isScenarioOutline } from "@/functions/scenario";
 import { collectFeatures, collectScenarios } from "@/functions/state";
 import { collectUniqueSteps } from "@/functions/steps";
 import { loadJson } from "@/functions/loadJson";
+import { toReportFeature } from "@/functions/e2e";
 import { joinReportFeatures } from "@/functions/report";
 import { DataSchema, type PiccaliData } from "@/schemas/data";
 import { MetadataSchema, type PiccaliMetadata } from "@/schemas/metadata";
@@ -86,6 +87,14 @@ export const e2eReportAtom = createAtom<E2eReport | null>(() => {
 /** Report features joined onto the folder tree; `path` is undefined when no data.json feature has that name. */
 export const reportJoinAtom = createAtom(() =>
 	joinReportFeatures(foldersAtom.get(), reportFeaturesAtom.get()),
+);
+
+/** E2E report features, each run flattened like a Vitest row, joined onto the folder tree; feeds the shared overview and the sidebar's counts. */
+export const e2eReportJoinAtom = createAtom(() =>
+	joinReportFeatures(
+		foldersAtom.get(),
+		(e2eReportAtom.get()?.features ?? []).map(toReportFeature),
+	),
 );
 
 export const isLoadingAtom = createAtom(() => {

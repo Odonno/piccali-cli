@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 
 // Runs the suite, writes reports/playwright.json and checks the fixture still offers what the
 // viewer's E2E report needs: green, red and skipped scenarios, a plain scenario and outline rows,
-// a screenshot and a video. `bun run test` cannot gate this: it exits 1 because one scenario is
+// screenshots on a passed and on the failed scenario, and a video. `bun run test` cannot gate this: it exits 1 because one scenario is
 // red by design.
 //
 // Report shape (Playwright JSON reporter):
@@ -89,7 +89,6 @@ const checks: [string, boolean][] = [
 		).size >= 1 &&
 			all.filter(([ancestors]) => ancestors.length === 3).length >= 2,
 	],
-	["a screenshot", has((a) => a.contentType === "image/png")],
 	["a video", has((a) => a.contentType === "video/webm")],
 	[
 		"a screenshot on a passed scenario",
@@ -99,6 +98,18 @@ const checks: [string, boolean][] = [
 						r.attachments?.some((a) => a.contentType === "image/png"),
 					)
 				: false,
+		),
+	],
+	[
+		"a screenshot on the failed scenario (Playwright's own, `screenshot: 'only-on-failure'`)",
+		all.some(([, spec]) =>
+			spec.ok
+				? false
+				: spec.tests[0].results.some(
+						(r) =>
+							r.status === "failed" &&
+							r.attachments?.some((a) => a.contentType === "image/png"),
+					),
 		),
 	],
 	[
