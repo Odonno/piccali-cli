@@ -1,6 +1,6 @@
+import { BookMarked, Clapperboard, FlaskConical } from "@lucide/solid";
 import { useRouterState } from "@tanstack/solid-router";
 import { useAtom, useSelector } from "@tanstack/solid-store";
-import { BookMarked, Clapperboard, FlaskConical } from "@lucide/solid";
 import { type Component, createEffect, createMemo, Show } from "solid-js";
 import { sidebarOpenKeysAtom } from "@/atoms/sidebar";
 import {
@@ -11,6 +11,7 @@ import {
 } from "@/atoms/state";
 import { FolderTree } from "@/components/FolderTree";
 import { SidebarMenuSubLink } from "@/components/folderTreeRow";
+import { SidebarResizer } from "@/components/SidebarResizer";
 import {
 	Sidebar,
 	SidebarContent,
@@ -22,7 +23,6 @@ import {
 	SidebarMenuItem,
 	SidebarSeparator,
 } from "@/components/ui/sidebar";
-import { SidebarResizer } from "@/components/SidebarResizer";
 import { countFeaturesInFolders } from "@/functions/feature";
 import { plural } from "@/functions/report";
 import { openKeysForLocation } from "@/functions/sidebar";
@@ -30,7 +30,7 @@ import { openKeysForLocation } from "@/functions/sidebar";
 const REPOSITORY_URL = "https://github.com/Odonno/piccali-cli";
 
 const REPORT_ROW_CLASS =
-	"border border-transparent h-auto py-1.75 pl-5 pr-3 leading-tight data-[active=true]:border-border data-[active=true]:bg-card data-[active=true]:text-sidebar-accent-foreground";
+	"border border-transparent h-auto py-1.75 pl-5 pr-3 leading-tight data-active:border-border data-active:bg-card data-active:text-sidebar-accent-foreground [&>svg]:text-muted-foreground/60";
 const META_CLASS =
 	"ml-auto shrink-0 font-mono text-[11px] text-muted-foreground group-data-[collapsible=icon]:hidden";
 
@@ -90,10 +90,10 @@ export const AppSidebar: Component = () => {
 						<SidebarMenuSubLink
 							to="/"
 							isActive={inDocs()}
-							class={REPORT_ROW_CLASS}
+							class={`${REPORT_ROW_CLASS} data-active:[&>svg]:text-primary`}
 							tooltip="Features"
 						>
-							<BookMarked class="text-primary" />
+							<BookMarked />
 							<span class="truncate text-[13px] font-semibold">Features</span>
 							<span class={META_CLASS}>
 								{totalFeatures()} file{totalFeatures() !== 1 ? "s" : ""}
@@ -106,10 +106,10 @@ export const AppSidebar: Component = () => {
 							<SidebarMenuSubLink
 								to="/report"
 								isActive={inReport()}
-								class={REPORT_ROW_CLASS}
+								class={`${REPORT_ROW_CLASS} data-active:[&>svg]:text-type-number`}
 								tooltip="Test Report"
 							>
-								<FlaskConical class="data-[active=true]:text-type-number" />
+								<FlaskConical />
 								<span class="truncate text-[13px] font-semibold">
 									Test Report
 								</span>
@@ -124,10 +124,10 @@ export const AppSidebar: Component = () => {
 							<SidebarMenuSubLink
 								to="/e2e"
 								isActive={inE2e()}
-								class={REPORT_ROW_CLASS}
+								class={`${REPORT_ROW_CLASS} data-active:[&>svg]:text-violet-600 dark:data-active:[&>svg]:text-violet-400`}
 								tooltip="E2E Report"
 							>
-								<Clapperboard class="text-violet-600 dark:text-violet-400" />
+								<Clapperboard />
 								<span class="truncate text-[13px] font-semibold">
 									E2E Report
 								</span>

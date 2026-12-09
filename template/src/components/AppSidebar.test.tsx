@@ -1,15 +1,16 @@
 // @vitest-environment jsdom
+
+import { render, screen } from "@solidjs/testing-library";
 import {
 	createMemoryHistory,
 	createRootRoute,
 	createRouter,
 	RouterContextProvider,
 } from "@tanstack/solid-router";
-import { render, screen } from "@solidjs/testing-library";
 import type { Atom } from "@tanstack/store";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { SidebarProvider } from "@/components/ui/sidebar";
 import { e2eReportAtom, metadataAtom, reportAtom } from "@/atoms/state";
+import { SidebarProvider } from "@/components/ui/sidebar";
 import type { E2eReport } from "@/schemas/e2eReport";
 import type { PiccaliMetadata } from "@/schemas/metadata";
 import type { Report } from "@/schemas/report";
@@ -64,10 +65,10 @@ const setMetadata = (
 		...reports,
 	});
 
-const renderSidebar = () => {
+const renderSidebar = (path = "/") => {
 	const router = createRouter({
 		routeTree: createRootRoute(),
-		history: createMemoryHistory(),
+		history: createMemoryHistory({ initialEntries: [path] }),
 	});
 	return render(() => (
 		<SidebarProvider>
@@ -79,11 +80,27 @@ const renderSidebar = () => {
 };
 
 describe("AppSidebar", () => {
+	test.each([
+		["/", "Features", "data-active:[&>svg]:text-primary"],
+		["/report", "Test Report", "data-active:[&>svg]:text-type-number"],
+		["/e2e", "E2E Report", "data-active:[&>svg]:text-violet-600"],
+	])("colors the selected %s mode icon", (path, label, activeClass) => {
+		setMetadata(undefined, { testReport: {}, e2eReport: {} });
+		renderSidebar(path);
+
+		const links = screen.getAllByRole("link", { name: new RegExp(label) });
+		const selected = links.find((link) => link.hasAttribute("data-active"));
+		expect(selected?.className).toContain(activeClass);
+		for (const link of links.filter((link) => link !== selected)) {
+			expect(link.className).toContain("[&>svg]:text-muted-foreground/60");
+		}
+	});
+
 	test("shows the repository link and version from metadata", async () => {
 		setMetadata("0.15.0");
 		renderSidebar();
 
-		const link = await screen.findByRole("link", { name: /piccali-cli/ });
+		const [link] = await screen.findAllByRole("link", { name: /piccali-cli/ });
 		expect(link.getAttribute("href")).toBe(
 			"https://github.com/Odonno/piccali-cli",
 		);
