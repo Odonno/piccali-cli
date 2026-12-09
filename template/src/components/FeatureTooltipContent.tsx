@@ -1,4 +1,4 @@
-import { Tag as TagIcon } from "lucide-solid";
+import { Tag as TagIcon } from "@lucide/solid";
 import { For, Show } from "solid-js";
 import type { Feature } from "@/schemas/data";
 

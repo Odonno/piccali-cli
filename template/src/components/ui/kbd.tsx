@@ -1,9 +1,11 @@
 import { cn } from "cn";
-import type { Component, ComponentProps } from "solid-js";
-import { splitProps } from "solid-js";
+import type { Component } from "solid-js";
+import type { ComponentProps } from "@solidjs/web";
+import { omit } from "solid-js";
 
 const Kbd: Component<ComponentProps<"kbd">> = (props) => {
-	const [local, others] = splitProps(props, ["class"]);
+	const local = props;
+	const others = omit(props, "class");
 	return (
 		<kbd
 			data-slot="kbd"
@@ -17,7 +19,8 @@ const Kbd: Component<ComponentProps<"kbd">> = (props) => {
 };
 
 const KbdGroup: Component<ComponentProps<"kbd">> = (props) => {
-	const [local, others] = splitProps(props, ["class"]);
+	const local = props;
+	const others = omit(props, "class");
 	return (
 		<kbd
 			data-slot="kbd-group"

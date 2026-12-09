@@ -1,5 +1,5 @@
 import { useSelector } from "@tanstack/solid-store";
-import { FileText, Printer } from "lucide-solid";
+import { FileText, Printer } from "@lucide/solid";
 import { type Component, createMemo, For, Show } from "solid-js";
 import { foldersAtom } from "@/atoms/state";
 import { Breadcrumb } from "@/components/Breadcrumb";
@@ -59,15 +59,19 @@ export const FeatureHeader: Component<FeatureHeaderProps> = (props) => {
 				<CopyLinkButton href={() => window.location.href} />
 				<Tooltip>
 					<TooltipTrigger
-						as={Button<"button">}
-						variant="outline"
-						size="icon"
-						onClick={() => window.print()}
-						aria-label="Print"
-						class="size-8 rounded-[6px] text-muted-foreground hover:text-foreground cursor-pointer print:hidden"
-					>
-						<Printer class="size-3.5" />
-					</TooltipTrigger>
+						render={(partProps) => (
+							<Button
+								{...partProps}
+								variant="outline"
+								size="icon"
+								onClick={() => window.print()}
+								aria-label="Print"
+								class="size-8 rounded-[6px] text-muted-foreground hover:text-foreground cursor-pointer print:hidden"
+							>
+								<Printer class="size-3.5" />
+							</Button>
+						)}
+					/>
 					<TooltipContent>Print</TooltipContent>
 				</Tooltip>
 			</div>

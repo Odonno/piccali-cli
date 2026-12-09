@@ -1,4 +1,4 @@
-import { Check, Copy } from "lucide-solid";
+import { Check, Copy } from "@lucide/solid";
 import { type Component, createMemo, createSignal, For, Show } from "solid-js";
 import { ColorSwatch } from "@/components/ColorSwatch";
 import { Input } from "@/components/ui/input";

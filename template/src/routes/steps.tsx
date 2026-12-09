@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { useSelector } from "@tanstack/solid-store";
-import { BookOpen, Search } from "lucide-solid";
+import { BookOpen, Search } from "@lucide/solid";
 import {
 	createMemo,
 	createSignal,
@@ -55,7 +55,7 @@ type FilterPillProps = {
 const FilterPill: Component<FilterPillProps> = (props) => (
 	<button
 		type="button"
-		aria-pressed={props.active}
+		aria-pressed={props.active ? "true" : "false"}
 		onClick={props.onClick}
 		class={cn(
 			"h-8 rounded-md border px-3.5 font-mono text-[13px] font-bold transition-opacity",

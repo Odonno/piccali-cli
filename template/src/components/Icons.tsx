@@ -1,4 +1,4 @@
-import { Monitor, Moon, Palette, Sun } from "lucide-solid";
+import { Monitor, Moon, Palette, Sun } from "@lucide/solid";
 import type { Component } from "solid-js";
 
 export const THEME_ICONS: Record<string, Component<{ class?: string }>> = {

@@ -1,5 +1,5 @@
 import { useRouterState } from "@tanstack/solid-router";
-import { ListChecks } from "lucide-solid";
+import { ListChecks } from "@lucide/solid";
 import { type Component, createMemo, Show } from "solid-js";
 import {
 	countClass,

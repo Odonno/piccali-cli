@@ -1,4 +1,4 @@
-import { Tag as TagIcon } from "lucide-solid";
+import { Tag as TagIcon } from "@lucide/solid";
 import type { Component } from "solid-js";
 import { Show } from "solid-js";
 import { Badge } from "@/components/ui/badge";

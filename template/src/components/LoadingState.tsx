@@ -1,5 +1,5 @@
-import { FileText, Layers } from "lucide-solid";
-import { Index } from "solid-js";
+import { FileText, Layers } from "@lucide/solid";
+import { For } from "solid-js";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -19,7 +19,7 @@ export const LoadingState = () => {
 					<div class="px-2 py-1 mb-1">
 						<Skeleton class="h-3 w-16" />
 					</div>
-					<Index each={Array.from({ length: 6 })}>
+					<For keyed={false} each={Array.from({ length: 6 })}>
 						{(_, index) => (
 							<div class="flex items-center gap-2 px-2 py-1.5 rounded">
 								<FileText class="size-4 text-muted-foreground shrink-0" />
@@ -29,7 +29,7 @@ export const LoadingState = () => {
 								/>
 							</div>
 						)}
-					</Index>
+					</For>
 				</div>
 			</aside>
 
@@ -63,19 +63,19 @@ export const LoadingState = () => {
 								</p>
 							</div>
 							<div class="flex gap-1.5 mt-2">
-								<Index each={Array.from({ length: 3 })}>
+								<For keyed={false} each={Array.from({ length: 3 })}>
 									{(_, index) => (
 										<span
 											class="size-1.5 rounded-full bg-primary/40 animate-bounce"
 											style={{ "animation-delay": `${index * 150}ms` }}
 										/>
 									)}
-								</Index>
+								</For>
 							</div>
 						</div>
 
 						{/* Skeleton cards below */}
-						<Index each={Array.from({ length: 3 })}>
+						<For keyed={false} each={Array.from({ length: 3 })}>
 							{() => (
 								<div class="rounded-lg border bg-card p-5 flex flex-col gap-3">
 									<div class="flex items-center gap-2">
@@ -91,7 +91,7 @@ export const LoadingState = () => {
 									</div>
 								</div>
 							)}
-						</Index>
+						</For>
 					</div>
 				</main>
 			</div>

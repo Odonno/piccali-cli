@@ -6,7 +6,7 @@
 Embed Solid/Vite viewer, serve via built-in HTTP server.
 
 - Rust code: `src/`, `tests/`
-- Frontend code: `template/` (Solid 1.9, Vite 8, TanStack Router, solid-ui v1 on Kobalte)
+- Frontend code: `template/` (Solid 2, Vite 8, TanStack Router, Solid UI on UI SDK)
 - Gherkin samples: `features/`
 - Example Vitest project: `examples/vitest/` — runs some of those features with `@amiceli/vitest-cucumber` and produces the Vitest JSON report the viewer's Test report feature is built against
 - Example Playwright project: `examples/playwright/` — runs other features with `playwright-bdd` against a tiny fake app and produces the Playwright JSON report (with screenshot and video attachments) the viewer's E2E report feature is built against
@@ -160,7 +160,7 @@ Snapshots stored in `tests/snapshots/`. Commit updated `.snap` files when behavi
 - `strict: true`, `noUnusedLocals: true`, `noUnusedParameters: true`.
 - `verbatimModuleSyntax: true`: use type-only imports where appropriate.
 - `erasableSyntaxOnly: true`: avoid `enum`/`namespace`; use unions/const objects.
-- `jsx: "preserve"` + `jsxImportSource: "solid-js"`; JSX is compiled by `vite-plugin-solid`.
+- `jsx: "preserve"` + `jsxImportSource: "@solidjs/web"`; JSX is compiled by `@solidjs/vite-plugin`.
 
 #### Naming
 
@@ -171,15 +171,15 @@ Snapshots stored in `tests/snapshots/`. Commit updated `.snap` files when behavi
 #### Reactivity
 
 - Never destructure `props`; read `props.x` where the value is used so it stays reactive.
-- A component body runs once: use `createMemo`, `<Show>`, `<Switch>`/`<Match>`, `<For>` (reference keyed) and `<Index>` (index keyed) instead of early returns, `&&` and `.map`.
-- `createEffect` (+ `onCleanup`) replaces `useEffect`; `onInput` replaces `onChange` on inputs, `value` stays controlled by a signal.
+- A component body runs once: use `createMemo`, `<Show>`, `<Switch>`/`<Match>`, and `<For>` instead of early returns, `&&` and `.map`. Use `<For keyed={false}>` for index-keyed lists. Solid 2 batches writes and splits `createEffect` into compute/apply phases.
+- `createEffect` takes compute/apply functions and cleanup is returned from the apply function (or registered with `onCleanup` in an owned scope); `onInput` replaces `onChange` on inputs, `value` stays controlled by a signal.
 - State lives in `@tanstack/store` atoms under `src/atoms/`, read through `@tanstack/solid-store` (`useSelector`/`useAtom` return accessors).
-- Kobalte components are polymorphic through `as={Component}` (there is no `asChild`); TanStack `Link` composes with `createLink(Component)`.
+- UI SDK parts compose through `render={(partProps) => <Component {...partProps} />}`; TanStack `Link` composes with `createLink(Component)`.
 
 #### UI components
 
-- `src/components/ui/` comes from solid-ui v1 (`stefan-karger/solid-ui`, Kobalte based) via `bunx solidui-cli@0.7.2 add <name>` configured by `template/ui.config.json`. Do not run its `init` (it overwrites `index.css` and `lib/utils.ts` with a Tailwind v3 template).
-- Keep registry files as shipped; adapt them only where a before/after smoke run shows a visible diff. `scroll-area.tsx`, `kbd.tsx` and `input.tsx` are the app's own.
+- `src/components/ui/` comes from Solid UI (`stefan-karger/solid-ui`, UI SDK based) via `bunx solidui-cli@1.0.1 add <name>` configured by `template/components.json`. `src/solid-ui.css` is generated; project overrides live in `src/index.css`. Preserve local tooltip/dialog/sidebar adaptations and the `slugify` helper when updating registry files.
+- Keep registry files as shipped; adapt them only where a before/after smoke run shows a visible diff. `kbd.tsx`, `badge.tsx` and `table.tsx` are the app's own.
 
 #### Imports and paths
 

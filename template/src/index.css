@@ -1,8 +1,7 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "@fontsource-variable/geist";
+@layer ui-sdk;
 
-@custom-variant dark (&:is(.dark *));
+@import "tailwindcss";
+@import "./solid-ui.css";
 
 @theme inline {
     --font-heading: var(--font-sans);

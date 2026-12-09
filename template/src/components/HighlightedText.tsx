@@ -1,4 +1,4 @@
-import { type Component, createMemo, Index, Show } from "solid-js";
+import { type Component, createMemo, For, Show } from "solid-js";
 import { highlightMatches } from "@/functions/search";
 
 export const HighlightedText: Component<{ text: string; query: string }> = (
@@ -8,7 +8,7 @@ export const HighlightedText: Component<{ text: string; query: string }> = (
 
 	return (
 		<span>
-			<Index each={parts()}>
+			<For keyed={false} each={parts()}>
 				{(part) => (
 					<Show when={part().highlight} fallback={<span>{part().text}</span>}>
 						<mark class="bg-primary/20 text-primary font-semibold rounded-[2px] px-px">
@@ -16,7 +16,7 @@ export const HighlightedText: Component<{ text: string; query: string }> = (
 						</mark>
 					</Show>
 				)}
-			</Index>
+			</For>
 		</span>
 	);
 };

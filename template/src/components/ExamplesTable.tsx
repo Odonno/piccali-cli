@@ -1,4 +1,4 @@
-import { Check } from "lucide-solid";
+import { Check } from "@lucide/solid";
 import { type Component, createMemo, For, Show } from "solid-js";
 import { TableCellValue } from "@/components/TableCellValue";
 import { TagBadge } from "@/components/TagBadge";
@@ -76,7 +76,7 @@ export const ExamplesTable: Component<ExamplesTableProps> = (props) => (
 										return (
 											<TableRow
 												tabindex={0}
-												aria-selected={isSelected()}
+												aria-selected={isSelected() ? "true" : "false"}
 												data-selected={isSelected()}
 												onClick={toggle}
 												onKeyDown={(e) => {

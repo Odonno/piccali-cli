@@ -1,4 +1,4 @@
-import { Palette } from "lucide-solid";
+import { Palette } from "@lucide/solid";
 import { Show } from "solid-js";
 import { ColorPaletteViewer } from "@/components/ColorPaletteViewer";
 import { InheritSelect } from "@/components/InheritSelect";

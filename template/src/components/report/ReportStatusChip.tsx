@@ -1,4 +1,5 @@
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+
 import { STATUS_COLOR } from "@/constants/report";
 import { cn } from "@/lib/utils";
 import type { ReportStatus } from "@/schemas/report";

@@ -1,5 +1,5 @@
-import { ListChecks } from "lucide-solid";
-import { Dynamic } from "solid-js/web";
+import { ListChecks } from "@lucide/solid";
+import { Dynamic } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 import { E2eBadges } from "@/components/e2e/E2eBadges";
 import { E2eScenarioCard } from "@/components/e2e/E2eScenarioCard";

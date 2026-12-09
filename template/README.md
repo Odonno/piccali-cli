@@ -6,11 +6,11 @@ steps and step definitions.
 
 ## Stack
 
-- [Solid 1.9](https://solidjs.com/) with `vite-plugin-solid` (`jsxImportSource: "solid-js"`)
+- [Solid 2](https://solidjs.com/) with `@solidjs/vite-plugin` (`jsxImportSource: "@solidjs/web"`)
 - [Vite 8](https://vite.dev/) and [Tailwind CSS 4](https://tailwindcss.com/) (CSS-first config in `src/index.css`)
 - [TanStack Router](https://tanstack.com/router) for Solid: file-based routes in `src/routes/`,
   generated tree in `src/routeTree.gen.ts` (`target: "solid"` in `tsr.config.json`)
-- [solid-ui v1](https://www.solid-ui.com/) components on [Kobalte](https://kobalte.dev/) in `src/components/ui/`
+- [Solid UI](https://www.solid-ui.com/) components on [UI SDK](https://ui-sdk.dev/) in `src/components/ui/`
 - [`@tanstack/store`](https://tanstack.com/store) atoms (`src/atoms/`) read through `@tanstack/solid-store`
 - [`solid-markdown`](https://github.com/andi23rosca/solid-markdown) for Gherkin descriptions and doc strings
 - Biome for formatting and linting, Vitest + `@solidjs/testing-library` for tests
@@ -33,20 +33,19 @@ bun run test         # vitest run
 ## Conventions
 
 - Props are never destructured (`props.title` keeps reactivity); a component body
-  runs once, so use `createMemo`, `<Show>`, `<Switch>`, `<For>` and `<Index>`
-  instead of early returns, `&&` and `.map`.
-- Kobalte components are polymorphic through `as={Component}` rather than `asChild`.
+  runs once, so use `createMemo`, `<Show>`, `<Switch>` and `<For>` instead of
+  early returns, `&&` and `.map`. Use `<For keyed={false}>` for index-keyed lists.
+- UI SDK parts compose through `render={(partProps) => <Component {...partProps} />}`.
 
 ## Adding UI components
 
 Components in `src/components/ui/` come from the solid-ui registry. Add one with:
 
 ```bash
-bunx solidui-cli@0.7.2 add <component> --overwrite
+bunx solidui-cli@1.0.1 add <component> --overwrite
 ```
 
-`ui.config.json` holds the aliases (`@/components/ui`, `@/lib/utils`). Do not run
-`solidui-cli init`: at 0.7.2 it overwrites `src/index.css`, writes a Tailwind v3
-`tailwind.config.cjs` and replaces `src/lib/utils.ts`. The CLI also calls
-`bun add '' …` for non-deno package managers, which bun rejects; run
-`bun add @kobalte/core` yourself if a new component needs it.
+`components.json` holds the aliases. The CLI installs UI SDK dependencies and
+keeps edited components unless `--overwrite` is passed. `src/solid-ui.css` is
+generated; project overrides live in `src/index.css`. Preserve the local
+tooltip delay, dialog overlay, sidebar layout, and `slugify` helper when updating.

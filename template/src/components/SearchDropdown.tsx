@@ -1,13 +1,5 @@
-import { Search } from "lucide-solid";
-import {
-	createEffect,
-	createMemo,
-	Index,
-	Match,
-	on,
-	Show,
-	Switch,
-} from "solid-js";
+import { Search } from "@lucide/solid";
+import { createEffect, createMemo, For, Match, Show, Switch } from "solid-js";
 import { KIND_LABEL, KindIcon, ResultRow } from "@/components/ResultRow";
 import type { SearchResult, SearchResultKind } from "@/types/search";
 
@@ -26,10 +18,8 @@ export const SearchDropdown = (props: SearchDropdownProps) => {
 
 	// Scroll active item into view
 	createEffect(
-		on(
-			() => props.activeIndex,
-			() => activeRef?.scrollIntoView({ block: "nearest" }),
-		),
+		() => props.activeIndex,
+		() => activeRef?.scrollIntoView({ block: "nearest" }),
 	);
 
 	// Group results by kind for section headers
@@ -70,7 +60,7 @@ export const SearchDropdown = (props: SearchDropdownProps) => {
 			</Match>
 			<Match when={true}>
 				<div role="listbox" class="py-1">
-					<Index each={groups()}>
+					<For keyed={false} each={groups()}>
 						{(group) => (
 							<div>
 								{/* Section header */}
@@ -79,7 +69,7 @@ export const SearchDropdown = (props: SearchDropdownProps) => {
 									{KIND_LABEL[group().kind]}s
 								</div>
 
-								<Index each={group().items}>
+								<For keyed={false} each={group().items}>
 									{(item) => (
 										<div
 											ref={(el) => {
@@ -99,10 +89,10 @@ export const SearchDropdown = (props: SearchDropdownProps) => {
 											/>
 										</div>
 									)}
-								</Index>
+								</For>
 							</div>
 						)}
-					</Index>
+					</For>
 
 					<Show when={props.results.length >= 50}>
 						<p class="px-3 py-2 text-[11px] text-muted-foreground border-t mt-1">

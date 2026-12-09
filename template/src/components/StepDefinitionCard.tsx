@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/solid-router";
 import { useSelector } from "@tanstack/solid-store";
-import { ChevronDown, ChevronUp, FileText } from "lucide-solid";
+import { ChevronDown, ChevronUp, FileText } from "@lucide/solid";
 import { For, Show, type Component } from "solid-js";
+import { cn } from "@/lib/utils";
 import { foldersAtom } from "@/atoms/state";
 import { STEP_TYPE_COLORS } from "@/constants/steps";
 import { buildFeatureUrl, buildRuleUrl } from "@/functions/feature";
@@ -57,12 +58,14 @@ export const StepDefinitionCard: Component<StepDefinitionCardProps> = (
 
 	return (
 		<li
-			class="flex flex-col rounded-md border bg-card"
-			classList={{ "border-ring/50": props.expanded }}
+			class={cn(
+				"flex flex-col rounded-md border bg-card",
+				props.expanded && "border-ring/50",
+			)}
 		>
 			<button
 				type="button"
-				aria-expanded={props.expanded}
+				aria-expanded={props.expanded ? "true" : "false"}
 				onClick={props.onToggle}
 				class="flex w-full cursor-pointer items-center gap-3.5 p-4 text-left"
 			>

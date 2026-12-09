@@ -1,13 +1,14 @@
 import type { Component } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { For, Show } from "solid-js";
+import { Dynamic } from "@solidjs/web";
 import { THEME_ICONS } from "@/components/Icons";
-import { SelectGroupHeader } from "@/components/SelectGroupHeader";
-import type { ThemeGroup } from "@/components/themeGroups";
 import { THEME_GROUPS, themeItemLabel } from "@/components/themeGroups";
 import {
 	Select,
 	SelectContent,
+	SelectGroup,
 	SelectItem,
+	SelectLabel,
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
@@ -21,46 +22,62 @@ export const ThemeSelect: Component = () => {
 	const systemLabel = getSystemLabel();
 	const itemLabel = (value: AppTheme) =>
 		value === "system" ? systemLabel : themeItemLabel(value);
+	const items = THEME_GROUPS.map((group) => ({
+		type: "group" as const,
+		label: group.label,
+		items: group.options,
+	}));
 
 	return (
 		<div class="flex flex-col gap-2">
 			<label for="theme-select" class="text-xs font-medium text-foreground">
 				Theme
 			</label>
-			<Select<AppTheme, ThemeGroup>
+			<Select<AppTheme>
 				value={theme()}
-				onChange={(value) => setTheme(value as AppTheme)}
-				options={THEME_GROUPS}
-				optionGroupChildren="options"
-				itemComponent={(p) => (
-					<SelectItem item={p.item}>
-						<span class="flex items-center gap-2">
-							<Dynamic
-								component={THEME_ICONS[p.item.rawValue]}
-								class="size-3.5"
-							/>
-							{itemLabel(p.item.rawValue)}
-						</span>
-					</SelectItem>
-				)}
-				sectionComponent={SelectGroupHeader}
+				onValueChange={(value) => value && setTheme(value)}
+				items={items}
+				itemToLabel={itemLabel}
 			>
 				<SelectTrigger id="theme-select" class="w-full h-8 text-xs">
-					<SelectValue<AppTheme>>
+					<SelectValue>
 						{(state) => (
 							<span class="flex items-center gap-2">
 								<Dynamic
-									component={THEME_ICONS[state.selectedOption()]}
+									component={THEME_ICONS[state.value as AppTheme]}
 									class="size-3.5"
 								/>
-								{state.selectedOption() === "system"
+								{state.value === "system"
 									? systemLabel
-									: THEME_LABELS[state.selectedOption()]}
+									: THEME_LABELS[state.value as AppTheme]}
 							</span>
 						)}
 					</SelectValue>
 				</SelectTrigger>
-				<SelectContent />
+				<SelectContent>
+					<For each={THEME_GROUPS}>
+						{(group) => (
+							<SelectGroup>
+								<Show when={group.label}>
+									<SelectLabel>{group.label}</SelectLabel>
+								</Show>
+								<For each={group.options}>
+									{(value) => (
+										<SelectItem value={value}>
+											<span class="flex items-center gap-2">
+												<Dynamic
+													component={THEME_ICONS[value]}
+													class="size-3.5"
+												/>
+												{itemLabel(value)}
+											</span>
+										</SelectItem>
+									)}
+								</For>
+							</SelectGroup>
+						)}
+					</For>
+				</SelectContent>
 			</Select>
 		</div>
 	);

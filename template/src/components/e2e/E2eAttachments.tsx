@@ -1,6 +1,6 @@
-import { Dynamic } from "solid-js/web";
+import { Dynamic } from "@solidjs/web";
 import { Show } from "solid-js";
-import { Camera, FileText, Play } from "lucide-solid";
+import { Camera, FileText, Play } from "@lucide/solid";
 import { STATUS_COLOR } from "@/constants/report";
 import { formatClock, isImage, isVideo } from "@/functions/e2e";
 import { plural } from "@/functions/report";

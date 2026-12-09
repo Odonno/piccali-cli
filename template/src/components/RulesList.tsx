@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/solid-router";
 import { useSelector } from "@tanstack/solid-store";
-import { ListChecks } from "lucide-solid";
+import { ListChecks } from "@lucide/solid";
 import { type Component, createMemo, For, Show } from "solid-js";
 import { foldersAtom } from "@/atoms/state";
 import { SectionHeader } from "@/components/SectionHeader";

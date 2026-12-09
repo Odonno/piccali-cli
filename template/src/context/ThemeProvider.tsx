@@ -1,10 +1,10 @@
+import type { JSX } from "@solidjs/web";
 import {
 	createContext,
 	createEffect,
 	createMemo,
 	createSignal,
-	type JSX,
-	onCleanup,
+	onSettled,
 	useContext,
 } from "solid-js";
 import {
@@ -144,10 +144,10 @@ export function ThemeProvider(props: ThemeProviderProps) {
 	// Track the system preference so "system" re-resolves when it changes.
 	const mql = window.matchMedia("(prefers-color-scheme: dark)");
 	const [prefersDark, setPrefersDark] = createSignal(mql.matches);
-	createEffect(() => {
+	onSettled(() => {
 		const onChange = (e: MediaQueryListEvent) => setPrefersDark(e.matches);
 		mql.addEventListener("change", onChange);
-		onCleanup(() => mql.removeEventListener("change", onChange));
+		return () => mql.removeEventListener("change", onChange);
 	});
 
 	const getThemeColors = (t: Exclude<AppTheme, "system">): ThemeColors => {
@@ -167,33 +167,34 @@ export function ThemeProvider(props: ThemeProviderProps) {
 	const resolvedTheme = createMemo(() => resolveTheme(theme()));
 
 	// Apply theme class + CSS variables to document
-	createEffect(() => {
-		const root = document.documentElement;
+	createEffect(
+		() => [resolvedTheme(), getThemeColors(resolvedTheme())] as const,
+		([resolved, colors]) => {
+			const root = document.documentElement;
 
-		// Remove all theme-related classes
-		root.classList.remove(
-			"light",
-			"dark",
-			"catppuccin-latte",
-			"catppuccin-frappe",
-			"catppuccin-macchiato",
-			"catppuccin-mocha",
-			"nightfall-cyan",
-			"custom",
-		);
+			// Remove all theme-related classes
+			root.classList.remove(
+				"light",
+				"dark",
+				"catppuccin-latte",
+				"catppuccin-frappe",
+				"catppuccin-macchiato",
+				"catppuccin-mocha",
+				"nightfall-cyan",
+				"custom",
+			);
 
-		const resolved = resolvedTheme();
+			// Determine dark/light class for shadcn components
+			const isDark = resolved !== "light" && resolved !== "catppuccin-latte";
+			root.classList.add(isDark ? "dark" : "light");
 
-		// Determine dark/light class for shadcn components
-		const isDark = resolved !== "light" && resolved !== "catppuccin-latte";
-		root.classList.add(isDark ? "dark" : "light");
+			// Apply palette-specific class
+			root.classList.add(resolved);
 
-		// Apply palette-specific class
-		root.classList.add(resolved);
-
-		// Apply CSS variable overrides
-		applyColors(getThemeColors(resolved));
-	});
+			// Apply CSS variable overrides
+			applyColors(colors);
+		},
+	);
 
 	const setTheme = (t: AppTheme) => {
 		localStorage.setItem(THEME_STORAGE_KEY, t);
@@ -206,7 +207,7 @@ export function ThemeProvider(props: ThemeProviderProps) {
 	};
 
 	return (
-		<ThemeProviderContext.Provider
+		<ThemeProviderContext
 			value={{
 				theme,
 				resolvedTheme,
@@ -217,7 +218,7 @@ export function ThemeProvider(props: ThemeProviderProps) {
 			}}
 		>
 			{props.children}
-		</ThemeProviderContext.Provider>
+		</ThemeProviderContext>
 	);
 }
 

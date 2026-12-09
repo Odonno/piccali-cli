@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/solid-router";
 import { useSelector } from "@tanstack/solid-store";
-import { Clock, Globe, Settings, Terminal } from "lucide-solid";
+import { Clock, Globe, Settings, Terminal } from "@lucide/solid";
 import { type Component, createMemo, createSignal, lazy, Show } from "solid-js";
 import { metadataAtom } from "@/atoms/state";
 import { SearchBar } from "@/components/SearchBar";
@@ -54,7 +54,7 @@ export const AppHeader: Component = () => {
 				</Link>
 				<SidebarTrigger
 					class={cn(
-						"static size-7 shrink-0 rounded-sm border text-muted-foreground hover:text-foreground md:absolute md:top-1/2 md:-translate-y-1/2 md:transition-[left] md:duration-200 md:ease-linear",
+						"relative z-10 size-7 shrink-0 rounded-sm border text-muted-foreground hover:text-foreground active:translate-y-0! md:active:-translate-y-1/2! md:absolute md:top-1/2 md:-translate-y-1/2 md:transition-[left] md:duration-200 md:ease-linear",
 						collapsed()
 							? "md:left-[calc(100%+0.625rem)]"
 							: "md:left-[calc(100%-2.375rem)]",
@@ -87,15 +87,19 @@ export const AppHeader: Component = () => {
 					</div>
 					<Tooltip>
 						<TooltipTrigger
-							as={Button<"button">}
-							variant="outline"
-							size="icon"
-							onClick={() => setSettingsOpen(true)}
-							aria-label="Open settings"
-							class="size-8 text-muted-foreground hover:text-foreground cursor-pointer"
-						>
-							<Settings class="size-3.5" />
-						</TooltipTrigger>
+							render={(partProps) => (
+								<Button
+									{...partProps}
+									variant="outline"
+									size="icon"
+									onClick={() => setSettingsOpen(true)}
+									aria-label="Open settings"
+									class="size-8 text-muted-foreground hover:text-foreground cursor-pointer"
+								>
+									<Settings class="size-3.5" />
+								</Button>
+							)}
+						/>
 						<TooltipContent>Settings</TooltipContent>
 					</Tooltip>
 				</div>

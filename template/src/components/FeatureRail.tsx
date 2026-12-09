@@ -1,4 +1,4 @@
-import { ChevronsLeft, ChevronsRight } from "lucide-solid";
+import { ChevronsLeft, ChevronsRight } from "@lucide/solid";
 import { type Component, createMemo, createSignal, Show } from "solid-js";
 import { ActiveExampleSection } from "@/components/ActiveExampleSection";
 import { EdgeResizer } from "@/components/EdgeResizer";
@@ -126,7 +126,7 @@ export const FeatureRail: Component<FeatureRailProps> = (props) => {
 				type="button"
 				onClick={toggle}
 				aria-label={open() ? "Hide outline rail" : "Show outline rail"}
-				aria-expanded={open()}
+				aria-expanded={open() ? "true" : "false"}
 				class="absolute bottom-8 left-0 z-30 flex size-7 -translate-x-full items-center justify-center rounded-l-[8px] border border-r-0 bg-card text-muted-foreground hover:text-foreground cursor-pointer"
 			>
 				<Show when={open()} fallback={<ChevronsLeft class="size-3.5" />}>

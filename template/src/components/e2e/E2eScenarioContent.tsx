@@ -7,7 +7,7 @@ import {
 	Paperclip,
 	Play,
 	Video,
-} from "lucide-solid";
+} from "@lucide/solid";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { E2eBadges } from "@/components/e2e/E2eBadges";
 import {

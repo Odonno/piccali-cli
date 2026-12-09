@@ -1,4 +1,4 @@
-import { FileText } from "lucide-solid";
+import { FileText } from "@lucide/solid";
 
 export const EmptySelection = () => (
 	<div class="flex flex-col items-center justify-center gap-5 h-full text-muted-foreground py-20">

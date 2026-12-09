@@ -1,5 +1,5 @@
-import { ChevronDown, ChevronRight, Play } from "lucide-solid";
-import { Dynamic } from "solid-js/web";
+import { ChevronDown, ChevronRight, Play } from "@lucide/solid";
+import { Dynamic } from "@solidjs/web";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { E2eRunSteps } from "@/components/e2e/E2eRunSteps";
 import { ReportStatusChip } from "@/components/report/ReportStatusChip";
@@ -57,7 +57,7 @@ export const E2eScenarioCard = (props: Props) => {
 				<button
 					type="button"
 					onClick={() => setCollapsed((c) => !c)}
-					aria-expanded={!collapsed()}
+					aria-expanded={!collapsed() ? "true" : "false"}
 					class="flex size-5 shrink-0 items-center justify-center text-muted-foreground/60 hover:text-foreground"
 				>
 					{collapsed() ? (

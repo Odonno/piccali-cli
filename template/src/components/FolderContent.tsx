@@ -1,5 +1,5 @@
 import { useSelector } from "@tanstack/solid-store";
-import { Folder } from "lucide-solid";
+import { Folder } from "@lucide/solid";
 import { type Component, createMemo, For, Show } from "solid-js";
 import { foldersAtom } from "@/atoms/state";
 import { Breadcrumb } from "@/components/Breadcrumb";

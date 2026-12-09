@@ -1,6 +1,7 @@
-import { CircleDashed } from "lucide-solid";
-import { Dynamic } from "solid-js/web";
+import { CircleDashed } from "@lucide/solid";
+import { Dynamic } from "@solidjs/web";
 import { For, Show } from "solid-js";
+import { cn } from "@/lib/utils";
 import { MarkdownContent } from "@/components/MarkdownContent";
 import { ReportErrorPanel } from "@/components/report/ReportErrorPanel";
 import { StepTable } from "@/components/StepTable";
@@ -48,11 +49,12 @@ export const StepList = (props: {
 		props.statuses !== undefined || props.notRun !== undefined;
 	return (
 		<div
-			class="grid items-baseline gap-x-2.5 gap-y-1"
-			classList={{
-				"grid-cols-[max-content_max-content_1fr]": hasOverlay(),
-				"grid-cols-[max-content_1fr]": !hasOverlay(),
-			}}
+			class={cn(
+				"grid items-baseline gap-x-2.5 gap-y-1",
+				hasOverlay()
+					? "grid-cols-[max-content_max-content_1fr]"
+					: "grid-cols-[max-content_1fr]",
+			)}
 		>
 			<For each={props.steps}>
 				{(step, index) => {
@@ -105,7 +107,7 @@ export const StepList = (props: {
 							>
 								{trimmed}
 							</span>
-							<span classList={{ "text-muted-foreground/60": notRun() }}>
+							<span class={notRun() ? "text-muted-foreground/60" : undefined}>
 								<StepTextWithVars
 									text={props.texts?.get(index()) ?? step.text}
 									vars={props.vars ?? null}

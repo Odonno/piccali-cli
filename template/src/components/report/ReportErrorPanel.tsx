@@ -1,4 +1,4 @@
-import { MapPin } from "lucide-solid";
+import { MapPin } from "@lucide/solid";
 import { Show } from "solid-js";
 import { ReportStatusChip } from "@/components/report/ReportStatusChip";
 import { STATUS_COLOR } from "@/constants/report";

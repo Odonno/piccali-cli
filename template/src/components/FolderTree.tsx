@@ -1,6 +1,6 @@
 import { useRouterState } from "@tanstack/solid-router";
 import { useAtom } from "@tanstack/solid-store";
-import { ChevronRight, Folder, FolderOpen } from "lucide-solid";
+import { ChevronRight, Folder, FolderOpen } from "@lucide/solid";
 import { type Component, createMemo, For, Show } from "solid-js";
 import { sidebarOpenKeysAtom } from "@/atoms/sidebar";
 import { FeatureTreeItem } from "@/components/FeatureTreeItem";
@@ -80,43 +80,47 @@ export const FolderTree: Component<FolderTreeProps> = (props) => {
 
 				return (
 					<Collapsible
-						as={SidebarMenuItem}
+						render={(partProps) => <SidebarMenuItem {...partProps} />}
 						open={isOpen()}
 						onOpenChange={() => toggleKey(key())}
 						class="group/collapsible"
 					>
 						<CollapsibleTrigger
-							as={SidebarMenuButton}
-							isActive={isActive()}
-							class={folderRowClass(isRoot, highlighted())}
-							tooltip={folder.name}
-						>
-							{/* Chevron first, as in the mockup; a spacer keeps rows without children aligned.
-							    Both hide in the icon-collapsed sidebar so the folder icon stays visible. */}
-							<Show
-								when={hasChildren}
-								fallback={
-									<span class="size-3 shrink-0 group-data-[collapsible=icon]:hidden" />
-								}
-							>
-								<ChevronRight
-									class={cn(
-										CHEVRON_CLASS,
-										"group-data-[expanded]/collapsible:rotate-90",
-									)}
-								/>
-							</Show>
-							<Show
-								when={isOpen()}
-								fallback={<Folder class={cn("shrink-0", folderIcon())} />}
-							>
-								<FolderOpen class={cn("shrink-0", folderIcon())} />
-							</Show>
-							<span class={labelClass(highlighted())}>{folder.name}</span>
-							<Show when={count > 0}>
-								<span class={countClass(highlighted())}>{count}</span>
-							</Show>
-						</CollapsibleTrigger>
+							render={(partProps) => (
+								<SidebarMenuButton
+									{...partProps}
+									isActive={isActive()}
+									class={folderRowClass(isRoot, highlighted())}
+									tooltip={folder.name}
+								>
+									{/* Chevron first, as in the mockup; a spacer keeps rows without children aligned.
+															    Both hide in the icon-collapsed sidebar so the folder icon stays visible. */}
+									<Show
+										when={hasChildren}
+										fallback={
+											<span class="size-3 shrink-0 group-data-[collapsible=icon]:hidden" />
+										}
+									>
+										<ChevronRight
+											class={cn(
+												CHEVRON_CLASS,
+												"group-data-[expanded]/collapsible:rotate-90",
+											)}
+										/>
+									</Show>
+									<Show
+										when={isOpen()}
+										fallback={<Folder class={cn("shrink-0", folderIcon())} />}
+									>
+										<FolderOpen class={cn("shrink-0", folderIcon())} />
+									</Show>
+									<span class={labelClass(highlighted())}>{folder.name}</span>
+									<Show when={count > 0}>
+										<span class={countClass(highlighted())}>{count}</span>
+									</Show>
+								</SidebarMenuButton>
+							)}
+						/>
 
 						<CollapsibleContent>
 							<SidebarMenuSub class={childrenClass(isRoot)}>

@@ -4,7 +4,6 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
 	Show,
 } from "solid-js";
 import { scenarioImprovementsAtom } from "@/atoms/scenarioImprovements";
@@ -63,7 +62,8 @@ export const ScenarioCard: Component<ScenarioCardProps> = (props) => {
 	let root: HTMLDivElement | undefined;
 	let clicked = false;
 	createEffect(
-		on([() => props.active, () => props.activeExample()], ([active], prev) => {
+		() => [props.active, props.activeExample()] as const,
+		([active, activeExample], prev) => {
 			const wasActive = prev?.[0] ?? false;
 			if (active && !wasActive && !clicked)
 				root?.scrollIntoView({ block: "start" });
@@ -75,10 +75,10 @@ export const ScenarioCard: Component<ScenarioCardProps> = (props) => {
 				props.onSelectExample(local);
 				setLocalExample(undefined);
 			} else if (!active && wasActive && prev?.[1]) {
-				setLocalExample(prev[1]);
+				setLocalExample(activeExample);
 			}
 			clicked = false;
-		}),
+		},
 	);
 
 	const select = () => {

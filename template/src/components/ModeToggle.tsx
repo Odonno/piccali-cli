@@ -1,6 +1,6 @@
-import { Monitor, Moon, Sun } from "lucide-solid";
+import { Monitor, Moon, Sun } from "@lucide/solid";
 import type { Component } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { Dynamic } from "@solidjs/web";
 import { Button } from "@/components/ui/button";
 import {
 	Tooltip,
@@ -37,27 +37,31 @@ export const ModeToggle: Component = () => {
 	};
 
 	return (
-		<Tooltip placement="bottom">
+		<Tooltip>
 			<TooltipTrigger
-				as={Button<"button">}
-				variant="ghost"
-				size="icon"
-				onClick={handleClick}
-				aria-label={NEXT_LABEL[currentTheme()]}
-				class="size-8 text-muted-foreground hover:text-foreground"
-			>
-				<Dynamic
-					component={
-						currentTheme() === "light"
-							? Sun
-							: currentTheme() === "dark"
-								? Moon
-								: Monitor
-					}
-					class="size-4 transition-all"
-				/>
-			</TooltipTrigger>
-			<TooltipContent>
+				render={(partProps) => (
+					<Button
+						{...partProps}
+						variant="ghost"
+						size="icon"
+						onClick={handleClick}
+						aria-label={NEXT_LABEL[currentTheme()]}
+						class="size-8 text-muted-foreground hover:text-foreground"
+					>
+						<Dynamic
+							component={
+								currentTheme() === "light"
+									? Sun
+									: currentTheme() === "dark"
+										? Moon
+										: Monitor
+							}
+							class="size-4 transition-all"
+						/>
+					</Button>
+				)}
+			/>
+			<TooltipContent side="bottom">
 				<p>{LABELS[currentTheme()]}</p>
 			</TooltipContent>
 		</Tooltip>

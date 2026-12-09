@@ -1,4 +1,4 @@
-import { BookOpen } from "lucide-solid";
+import { BookOpen } from "@lucide/solid";
 import { type Component, createMemo, createSignal, Show } from "solid-js";
 import { FeatureHeader } from "@/components/FeatureHeader";
 import { FeatureRail } from "@/components/FeatureRail";

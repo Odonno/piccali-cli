@@ -1,14 +1,8 @@
 import { createHotkey } from "@tanstack/solid-hotkeys";
 import { useNavigate, useRouterState } from "@tanstack/solid-router";
 import { useAtom, useSelector } from "@tanstack/solid-store";
-import { Search, X } from "lucide-solid";
-import {
-	type Component,
-	createEffect,
-	createMemo,
-	onCleanup,
-	Show,
-} from "solid-js";
+import { Search, X } from "@lucide/solid";
+import { type Component, createMemo, onSettled, Show } from "solid-js";
 import {
 	searchActiveIndexAtom,
 	searchIsOpenAtom,
@@ -46,16 +40,14 @@ export const SearchBar: Component = () => {
 	const results = createMemo(() => searchData(folders(), query()));
 
 	// Close on outside click
-	createEffect(() => {
+	onSettled(() => {
 		const handlePointerDown = (e: PointerEvent) => {
 			if (containerRef && !containerRef.contains(e.target as Node)) {
 				setIsOpen(false);
 			}
 		};
 		document.addEventListener("pointerdown", handlePointerDown);
-		onCleanup(() =>
-			document.removeEventListener("pointerdown", handlePointerDown),
-		);
+		return () => document.removeEventListener("pointerdown", handlePointerDown);
 	});
 
 	createHotkey(
@@ -153,7 +145,7 @@ export const SearchBar: Component = () => {
 					ref={inputRef}
 					type="text"
 					role="combobox"
-					aria-expanded={isOpen()}
+					aria-expanded={isOpen() ? "true" : "false"}
 					aria-controls="search-results-listbox"
 					aria-autocomplete="list"
 					aria-activedescendant={

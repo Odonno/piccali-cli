@@ -6,7 +6,14 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"includes": ["**", "!!**/dist", "!src/index.css", "!src/routeTree.gen.ts"]
+		"includes": [
+			"**",
+			"!!**/dist",
+			"!!**/dist-single",
+			"!src/index.css",
+			"!src/solid-ui.css",
+			"!src/routeTree.gen.ts"
+		]
 	},
 	"formatter": {
 		"enabled": true,

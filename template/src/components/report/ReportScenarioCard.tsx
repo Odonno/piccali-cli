@@ -1,5 +1,5 @@
-import { ChevronDown, ChevronRight } from "lucide-solid";
-import { Dynamic } from "solid-js/web";
+import { ChevronDown, ChevronRight } from "@lucide/solid";
+import { Dynamic } from "@solidjs/web";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { StepList } from "@/components/StepList";
 import type { StepStatus } from "@/components/StepList";
@@ -87,7 +87,7 @@ export const ReportScenarioCard = (props: Props) => {
 				<button
 					type="button"
 					onClick={() => setCollapsed((c) => !c)}
-					aria-expanded={!collapsed()}
+					aria-expanded={!collapsed() ? "true" : "false"}
 					class="flex size-5 items-center justify-center text-muted-foreground/60 hover:text-foreground"
 				>
 					{collapsed() ? (

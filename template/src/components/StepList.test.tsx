@@ -1,6 +1,7 @@
+import type { JSX } from "@solidjs/web";
 // @vitest-environment jsdom
 import { render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
+
 import { v4 as uuidv4 } from "uuid";
 import { describe, expect, test } from "vitest";
 import type { Step, StepType } from "@/schemas/data";

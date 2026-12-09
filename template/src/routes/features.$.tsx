@@ -90,11 +90,14 @@ const FeatureOrRulePage = () => {
 
 	// If this is a rule page but the URL has no /rules/ — redirect to feature
 	// (defensive: shouldn't happen but handle gracefully)
-	createEffect(() => {
-		if (ruleSlug() && !resolvedRule()) {
-			navigate({ to: `/features/${featureSegments().join("/")}` });
-		}
-	});
+	createEffect(
+		() => Boolean(ruleSlug() && !resolvedRule()),
+		(shouldRedirect) => {
+			if (shouldRedirect) {
+				navigate({ to: `/features/${featureSegments().join("/")}` });
+			}
+		},
+	);
 
 	return (
 		<Switch>

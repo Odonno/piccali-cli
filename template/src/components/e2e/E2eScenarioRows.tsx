@@ -1,5 +1,5 @@
 import { useRouterState } from "@tanstack/solid-router";
-import { Dynamic } from "solid-js/web";
+import { Dynamic } from "@solidjs/web";
 import { For } from "solid-js";
 import {
 	ROW_CLASS,

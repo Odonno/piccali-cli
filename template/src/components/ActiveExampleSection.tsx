@@ -65,7 +65,7 @@ export const ActiveExampleSection: Component<ActiveExampleSectionProps> = (
 										props.onSelectExample(selected() ? null : chip.key)
 									}
 									title={chip.title}
-									aria-pressed={selected()}
+									aria-pressed={selected() ? "true" : "false"}
 									class={cn(
 										"max-w-32 truncate rounded-[5px] px-2.5 py-0.5 font-mono text-xs cursor-pointer",
 										selected()

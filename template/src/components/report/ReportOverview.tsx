@@ -7,8 +7,9 @@ import {
 	ListChecks,
 	Terminal,
 	Timer,
-} from "lucide-solid";
+} from "@lucide/solid";
 import { createMemo, createSignal, For, Show } from "solid-js";
+import { cn } from "@/lib/utils";
 import { useSelector } from "@tanstack/solid-store";
 import { foldersAtom } from "@/atoms/state";
 import { ReportBadge } from "@/components/report/ReportBadge";
@@ -143,10 +144,10 @@ export const ReportOverview = (props: Props) => {
 				<div class="flex flex-wrap items-center gap-2">
 					<ReportBadge icon={kind().icon}>
 						<span
-							class="font-bold tracking-[1px]"
-							classList={{
-								"text-violet-600 dark:text-violet-400": props.kind === "e2e",
-							}}
+							class={cn(
+								"font-bold tracking-[1px]",
+								props.kind === "e2e" && "text-violet-600 dark:text-violet-400",
+							)}
 						>
 							{kind().label}
 						</span>
@@ -222,13 +223,13 @@ export const ReportOverview = (props: Props) => {
 						{(pill) => (
 							<button
 								type="button"
-								aria-pressed={filter() === pill.key}
+								aria-pressed={filter() === pill.key ? "true" : "false"}
 								onClick={() => setFilter(pill.key)}
-								class="h-8 rounded-md border px-3.5 font-mono text-xs transition-opacity"
-								classList={{
-									"bg-secondary font-semibold": filter() === pill.key,
-									"opacity-40": filter() !== pill.key,
-								}}
+								class={cn(
+									"h-8 rounded-md border px-3.5 font-mono text-xs transition-opacity",
+									filter() === pill.key && "bg-secondary font-semibold",
+									filter() !== pill.key && "opacity-40",
+								)}
 							>
 								{pill.label}
 							</button>

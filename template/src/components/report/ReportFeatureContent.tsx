@@ -1,4 +1,4 @@
-import { FileCode, FileText, FlaskConical, ListChecks } from "lucide-solid";
+import { FileCode, FileText, FlaskConical, ListChecks } from "@lucide/solid";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { MarkdownContent } from "@/components/MarkdownContent";

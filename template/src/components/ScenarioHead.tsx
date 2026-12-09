@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight } from "lucide-solid";
+import { ChevronDown, ChevronRight } from "@lucide/solid";
 import { type Component, For, Show } from "solid-js";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
 import { StepTextWithVars } from "@/components/StepTextWithVars";
@@ -29,7 +29,7 @@ export const ScenarioHead: Component<ScenarioHeadProps> = (props) => {
 			<button
 				type="button"
 				onClick={props.onToggle}
-				aria-expanded={!props.collapsed}
+				aria-expanded={!props.collapsed ? "true" : "false"}
 				aria-label={props.collapsed ? "Expand scenario" : "Collapse scenario"}
 				class="shrink-0 text-muted-foreground hover:text-foreground cursor-pointer print:hidden"
 			>

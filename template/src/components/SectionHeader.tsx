@@ -1,6 +1,6 @@
 import type { Component } from "solid-js";
 import { Show } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { Dynamic } from "@solidjs/web";
 
 /** Section heading with its icon and an optional count ("Scenarios 3"). */
 export const SectionHeader: Component<{

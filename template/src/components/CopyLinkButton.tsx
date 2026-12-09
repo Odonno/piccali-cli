@@ -1,4 +1,4 @@
-import { Check, Link as LinkIcon } from "lucide-solid";
+import { Check, Link as LinkIcon } from "@lucide/solid";
 import { type Component, createSignal, Show } from "solid-js";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,20 +28,24 @@ export const CopyLinkButton: Component<{
 	return (
 		<Tooltip>
 			<TooltipTrigger
-				as={Button<"button">}
-				variant={props.variant ?? "outline"}
-				size="icon"
-				onClick={copy}
-				aria-label="Copy link"
-				class={cn(
-					"size-8 rounded-[6px] text-muted-foreground hover:text-foreground cursor-pointer print:hidden",
-					props.class,
+				render={(partProps) => (
+					<Button
+						{...partProps}
+						variant={props.variant ?? "outline"}
+						size="icon"
+						onClick={copy}
+						aria-label="Copy link"
+						class={cn(
+							"size-8 rounded-[6px] text-muted-foreground hover:text-foreground cursor-pointer print:hidden",
+							props.class,
+						)}
+					>
+						<Show when={copied()} fallback={<LinkIcon class="size-3.5" />}>
+							<Check class="size-3.5" />
+						</Show>
+					</Button>
 				)}
-			>
-				<Show when={copied()} fallback={<LinkIcon class="size-3.5" />}>
-					<Check class="size-3.5" />
-				</Show>
-			</TooltipTrigger>
+			/>
 			<TooltipContent>{copied() ? "Copied" : "Copy link"}</TooltipContent>
 		</Tooltip>
 	);

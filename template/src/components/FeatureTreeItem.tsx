@@ -1,6 +1,6 @@
 import { useRouterState } from "@tanstack/solid-router";
 import { useAtom, useSelector } from "@tanstack/solid-store";
-import { ChevronRight, FileText } from "lucide-solid";
+import { ChevronRight, FileText } from "@lucide/solid";
 import { type Component, createMemo, For, Show } from "solid-js";
 import { sidebarOpenKeysAtom } from "@/atoms/sidebar";
 import { e2eReportJoinAtom, reportJoinAtom } from "@/atoms/state";
@@ -130,7 +130,7 @@ export const FeatureTreeItem: Component<FeatureTreeItemProps> = (props) => {
 			fallback={
 				/* Feature with rules — nested collapsible inside the folder */
 				<Collapsible
-					as={SidebarMenuSubItem}
+					render={(partProps) => <SidebarMenuSubItem {...partProps} />}
 					open={isFeatureOpen()}
 					onOpenChange={() =>
 						setOpenKeys((prev) => ({
@@ -141,21 +141,25 @@ export const FeatureTreeItem: Component<FeatureTreeItemProps> = (props) => {
 					class="group/feature-collapsible"
 				>
 					<CollapsibleTrigger
-						as={SidebarMenuSubLink}
-						to={featureUrl()}
-						isActive={featureIsActive()}
-						class={featureRowClass(featureIsAncestor(), highlighted())}
-					>
-						<ChevronRight
-							class={cn(
-								CHEVRON_CLASS,
-								"group-data-[expanded]/feature-collapsible:rotate-90",
-							)}
-						/>
-						<FileText class="shrink-0" />
-						<span class={labelClass(highlighted())}>{label}</span>
-						{countSpan}
-					</CollapsibleTrigger>
+						render={(partProps) => (
+							<SidebarMenuSubLink
+								{...partProps}
+								to={featureUrl()}
+								isActive={featureIsActive()}
+								class={featureRowClass(featureIsAncestor(), highlighted())}
+							>
+								<ChevronRight
+									class={cn(
+										CHEVRON_CLASS,
+										"group-data-[expanded]/feature-collapsible:rotate-90",
+									)}
+								/>
+								<FileText class="shrink-0" />
+								<span class={labelClass(highlighted())}>{label}</span>
+								{countSpan}
+							</SidebarMenuSubLink>
+						)}
+					/>
 					<CollapsibleContent>
 						<SidebarMenuSub class={childrenClass(false)}>
 							<For each={props.feature.rules}>
@@ -175,19 +179,23 @@ export const FeatureTreeItem: Component<FeatureTreeItemProps> = (props) => {
 			}
 		>
 			<SidebarMenuSubItem>
-				<Tooltip placement="right">
+				<Tooltip>
 					<TooltipTrigger
-						as={SidebarMenuSubLink}
-						to={featureUrl()}
-						isActive={featureIsActive()}
-						class={featureRowClass(featureIsAncestor(), highlighted())}
-					>
-						<span class="size-3 shrink-0" />
-						<FileText class="shrink-0" />
-						<span class={labelClass(featureIsActive())}>{label}</span>
-						{countSpan}
-					</TooltipTrigger>
-					<TooltipContent>
+						render={(partProps) => (
+							<SidebarMenuSubLink
+								{...partProps}
+								to={featureUrl()}
+								isActive={featureIsActive()}
+								class={featureRowClass(featureIsAncestor(), highlighted())}
+							>
+								<span class="size-3 shrink-0" />
+								<FileText class="shrink-0" />
+								<span class={labelClass(featureIsActive())}>{label}</span>
+								{countSpan}
+							</SidebarMenuSubLink>
+						)}
+					/>
+					<TooltipContent side="right">
 						<FeatureTooltipContent feature={props.feature} label={label} />
 					</TooltipContent>
 				</Tooltip>

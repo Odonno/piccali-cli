@@ -1,4 +1,4 @@
-import { type Component, Index, Show } from "solid-js";
+import { type Component, For, Show } from "solid-js";
 import { StepTextWithVars } from "@/components/StepTextWithVars";
 import { TableCellValue } from "@/components/TableCellValue";
 import {
@@ -22,20 +22,20 @@ export const StepTable: Component<{
 				<Table>
 					<TableHeader>
 						<TableRow>
-							<Index each={table().header}>
+							<For keyed={false} each={table().header}>
 								{(col) => (
 									<TableHead class="h-7 px-3 font-mono text-[11px] font-bold">
 										{col()}
 									</TableHead>
 								)}
-							</Index>
+							</For>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
-						<Index each={table().rows}>
+						<For keyed={false} each={table().rows}>
 							{(row) => (
 								<TableRow>
-									<Index each={row()}>
+									<For keyed={false} each={row()}>
 										{(cell) => (
 											<TableCell class="py-1.5 px-3 font-mono text-[11px]">
 												<Show
@@ -53,10 +53,10 @@ export const StepTable: Component<{
 												</Show>
 											</TableCell>
 										)}
-									</Index>
+									</For>
 								</TableRow>
 							)}
-						</Index>
+						</For>
 					</TableBody>
 				</Table>
 			</div>

@@ -3,7 +3,7 @@ import {
 	ChevronsDownUp,
 	ChevronsUpDown,
 	Layers,
-} from "lucide-solid";
+} from "@lucide/solid";
 import { type Component, createMemo, For, Show } from "solid-js";
 import { ScenarioCard } from "@/components/ScenarioCard";
 import { SectionHeader } from "@/components/SectionHeader";

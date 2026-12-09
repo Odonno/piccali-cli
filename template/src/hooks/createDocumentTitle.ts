@@ -5,10 +5,10 @@ import { metadataAtom } from "@/atoms/state";
 export const createDocumentTitle = () => {
 	const metadata = useSelector(metadataAtom);
 
-	createEffect(() => {
-		const title = metadata()?.title;
-		if (title) {
-			document.title = title;
-		}
-	});
+	createEffect(
+		() => metadata()?.title,
+		(title) => {
+			if (title) document.title = title;
+		},
+	);
 };

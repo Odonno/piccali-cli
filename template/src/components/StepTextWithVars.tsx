@@ -1,4 +1,4 @@
-import { type Component, createMemo, Index, Show } from "solid-js";
+import { type Component, createMemo, For, Show } from "solid-js";
 
 /** Value of a `<name>` placeholder under `vars`; undefined when `part` is plain text or an unknown variable. */
 const resolveVar = (part: string, vars: Record<string, string> | null) => {
@@ -20,7 +20,7 @@ export const StepTextWithVars: Component<{
 
 	return (
 		<span>
-			<Index each={parts()}>
+			<For keyed={false} each={parts()}>
 				{(part) => {
 					const value = () => resolveVar(part(), props.vars);
 					return (
@@ -31,7 +31,7 @@ export const StepTextWithVars: Component<{
 						</Show>
 					);
 				}}
-			</Index>
+			</For>
 		</span>
 	);
 };

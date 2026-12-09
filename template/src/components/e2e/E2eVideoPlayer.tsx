@@ -1,4 +1,4 @@
-import { Play } from "lucide-solid";
+import { Play } from "@lucide/solid";
 import { createSignal, Show } from "solid-js";
 import { formatClock } from "@/functions/e2e";
 import { cn } from "@/lib/utils";

@@ -3,7 +3,7 @@ import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin";
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -14,8 +14,8 @@ export default defineConfig({
 			autoCodeSplitting: true,
 		}),
 		solid(),
-		// Remove the generated data.json from the build output — it is produced at
-		// Cargo build time and should not be bundled as a static asset.
+		// Remove the generated data.json from the build output —
+		// it is produced at Cargo build time and should not be bundled as a static asset.
 		{
 			name: "exclude-data-json",
 			closeBundle() {
@@ -48,12 +48,10 @@ export default defineConfig({
 	build: {
 		rollupOptions: {
 			output: {
-				// vite 8.4 (rolldown 1.3) stopped splitting shared modules out of the
-				// entry chunk, which inlined Icons/lucide-solid into index (+150 kB).
-				// shortcut: only the icon vendor needs pinning; automatic splitting
-				// still handles routes/shared chunks.
+				// vite 8.4 (rolldown 1.3) stopped splitting shared modules out of the entry chunk, which inlined Icons/@lucide/solid into index (+150 kB).
+				// shortcut: only the icon vendor needs pinning; automatic splitting still handles routes/shared chunks.
 				codeSplitting: {
-					groups: [{ name: "Icon", test: /Icons\.tsx|lucide-solid/ }],
+					groups: [{ name: "Icon", test: /Icons\.tsx|@lucide\/solid/ }],
 				},
 			},
 		},

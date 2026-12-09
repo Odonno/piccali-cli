@@ -1,4 +1,4 @@
-import { X } from "lucide-solid";
+import { X } from "@lucide/solid";
 import { Show } from "solid-js";
 import { keywordColor } from "@/constants/report";
 import type { ReportFeature, ReportScenario } from "@/schemas/report";

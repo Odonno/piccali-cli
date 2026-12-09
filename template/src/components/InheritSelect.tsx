@@ -1,11 +1,12 @@
 import type { Component } from "solid-js";
-import { SelectGroupHeader } from "@/components/SelectGroupHeader";
-import type { ThemeGroup } from "@/components/themeGroups";
+import { For, Show } from "solid-js";
 import { INHERIT_GROUPS, themeItemLabel } from "@/components/themeGroups";
 import {
 	Select,
 	SelectContent,
+	SelectGroup,
 	SelectItem,
+	SelectLabel,
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
@@ -23,34 +24,46 @@ export const InheritSelect: Component = () => {
 			colors: { ...THEME_COLORS_MAP[sourceTheme] },
 		});
 	};
+	const items = INHERIT_GROUPS.map((group) => ({
+		type: "group" as const,
+		label: group.label,
+		items: group.options,
+	}));
 
 	return (
 		<div class="flex flex-col gap-2">
 			<label for="inherit-select" class="text-xs font-medium text-foreground">
 				Inherit colors from
 			</label>
-			<Select<AppTheme, ThemeGroup>
+			<Select<AppTheme>
 				value={customTheme().inheritFrom ?? "dark"}
-				onChange={(value) => {
-					if (value !== null) {
-						inheritFrom(value);
-					}
-				}}
-				options={INHERIT_GROUPS}
-				optionGroupChildren="options"
-				itemComponent={(p) => (
-					<SelectItem item={p.item}>
-						{themeItemLabel(p.item.rawValue)}
-					</SelectItem>
-				)}
-				sectionComponent={SelectGroupHeader}
+				onValueChange={(value) => value && inheritFrom(value)}
+				items={items}
+				itemToLabel={themeItemLabel}
 			>
 				<SelectTrigger id="inherit-select" class="w-full h-8 text-xs">
-					<SelectValue<AppTheme>>
-						{(state) => themeItemLabel(state.selectedOption())}
+					<SelectValue>
+						{(state) => themeItemLabel(state.value as AppTheme)}
 					</SelectValue>
 				</SelectTrigger>
-				<SelectContent />
+				<SelectContent>
+					<For each={INHERIT_GROUPS}>
+						{(group) => (
+							<SelectGroup>
+								<Show when={group.label}>
+									<SelectLabel>{group.label}</SelectLabel>
+								</Show>
+								<For each={group.options}>
+									{(value) => (
+										<SelectItem value={value}>
+											{themeItemLabel(value)}
+										</SelectItem>
+									)}
+								</For>
+							</SelectGroup>
+						)}
+					</For>
+				</SelectContent>
 			</Select>
 		</div>
 	);

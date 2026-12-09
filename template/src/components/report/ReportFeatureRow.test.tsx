@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 // @vitest-environment jsdom
 import {
 	createMemoryHistory,
@@ -6,7 +7,7 @@ import {
 	RouterContextProvider,
 } from "@tanstack/solid-router";
 import { render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
+
 import { describe, expect, test } from "vitest";
 import type { ReportFeature } from "@/schemas/report";
 import { ReportFeatureRow } from "./ReportFeatureRow";

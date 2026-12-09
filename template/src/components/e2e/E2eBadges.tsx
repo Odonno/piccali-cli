@@ -1,5 +1,6 @@
-import { Clapperboard, FileCode, Globe, Timer } from "lucide-solid";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Clapperboard, FileCode, Globe, Timer } from "@lucide/solid";
+
 import { Show } from "solid-js";
 import { ReportBadge } from "@/components/report/ReportBadge";
 import { runLabel } from "@/functions/e2e";

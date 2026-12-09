@@ -1,4 +1,4 @@
-import { Dynamic } from "solid-js/web";
+import { Dynamic } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 import { StepList, type StepStatus } from "@/components/StepList";
 import { AttachmentThumb } from "@/components/e2e/E2eAttachments";

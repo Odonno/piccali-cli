@@ -1,4 +1,5 @@
-import type { Component, JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 
 /** Mono 11px chip with an icon, as the mockups' badge rows. */
 export const ReportBadge = (props: {

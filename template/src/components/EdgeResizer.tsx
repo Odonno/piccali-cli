@@ -77,7 +77,7 @@ export const EdgeResizer: Component<EdgeResizerProps> = (props) => {
 			aria-valuemin={props.min}
 			aria-valuemax={props.max}
 			aria-valuenow={props.width}
-			tabIndex={0}
+			tabindex={0}
 			title="Drag to resize, click to toggle"
 			data-resizing={resizing() ? "" : undefined}
 			onPointerDown={onPointerDown}

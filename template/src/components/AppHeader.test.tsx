@@ -44,7 +44,16 @@ describe("AppHeader", () => {
 		screen.getByRole("button", { name: "Open settings" }).click();
 
 		// The dialog is portalled to <body>, hence `screen` rather than the render result.
-		const dialog = await screen.findByRole("dialog");
-		expect(dialog.textContent).toContain("Settings");
+		await vi.waitFor(
+			() => {
+				expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+			},
+			{ timeout: 5000 },
+		);
+		// jsdom does not implement the native popover visibility used by UI SDK.
+		const dialog = document.querySelector('[role="dialog"]');
+		expect(dialog?.textContent).toContain("Settings");
+		// Let UI SDK's post-paint modal work finish before jsdom is torn down.
+		await new Promise((resolve) => setTimeout(resolve, 50));
 	});
 });

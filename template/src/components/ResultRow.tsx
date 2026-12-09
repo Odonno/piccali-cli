@@ -3,10 +3,10 @@ import {
 	FileText,
 	ListChecks,
 	Tag as TagIcon,
-} from "lucide-solid";
+} from "@lucide/solid";
 import type { Component } from "solid-js";
 import { Show } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { Dynamic } from "@solidjs/web";
 import { HighlightedText } from "@/components/HighlightedText";
 import { cn } from "@/lib/utils";
 import type { SearchResult, SearchResultKind } from "@/types/search";
@@ -47,7 +47,7 @@ export const ResultRow: Component<ResultRowProps> = (props) => (
 	<button
 		type="button"
 		role="option"
-		aria-selected={props.isActive}
+		aria-selected={props.isActive ? "true" : "false"}
 		onMouseEnter={props.onMouseEnter}
 		onClick={props.onClick}
 		class={cn(
