@@ -65,11 +65,6 @@ export const ScenarioHead: Component<ScenarioHeadProps> = (props) => {
 					/>
 				</span>
 			</button>
-			<CopyLinkButton
-				href={props.href}
-				variant="ghost"
-				class="size-7 shrink-0 text-muted-foreground/70"
-			/>
 			<Show when={(props.scenario.tags ?? []).length > 0}>
 				<div class="flex shrink-0 flex-wrap gap-1.5">
 					<For each={props.scenario.tags}>
@@ -80,6 +75,11 @@ export const ScenarioHead: Component<ScenarioHeadProps> = (props) => {
 			<span class="shrink-0 font-mono text-[10px] text-muted-foreground">
 				{stepCount()} step{stepCount() !== 1 ? "s" : ""}
 			</span>
+			<CopyLinkButton
+				href={props.href}
+				variant="ghost"
+				class="size-7 shrink-0 text-muted-foreground/70"
+			/>
 		</div>
 	);
 };
