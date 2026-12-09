@@ -248,7 +248,8 @@ struct Attachment {
     name: String,
     #[serde(default)]
     content_type: String,
-    /// Absolute path into Playwright's `test-results/`, which is wiped on every run.
+    /// Path into Playwright's `test-results/` (wiped on every run): absolute as Playwright
+    /// writes it, or relative to the report's folder in committed reports.
     #[serde(default)]
     path: Option<String>,
     /// base64 body of an in-memory attachment.
@@ -261,7 +262,13 @@ struct Attachment {
 /// Parses a Playwright JSON report into the normalized [`Report`], resolving each spec onto the
 /// features of `document` by name so keywords come from the dialect and backgrounds can be emitted.
 /// Report features that match no feature of the document are kept (the viewer shows them without a path).
-pub fn parse_playwright_report(json: &str, document: &Document) -> Result<Report> {
+/// File-backed attachment paths are absolute, or relative to `report_dir` (the folder holding
+/// the report), so a report committed with its attachment files stays portable.
+pub fn parse_playwright_report(
+    json: &str,
+    report_dir: Option<&Path>,
+    document: &Document,
+) -> Result<Report> {
     let raw: PlaywrightReport = serde_json::from_str(json)
         .wrap_err("Not a Playwright JSON report (expected `suites` and `stats`)")?;
     let features = collect_features(&document.folders);
@@ -281,6 +288,12 @@ pub fn parse_playwright_report(json: &str, document: &Document) -> Result<Report
             failed: t.failed + f.counts.failed,
             skipped: t.skipped + f.counts.skipped,
         });
+
+    // Attachment paths are absolute in Playwright's JSON; relative ones resolve against the
+    // report's folder, so a report committed with its attachment files stays portable.
+    for attachment in &mut namer.refs {
+        attachment.src_path = attachment_src_path(report_dir, &attachment.src_path);
+    }
 
     // Playwright wipes `test-results/` on every run: a dangling attachment is caught before anything is written.
     if let Some(missing) = namer.refs.iter().find(|a| !a.src_path.exists()) {
@@ -700,6 +713,18 @@ impl Namer {
     }
 }
 
+/// Attachment paths are absolute in Playwright's JSON; relative ones resolve against the
+/// report's folder, so a report committed with its attachment files stays portable.
+fn attachment_src_path(report_dir: Option<&Path>, path: &Path) -> PathBuf {
+    if path.is_absolute() {
+        return path.to_path_buf();
+    }
+    match report_dir {
+        Some(dir) if !dir.as_os_str().is_empty() => dir.join(path),
+        _ => path.to_path_buf(),
+    }
+}
+
 /// Non-alphanumerics → `-`, collapsed and trimmed; `unnamed` when nothing is left.
 fn slug(text: &str) -> String {
     let slug = text
@@ -746,6 +771,29 @@ mod tests {
         );
         assert_eq!(extension_for("application/x-odd", "z/thing.odd"), "odd");
         assert_eq!(extension_for("application/x-odd", "z/thing"), "bin");
+    }
+
+    #[test]
+    fn relative_attachment_paths_resolve_against_the_report_folder() {
+        assert_eq!(
+            attachment_src_path(
+                Some(Path::new("examples/playwright/reports")),
+                Path::new("attachments/run/video.webm"),
+            ),
+            PathBuf::from("examples/playwright/reports/attachments/run/video.webm"),
+        );
+        // Absolute paths pass through untouched.
+        assert_eq!(
+            attachment_src_path(
+                Some(Path::new("reports")),
+                Path::new("/tmp/test-results/a/video.webm"),
+            ),
+            PathBuf::from("/tmp/test-results/a/video.webm"),
+        );
+        assert_eq!(
+            attachment_src_path(None, Path::new("attachments/run/video.webm")),
+            PathBuf::from("attachments/run/video.webm"),
+        );
     }
 
     #[test]

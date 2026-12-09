@@ -114,12 +114,12 @@
 												{
 													"name": "video",
 													"contentType": "video/webm",
-													"path": "tests/common/playwright/video.webm"
+													"path": "playwright/video.webm"
 												},
 												{
 													"name": "error-context",
 													"contentType": "text/markdown",
-													"path": "tests/common/playwright/error-context.md"
+													"path": "playwright/error-context.md"
 												}
 											]
 										}
@@ -167,7 +167,7 @@
 														{
 															"name": "screenshot",
 															"contentType": "image/png",
-															"path": "tests/common/playwright/row5-chromium.png"
+															"path": "playwright/row5-chromium.png"
 														}
 													]
 												}
@@ -200,7 +200,7 @@
 														{
 															"name": "screenshot",
 															"contentType": "image/png",
-															"path": "tests/common/playwright/row5-mobile.png"
+															"path": "playwright/row5-mobile.png"
 														}
 													]
 												}

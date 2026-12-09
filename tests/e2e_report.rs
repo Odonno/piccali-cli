@@ -266,7 +266,8 @@ fn dangling_attachment_fails_before_writing() {
         .assert()
         .failure()
         .stderr(predicate::str::contains(
-            "Attachment tests-common/wiped/video.webm does not exist",
+            // The path resolved against the report's folder (its temp dir here).
+            "tests-common/wiped/video.webm does not exist",
         ));
     assert!(!output_dir.path().join("index.html").exists());
 }

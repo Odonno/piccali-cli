@@ -1,5 +1,13 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import {
+	copyFileSync,
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	writeFileSync,
+} from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // Runs the suite, writes reports/playwright.json and checks the fixture still offers what the
 // viewer's E2E report needs: green, red and skipped scenarios, a plain scenario and outline rows,
@@ -17,8 +25,10 @@ import { existsSync, readFileSync } from "node:fs";
 //                             `{ name, contentType, body }` (base64) for in-memory attachments
 //   stats                      { expected, unexpected, skipped, flaky }
 //
-// `path` is absolute and points into test-results/, which Playwright wipes on every run: the JSON
-// is only valid together with that folder, on the machine that produced it.
+// `path` is absolute and points into test-results/, which Playwright wipes on every run. When the
+// fixture checks pass, the report is made committable: paths are rewritten relative to the report
+// and the files are copied into reports/attachments/ (test-results layout kept for uniqueness),
+// so the committed pair travels together and stays valid on any machine.
 
 type Attachment = {
 	name: string;
@@ -129,5 +139,30 @@ for (const [ancestors, spec] of all) {
 for (const [label, ok] of checks) {
 	console.log(`${ok ? "✓" : "✗"} ${label}`);
 }
+const allChecksPass = checks.every(([, ok]) => ok);
+if (allChecksPass) {
+	const testResults = fileURLToPath(
+		new URL("../test-results", import.meta.url),
+	);
+	const attachmentsDir = fileURLToPath(
+		new URL("../reports/attachments", import.meta.url),
+	);
+	for (const attachment of attachments) {
+		if (!attachment.path) continue;
+		const rel = relative(testResults, resolve(attachment.path));
+		if (rel.startsWith("..")) {
+			console.warn(
+				`Attachment outside test-results/ left absolute: ${attachment.path}`,
+			);
+			continue;
+		}
+		const dest = join(attachmentsDir, rel);
+		mkdirSync(dirname(dest), { recursive: true });
+		copyFileSync(resolve(attachment.path), dest);
+		attachment.path = `attachments/${rel}`;
+	}
+	writeFileSync(report, JSON.stringify(json));
+}
+
 console.log(`\nReport written to ${report.pathname}`);
-process.exit(checks.every(([, ok]) => ok) ? 0 : 1);
+process.exit(allChecksPass ? 0 : 1);

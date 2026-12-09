@@ -120,7 +120,7 @@ fn run() -> Result<()> {
         .as_ref()
         .map(|path| {
             load_report("--e2e-report", "e2e", path, &cli.format, |json| {
-                e2e_report::parse_playwright_report(json, &document).map(|report| {
+                e2e_report::parse_playwright_report(json, path.parent(), &document).map(|report| {
                     format::E2eReport {
                         report,
                         run_id: cli.e2e_report_run_id.clone(),

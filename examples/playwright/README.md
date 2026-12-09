@@ -98,12 +98,12 @@ Playwright's JSON reporter. What the E2E report feature will consume:
 												{
 													"name": "video",
 													"contentType": "video/webm",
-													"path": "/abs/path/to/examples/playwright/test-results/…/video.webm"
+													"path": "attachments/<test-results-folder>/video.webm"
 												},
 												{
 													"name": "screenshot", // Playwright's own (screenshot: 'only-on-failure')
 													"contentType": "image/png",
-													"path": "/abs/path/to/examples/playwright/test-results/…/test-failed-1.png"
+													"path": "attachments/<test-results-folder>/test-failed-1.png"
 												},
 												{
 													"name": "results",
@@ -150,8 +150,9 @@ Playwright's JSON reporter. What the E2E report feature will consume:
 - **Tags**: `spec.tags`, without `@`. `@skip` arrives as `"skip"`; `spec.ok` is false for both red and
   skipped, so tell them apart with `tests[].status`.
 - **Attachments** are at scenario level only. A file-backed one (video, Playwright's own screenshots,
-  `error-context`) has an absolute `path` into `test-results/`, which Playwright **wipes on every run**:
-  the JSON is only valid together with that folder, on the machine that produced it. An in-memory one
+  `error-context`) has a `path` into `test-results/`, which Playwright **wipes on every run**. `bun run
+  report` rewrites passed reports' paths relative to the JSON and copies the files into
+  `reports/attachments/`, so the committed pair stays valid on any machine. An in-memory one
   (`attach({ body })`) is self-contained in the JSON as base64.
 - **Errors**: `results[].errors[]` for the scenario, `steps[].error` for the failing step. Messages
   contain ANSI color escapes.
