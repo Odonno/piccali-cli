@@ -10,6 +10,18 @@ use predicates::prelude::*;
 const FIXTURE: &str = "tests/common/vitest.json";
 
 fn write_report(output_dir: &std::path::Path, extra_args: &[&str]) -> serde_json::Value {
+    // The fixture was recorded on another machine: swap its absolute root for the current directory
+    // so `locate_frame` strips it wherever the tests run (CI's cwd differs from the recording one).
+    let fixture = tempfile::NamedTempFile::new().unwrap();
+    std::fs::write(
+        fixture.path(),
+        std::fs::read_to_string(FIXTURE).unwrap().replace(
+            "/home/odonno/Work/GitHub/piccali-cli",
+            &std::env::current_dir().unwrap().display().to_string(),
+        ),
+    )
+    .unwrap();
+
     piccali()
         .args([
             "--format",
@@ -19,7 +31,7 @@ fn write_report(output_dir: &std::path::Path, extra_args: &[&str]) -> serde_json
             "--input",
             "features/{SearchByVin,SearchByDealer,Localization,WarrantyAlert}/*.feature",
             "--test-report",
-            FIXTURE,
+            fixture.path().to_str().unwrap(),
         ])
         .args(extra_args)
         .assert()
