@@ -51,7 +51,11 @@ export default defineConfig({
 				// vite 8.4 (rolldown 1.3) stopped splitting shared modules out of the entry chunk, which inlined Icons/@lucide/solid into index (+150 kB).
 				// shortcut: only the icon vendor needs pinning; automatic splitting still handles routes/shared chunks.
 				codeSplitting: {
-					groups: [{ name: "Icon", test: /Icons\.tsx|@lucide\/solid/ }],
+					groups: [
+						{ name: "Icon", test: /Icons\.tsx|@lucide\/solid/ },
+						// ui-sdk core+solid into its own chunk: stays cached when app code changes
+						{ name: "UiSdk", test: /@ui-sdk\// },
+					],
 				},
 			},
 		},
