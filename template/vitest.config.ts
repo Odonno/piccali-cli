@@ -11,6 +11,7 @@ export default defineConfig({
 		},
 	},
 	test: {
+		setupFiles: ["./vitest.setup.ts"],
 		coverage: {
 			include: ["src/**/*.{ts,tsx}"],
 			exclude: ["src/routeTree.gen.ts", "src/components/ui", "src/types"],
