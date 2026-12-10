@@ -8,7 +8,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Odonno/piccali-cli/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Odonno/piccali-cli/actions)
 [![crates.io](https://img.shields.io/crates/v/piccali-cli?style=flat-square)](https://crates.io/crates/piccali-cli)
 [![Rust](https://img.shields.io/badge/rust-2024_edition-orange?style=flat-square&logo=rust)](https://www.rust-lang.org/)
-[![Solid](https://img.shields.io/badge/solid-1.9-2C4F7C?style=flat-square&logo=solid&logoColor=white)](https://solidjs.com/)
+[![Solid](https://img.shields.io/badge/solid-2-2C4F7C?style=flat-square&logo=solid&logoColor=white)](https://solidjs.com/)
 [![TanStack Router](https://img.shields.io/badge/TanStack_Router-v1-FF4154?style=flat-square)](https://tanstack.com/router)
 [![Biome](https://img.shields.io/badge/biome-2-60A5FA?style=flat-square&logo=biome&logoColor=white)](https://biomejs.dev/)
 [![Gherkin](https://img.shields.io/badge/gherkin-.feature-23D96C?style=flat-square)](https://cucumber.io/docs/gherkin/)
