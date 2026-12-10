@@ -1,5 +1,5 @@
 import { Search } from "@lucide/solid";
-import { createEffect, createMemo, For, Match, Show, Switch } from "solid-js";
+import { createMemo, For, Match, Show, Switch } from "solid-js";
 import { KindIcon } from "@/components/search/KindIcon";
 import { KIND_LABEL, ResultRow } from "@/components/search/ResultRow";
 import type { SearchResult, SearchResultKind } from "@/types/search";
@@ -21,14 +21,6 @@ const KINDS: SearchResultKind[] = [
 ];
 
 export const SearchDropdown = (props: SearchDropdownProps) => {
-	let activeRef: HTMLDivElement | undefined;
-
-	// Scroll active item into view
-	createEffect(
-		() => props.activeIndex,
-		() => activeRef?.scrollIntoView({ block: "nearest" }),
-	);
-
 	// Group results by kind for section headers
 	const groups = createMemo(() => {
 		const list: Array<{
@@ -78,23 +70,13 @@ export const SearchDropdown = (props: SearchDropdownProps) => {
 
 								<For keyed={false} each={group().items}>
 									{(item) => (
-										<div
-											ref={(el) => {
-												if (item().globalIndex === props.activeIndex) {
-													activeRef = el;
-												}
-											}}
-										>
-											<ResultRow
-												result={item().result}
-												query={props.query}
-												isActive={item().globalIndex === props.activeIndex}
-												onMouseEnter={() =>
-													props.onActivate(item().globalIndex)
-												}
-												onClick={() => props.onSelect(item().result)}
-											/>
-										</div>
+										<ResultRow
+											result={item().result}
+											query={props.query}
+											isActive={item().globalIndex === props.activeIndex}
+											onMouseEnter={() => props.onActivate(item().globalIndex)}
+											onClick={() => props.onSelect(item().result)}
+										/>
 									)}
 								</For>
 							</div>
