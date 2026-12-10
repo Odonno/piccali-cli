@@ -7,6 +7,13 @@
       "source": "anthropics/skills",
       "sourceType": "github"
     },
+    "solid-2.0": {
+      "commit": "be3ef375478b76394242fd6738323c27a9f5d963",
+      "computedHash": "78419b4ce9dc2c12163c825ca532a05887cc8ddc2ca9a40cad3381828d64d0d4",
+      "skillPath": "packages/solid/skills/solid-2.0/SKILL.md",
+      "source": "solidjs/solid",
+      "sourceType": "github"
+    },
     "ui-sdk": {
       "commit": "c0159a7b85296523d00d1b33225af871ec8062c1",
       "computedHash": "b316d843f5df789e165e96480db271b85e0b76dbc597cf839f9fb48692068e41",
