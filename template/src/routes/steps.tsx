@@ -11,9 +11,9 @@ import {
 	type Component,
 } from "solid-js";
 import { uniqueStepsAtom } from "@/atoms/state";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { SectionLabel } from "@/components/SectionLabel";
-import { StepDefinitionCard } from "@/components/StepDefinitionCard";
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
+import { SectionLabel } from "@/components/shared/SectionLabel";
+import { StepDefinitionCard } from "@/components/cucumber/StepDefinitionCard";
 import { Input } from "@/components/ui/input";
 import {
 	PRIMARY_STEP_TYPES,

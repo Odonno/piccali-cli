@@ -4,10 +4,10 @@ import { For } from "solid-js";
 import {
 	ROW_CLASS,
 	ROW_ICONS,
-	SidebarMenuSubLink,
 	childrenClass,
 	labelClass,
-} from "@/components/folderTreeRow";
+} from "@/components/sidebar/folderTreeRow";
+import { SidebarMenuSubLink } from "@/components/sidebar/SidebarMenuSubLink";
 import { SidebarMenuSub, SidebarMenuSubItem } from "@/components/ui/sidebar";
 import { STATUS_COLOR, STATUS_ICON } from "@/constants/report";
 import { cn } from "@/lib/utils";

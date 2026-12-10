@@ -1,12 +1,14 @@
 import type {
 	ReportCounts,
+	ReportError,
 	ReportFeature,
 	ReportRow,
 	ReportScenario,
 	ReportStatus,
 	ReportStep,
 } from "@/schemas/report";
-import type { FolderNode } from "@/schemas/data";
+import { exampleChips, resolveExampleVars } from "@/functions/examples";
+import type { Feature, FolderNode, Scenario } from "@/schemas/data";
 import type { FeaturePath } from "@/types/navigation";
 
 export const STATUS_ORDER: Record<ReportStatus, number> = {
@@ -101,4 +103,79 @@ export const joinReportFeatures = (
 		report,
 		path: byName.get(report.name),
 	}));
+};
+
+/** The data.json block a report block joins onto: same rule scope, same keyword (any case) and name; a Background by its rule scope. */
+export const matchBlock = (
+	feature: Feature,
+	scenario: Pick<ReportScenario, "name" | "keyword" | "rule">,
+): Scenario | undefined => {
+	const scope = scenario.rule
+		? feature.rules?.find((r) => r.name === scenario.rule)
+		: feature;
+	if (scenario.name === "") {
+		const bg = scope?.background;
+		return bg
+			? { id: "", keyword: bg.keyword, name: "", steps: bg.steps }
+			: undefined;
+	}
+	return scope?.scenarios?.find(
+		(c) =>
+			c.name === scenario.name &&
+			c.keyword.trim().toLowerCase() === scenario.keyword.trim().toLowerCase(),
+	);
+};
+
+/** Sum of the durations the report gives; undefined when none ran (every step skipped). */
+export const sumDuration = (scenarios: ReportScenario[]) => {
+	const ran = scenarios.filter((s) => s.durationMs !== undefined);
+	return ran.length === 0
+		? undefined
+		: ran.reduce((sum, s) => sum + (s.durationMs ?? 0), 0);
+};
+
+export type ScenarioRowView = {
+	row: ReportRow;
+	statuses: Map<number, { status: ReportStatus; error?: ReportError }>;
+	texts?: Map<number, string>;
+	vars: Record<string, string> | null;
+	notRun: Set<number>;
+};
+
+/** Per-row report overlay: statuses keyed by data.json step index, substituted texts, not-run indexes. */
+export const scenarioRowViews = (
+	scenario: ReportScenario,
+	dataScenario: Scenario,
+): ScenarioRowView[] => {
+	const steps = dataScenario.steps;
+	const rows = rowsOf(scenario);
+	const chips = exampleChips(dataScenario.examples ?? []);
+	return rows.map((row, rowIndex) => {
+		const statuses = new Map<
+			number,
+			{ status: ReportStatus; error?: ReportError }
+		>();
+		const texts = new Map<number, string>();
+		for (const stepIndex of row.steps) {
+			const step = scenario.steps[stepIndex];
+			if (!step || step.index >= steps.length) continue;
+			statuses.set(step.index, { status: step.status, error: step.error });
+			texts.set(step.index, step.text);
+		}
+		const aligned = chips.length === rows.length;
+		const vars = aligned
+			? resolveExampleVars(dataScenario.examples ?? [], chips[rowIndex].key)
+			: null;
+		const reported = [...statuses.keys()];
+		const lastReported = reported.length ? Math.max(...reported) : -1;
+		const notRun = new Set<number>();
+		for (let i = lastReported + 1; i < steps.length; i++) notRun.add(i);
+		return {
+			row,
+			statuses,
+			texts: aligned ? undefined : texts,
+			vars,
+			notRun,
+		};
+	});
 };

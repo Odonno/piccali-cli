@@ -10,9 +10,12 @@ import {
 	scenariosAtom,
 	uniqueStepsAtom,
 } from "@/atoms/state";
-import { FolderCard, FOLDER_GRID_CLASS } from "@/components/FolderCard";
-import { SectionLabel } from "@/components/SectionLabel";
-import { StatsRow } from "@/components/StatsRow";
+import {
+	FolderCard,
+	FOLDER_GRID_CLASS,
+} from "@/components/cucumber/FolderCard";
+import { SectionLabel } from "@/components/shared/SectionLabel";
+import { StatsRow } from "@/components/cucumber/StatsRow";
 import { buildFolderUrl, countFeaturesInFolders } from "@/functions/feature";
 
 const IndexPage = () => {

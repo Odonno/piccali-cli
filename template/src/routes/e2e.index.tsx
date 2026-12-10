@@ -7,7 +7,7 @@ import {
 	foldersAtom,
 	metadataAtom,
 } from "@/atoms/state";
-import { LoadingState } from "@/components/LoadingState";
+import { LoadingState } from "@/components/shared/LoadingState";
 import { ReportOverview } from "@/components/report/ReportOverview";
 import { scenarioUrl, toReport } from "@/functions/e2e";
 

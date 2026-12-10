@@ -6,8 +6,8 @@ import {
 import { useSelector } from "@tanstack/solid-store";
 import { createEffect, createMemo, Match, Switch } from "solid-js";
 import { foldersAtom } from "@/atoms/state";
-import { FeatureContent } from "@/components/FeatureContent";
-import { FolderContent } from "@/components/FolderContent";
+import { FeatureContent } from "@/components/cucumber/FeatureContent";
+import { FolderContent } from "@/components/cucumber/FolderContent";
 import {
 	parseExampleParam,
 	parseScenarioParam,

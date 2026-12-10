@@ -1,5 +1,6 @@
 import { formatDate, formatRelative } from "@/functions/date";
 import { buildFeatureUrl } from "@/functions/feature";
+import { plural } from "@/functions/report";
 import type { FolderNode } from "@/schemas/data";
 import type {
 	E2eReport,
@@ -102,6 +103,20 @@ export const videosOf = (s: E2eReportScenario): E2eReportAttachment[] =>
 /** Every attachment of a scenario, across its runs. */
 export const attachmentsOf = (s: E2eReportScenario): E2eReportAttachment[] =>
 	s.runs.flatMap((run) => run.attachments);
+
+/** "1 video · 2 screenshots · 1 file", for the attachments section header. */
+export const attachmentSummary = (list: E2eReportAttachment[]) => {
+	const videos = list.filter(isVideo).length;
+	const images = list.filter(isImage).length;
+	const files = list.length - videos - images;
+	return [
+		videos > 0 && `${videos} ${plural(videos, "video")}`,
+		images > 0 && `${images} ${plural(images, "screenshot")}`,
+		files > 0 && `${files} ${plural(files, "file")}`,
+	]
+		.filter(Boolean)
+		.join(" · ");
+};
 
 /** Seconds → `m:ss` (`0:24`, `12:05`); `—` while unknown. */
 export const formatClock = (seconds: number | undefined) =>

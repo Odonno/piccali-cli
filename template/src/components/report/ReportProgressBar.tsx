@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { StatusBar } from "@/components/report/ReportFeatureRow";
+import { StatusBar } from "@/components/report/StatusBar";
 import { STATUS_COLOR } from "@/constants/report";
 import type { ReportCounts, ReportStatus } from "@/schemas/report";
 

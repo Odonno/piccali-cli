@@ -1,7 +1,7 @@
 import { Dynamic } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
-import { StepList, type StepStatus } from "@/components/StepList";
-import { AttachmentThumb } from "@/components/e2e/E2eAttachments";
+import { StepList, type StepStatus } from "@/components/cucumber/StepList";
+import { E2eAttachmentThumb } from "@/components/e2e/E2eAttachmentThumb";
 import { ReportErrorPanel } from "@/components/report/ReportErrorPanel";
 import { STATUS_COLOR, STATUS_ICON, keywordColor } from "@/constants/report";
 import { isImage } from "@/functions/e2e";
@@ -122,7 +122,7 @@ export const E2eRunSteps = (props: {
 				<div class="flex flex-wrap items-start gap-2 pl-[18px]">
 					<For each={run().attachments}>
 						{(a) => (
-							<AttachmentThumb
+							<E2eAttachmentThumb
 								attachment={a}
 								size={run().status === "failed" && isImage(a) ? "lg" : "sm"}
 								failed={run().status === "failed"}
