@@ -85,6 +85,8 @@ Snapshots stored in `tests/snapshots/`. Commit updated `.snap` files when behavi
 - Build (SPA only): `bun run build:spa`
 - Build (single-file only): `bun run build:inlined`
 - Type-check: `bun run check:types`
+- Check (format + lint + import order in one pass): `bun run check`
+- Check fix: `bun run check:fix`
 - Lint: `bun run lint`
 - Lint fix: `bun run lint:fix`
 - Format check: `bun run format`
@@ -215,6 +217,7 @@ Snapshots stored in `tests/snapshots/`. Commit updated `.snap` files when behavi
 - the `template` verification gates should succeed
   - `bun run turbo build`
   - `bun run check:types`
+  - `bun run check`
   - `bun run format`
   - `bun run lint`
   - `bun run test`
