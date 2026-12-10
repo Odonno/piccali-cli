@@ -35,6 +35,7 @@
 		"cn": "^0.5.2",
 		"dompurify": "^3.5.0",
 		"marked": "^18.3.0",
+		"minisearch": "^7.2.0",
 		"slugify": "^1.6.9",
 		"solid-js": "^2.0.5",
 		"tailwind-merge": "^3.7.3",

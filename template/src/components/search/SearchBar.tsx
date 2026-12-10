@@ -4,6 +4,7 @@ import { useAtom, useSelector } from "@tanstack/solid-store";
 import { type Component, createMemo, onSettled } from "solid-js";
 import {
 	searchActiveIndexAtom,
+	searchIndexAtom,
 	searchIsOpenAtom,
 	searchQueryAtom,
 } from "@/atoms/search";
@@ -15,7 +16,7 @@ import {
 	buildRuleUrl,
 	resolveFeature,
 } from "@/functions/feature";
-import { searchData } from "@/functions/search";
+import { searchData } from "@/functions/search/search";
 import type { SelectedFeature } from "@/types/navigation";
 import type { SearchResult } from "@/types/search";
 
@@ -31,7 +32,8 @@ export const SearchBar: Component = () => {
 
 	let inputRef: HTMLInputElement | undefined;
 	let containerRef: HTMLDivElement | undefined;
-	const results = createMemo(() => searchData(folders(), query()));
+	const searchIndex = useSelector(searchIndexAtom);
+	const results = createMemo(() => searchData(searchIndex(), query()));
 
 	onSettled(() => {
 		const handlePointerDown = (e: PointerEvent) => {

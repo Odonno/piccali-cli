@@ -1,5 +1,5 @@
 import { type Component, createMemo, For, Show } from "solid-js";
-import { highlightMatches } from "@/functions/search";
+import { highlightMatches } from "@/functions/search/highlight";
 
 export const HighlightedText: Component<{ text: string; query: string }> = (
 	props,

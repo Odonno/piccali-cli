@@ -8,6 +8,7 @@ import type { SearchResult, SearchResultKind } from "@/types/search";
 
 export const KIND_LABEL: Record<SearchResultKind, string> = {
 	feature: "Feature",
+	rule: "Rule",
 	scenario: "Scenario",
 	step: "Step",
 	tag: "Tag",

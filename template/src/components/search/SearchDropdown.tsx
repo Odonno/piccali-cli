@@ -12,7 +12,13 @@ type SearchDropdownProps = {
 	onSelect: (result: SearchResult) => void;
 };
 
-const KINDS: SearchResultKind[] = ["feature", "scenario", "step", "tag"];
+const KINDS: SearchResultKind[] = [
+	"feature",
+	"rule",
+	"scenario",
+	"step",
+	"tag",
+];
 
 export const SearchDropdown = (props: SearchDropdownProps) => {
 	let activeRef: HTMLDivElement | undefined;
