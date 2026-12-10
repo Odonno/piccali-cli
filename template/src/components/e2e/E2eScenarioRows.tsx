@@ -1,11 +1,11 @@
-import { useRouterState } from "@tanstack/solid-router";
 import { Dynamic } from "@solidjs/web";
+import { useRouterState } from "@tanstack/solid-router";
 import { For } from "solid-js";
 import {
-	ROW_CLASS,
-	ROW_ICONS,
 	childrenClass,
 	labelClass,
+	ROW_CLASS,
+	ROW_ICONS,
 } from "@/components/sidebar/folderTreeRow";
 import { SidebarMenuSubLink } from "@/components/sidebar/SidebarMenuSubLink";
 import { SidebarMenuSub, SidebarMenuSubItem } from "@/components/ui/sidebar";

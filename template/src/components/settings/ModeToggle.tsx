@@ -1,6 +1,6 @@
 import { Monitor, Moon, Sun } from "@lucide/solid";
-import type { Component } from "solid-js";
 import { Dynamic } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { Button } from "@/components/ui/button";
 import {
 	Tooltip,

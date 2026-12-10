@@ -1,5 +1,5 @@
-import { createLink } from "@tanstack/solid-router";
 import { Dynamic } from "@solidjs/web";
+import { createLink } from "@tanstack/solid-router";
 import { Show } from "solid-js";
 import { ReportStatusChip } from "@/components/report/ReportStatusChip";
 import { StatusBar } from "@/components/report/StatusBar";

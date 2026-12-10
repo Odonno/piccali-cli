@@ -1,16 +1,18 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import {
-	dynamic,
 	type ComponentProps,
+	dynamic,
 	type JSX,
 	type ValidComponent,
 } from "@solidjs/web";
 import { cva, type VariantProps } from "class-variance-authority";
 import {
-	isStatic,
+	type Accessor,
+	type Component,
 	createContext,
 	createMemo,
 	createSignal,
+	isStatic,
 	Match,
 	merge,
 	omit,
@@ -18,12 +20,7 @@ import {
 	Show,
 	Switch,
 	useContext,
-	type Accessor,
-	type Component,
 } from "solid-js";
-
-import { cn } from "@/lib/utils";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
@@ -40,6 +37,8 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 
 type PolymorphicProps<T extends ValidComponent, P> = Omit<
 	P,
@@ -710,10 +709,10 @@ export {
 	SidebarMenuSub,
 	SidebarMenuSubButton,
 	SidebarMenuSubItem,
+	type SidebarProps,
 	SidebarProvider,
 	SidebarRail,
 	SidebarSeparator,
 	SidebarTrigger,
 	useSidebar,
-	type SidebarProps,
 };

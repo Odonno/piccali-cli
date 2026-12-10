@@ -1,12 +1,12 @@
 import type { ComponentProps } from "@solidjs/web";
 import {
 	ScrollArea as SdkScrollArea,
-	ScrollAreaViewport as SdkScrollAreaViewport,
 	ScrollAreaContent as SdkScrollAreaContent,
+	ScrollAreaCorner as SdkScrollAreaCorner,
 	ScrollAreaScrollbar as SdkScrollAreaScrollbar,
 	ScrollAreaThumb as SdkScrollAreaThumb,
+	ScrollAreaViewport as SdkScrollAreaViewport,
 } from "@ui-sdk/solid/scroll-area";
-import { ScrollAreaCorner as SdkScrollAreaCorner } from "@ui-sdk/solid/scroll-area";
 import { omit } from "solid-js";
 
 import { cn } from "@/lib/utils";

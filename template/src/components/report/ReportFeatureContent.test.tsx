@@ -1,3 +1,4 @@
+import { render } from "@solidjs/testing-library";
 import type { JSX } from "@solidjs/web";
 // @vitest-environment jsdom
 import {
@@ -6,9 +7,9 @@ import {
 	createRouter,
 	RouterContextProvider,
 } from "@tanstack/solid-router";
-import { render } from "@solidjs/testing-library";
 
 import { v4 as uuidv4 } from "uuid";
+
 // `createLink` and the breadcrumb need a router; a bare one with a memory history is enough.
 const withRouter = (ui: () => JSX.Element) => {
 	const router = createRouter({

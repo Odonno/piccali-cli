@@ -1,15 +1,15 @@
 import { createAsyncAtom, createAtom } from "@tanstack/store";
 import * as v from "valibot";
+import { toReportFeature } from "@/functions/e2e";
+import { loadJson } from "@/functions/loadJson";
+import { joinReportFeatures } from "@/functions/report";
 import { isScenarioOutline } from "@/functions/scenario";
 import { collectFeatures, collectScenarios } from "@/functions/state";
 import { collectUniqueSteps } from "@/functions/steps";
-import { loadJson } from "@/functions/loadJson";
-import { toReportFeature } from "@/functions/e2e";
-import { joinReportFeatures } from "@/functions/report";
 import { DataSchema, type PiccaliData } from "@/schemas/data";
+import { type E2eReport, E2eReportSchema } from "@/schemas/e2eReport";
 import { MetadataSchema, type PiccaliMetadata } from "@/schemas/metadata";
-import { E2eReportSchema, type E2eReport } from "@/schemas/e2eReport";
-import { ReportSchema, type Report } from "@/schemas/report";
+import { type Report, ReportSchema } from "@/schemas/report";
 
 const dataAsyncAtom = createAsyncAtom(async () => {
 	const data = await loadJson("piccali-data", "./data.json");

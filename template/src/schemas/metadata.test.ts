@@ -1,5 +1,5 @@
-import { describe, expect, test } from "vitest";
 import * as v from "valibot";
+import { describe, expect, test } from "vitest";
 import { MetadataSchema } from "./metadata";
 
 const base = { createdAt: "2026-01-01T00:00:00.000Z" };

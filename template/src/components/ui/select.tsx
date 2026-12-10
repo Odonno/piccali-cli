@@ -2,20 +2,21 @@
 import type { ComponentProps, JSX } from "@solidjs/web";
 import {
 	Select as SdkSelect,
-	SelectTrigger as SdkSelectTrigger,
-	SelectValue as SdkSelectValue,
 	SelectContent as SdkSelectContent,
-	SelectList as SdkSelectList,
 	SelectGroup as SdkSelectGroup,
 	SelectGroupLabel as SdkSelectGroupLabel,
 	SelectItem as SdkSelectItem,
-	SelectItemText as SdkSelectItemText,
 	SelectItemIndicator as SdkSelectItemIndicator,
+	SelectItemText as SdkSelectItemText,
+	SelectList as SdkSelectList,
 	SelectSeparator as SdkSelectSeparator,
+	SelectTrigger as SdkSelectTrigger,
+	SelectValue as SdkSelectValue,
 } from "@ui-sdk/solid/select";
 import { omit } from "solid-js";
 
 import { cn } from "@/lib/utils";
+
 const Select = SdkSelect;
 const SelectGroup = (
 	props: Omit<ComponentProps<typeof SdkSelectGroup>, "class" | "children"> & {
@@ -154,13 +155,14 @@ const SelectSeparator = (
 		class={cn("-mx-1 my-1 h-px bg-border pointer-events-none", props.class)}
 	/>
 );
+
 export {
 	Select,
-	SelectGroup,
-	SelectLabel,
-	SelectValue,
-	SelectTrigger,
 	SelectContent,
+	SelectGroup,
 	SelectItem,
+	SelectLabel,
 	SelectSeparator,
+	SelectTrigger,
+	SelectValue,
 };

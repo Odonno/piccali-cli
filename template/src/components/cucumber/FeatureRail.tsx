@@ -1,8 +1,8 @@
 import { ChevronsLeft, ChevronsRight } from "@lucide/solid";
 import { type Component, createMemo, createSignal, Show } from "solid-js";
 import { ActiveExampleSection } from "@/components/cucumber/ActiveExampleSection";
-import { EdgeResizer } from "@/components/sidebar/EdgeResizer";
 import { OutlineNav } from "@/components/cucumber/OutlineNav";
+import { EdgeResizer } from "@/components/sidebar/EdgeResizer";
 import { RAIL_WIDTH_STORAGE_KEY } from "@/constants/storage/rail";
 import { type ExampleRowKey, resolveExampleVars } from "@/functions/examples";
 import { isScenarioOutline } from "@/functions/scenario";

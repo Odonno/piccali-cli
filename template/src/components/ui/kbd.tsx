@@ -1,6 +1,6 @@
+import type { ComponentProps } from "@solidjs/web";
 import { cn } from "cn";
 import type { Component } from "solid-js";
-import type { ComponentProps } from "@solidjs/web";
 import { omit } from "solid-js";
 
 const Kbd: Component<ComponentProps<"kbd">> = (props) => {

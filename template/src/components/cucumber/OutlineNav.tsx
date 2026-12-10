@@ -1,6 +1,6 @@
 import { type Component, For, Show } from "solid-js";
-import { SectionLabel } from "@/components/shared/SectionLabel";
 import { StepTextWithVars } from "@/components/cucumber/StepTextWithVars";
+import { SectionLabel } from "@/components/shared/SectionLabel";
 import { isScenarioOutline } from "@/functions/scenario";
 import { cn } from "@/lib/utils";
 import type { Scenario } from "@/schemas/data";

@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/solid-router";
 import { Folder } from "@lucide/solid";
+import { Link } from "@tanstack/solid-router";
 import type { Component } from "solid-js";
 
 type FolderCardProps = {

@@ -10,7 +10,7 @@ import {
 import { createMemo, Show } from "solid-js";
 import { ReportBadge } from "@/components/report/ReportBadge";
 import { StatCard } from "@/components/shared/StatCard";
-import { REPORT_KIND, STATUS_COLOR, type ReportKind } from "@/constants/report";
+import { REPORT_KIND, type ReportKind, STATUS_COLOR } from "@/constants/report";
 import { formatDate } from "@/functions/date";
 import { runLabel } from "@/functions/e2e";
 import { formatDuration } from "@/functions/report";

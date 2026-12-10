@@ -2,17 +2,17 @@
 import type { ComponentProps } from "@solidjs/web";
 import {
 	Dialog as SdkDialog,
-	DialogTrigger as SdkDialogTrigger,
-	DialogClose as SdkDialogClose,
 	DialogBackdrop as SdkDialogBackdrop,
+	DialogClose as SdkDialogClose,
 	DialogContent as SdkDialogContent,
-	DialogTitle as SdkDialogTitle,
 	DialogDescription as SdkDialogDescription,
+	DialogTitle as SdkDialogTitle,
+	DialogTrigger as SdkDialogTrigger,
 } from "@ui-sdk/solid/dialog";
-import { omit, Show, type Component } from "solid-js";
-
-import { cn } from "@/lib/utils";
+import { type Component, omit, Show } from "solid-js";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
 type DialogProps = ComponentProps<typeof SdkDialog>;
 const Dialog: Component<DialogProps> = (props) => <SdkDialog {...props} />;
 type DialogTriggerProps = Omit<
@@ -151,23 +151,24 @@ const DialogDescription = (props: DialogDescriptionProps) => (
 		)}
 	/>
 );
+
 export {
 	Dialog,
 	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogOverlay,
-	DialogTitle,
-	DialogTrigger,
 	type DialogCloseProps,
+	DialogContent,
 	type DialogContentProps,
+	DialogDescription,
 	type DialogDescriptionProps,
+	DialogFooter,
 	type DialogFooterProps,
+	DialogHeader,
 	type DialogHeaderProps,
+	DialogOverlay,
 	type DialogOverlayProps,
 	type DialogProps,
+	DialogTitle,
 	type DialogTitleProps,
+	DialogTrigger,
 	type DialogTriggerProps,
 };

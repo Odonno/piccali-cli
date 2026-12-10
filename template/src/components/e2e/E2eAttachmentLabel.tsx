@@ -1,5 +1,5 @@
-import { Dynamic } from "@solidjs/web";
 import { Camera, FileText, Play } from "@lucide/solid";
+import { Dynamic } from "@solidjs/web";
 import { isImage, isVideo } from "@/functions/e2e";
 import { cn } from "@/lib/utils";
 import type { E2eReportAttachment } from "@/schemas/e2eReport";

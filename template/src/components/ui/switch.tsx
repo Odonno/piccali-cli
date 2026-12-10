@@ -6,6 +6,7 @@ import {
 import { omit } from "solid-js";
 
 import { cn } from "@/lib/utils";
+
 type SwitchProps = Omit<ComponentProps<typeof SdkSwitch>, "class"> & {
 	class?: string;
 	size?: "sm" | "default";
@@ -29,4 +30,5 @@ const Switch = (props: SwitchProps) => {
 		</SdkSwitch>
 	);
 };
+
 export { Switch, type SwitchProps };

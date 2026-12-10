@@ -1,19 +1,19 @@
+import { BookOpen, Search } from "@lucide/solid";
 import { createFileRoute } from "@tanstack/solid-router";
 import { useSelector } from "@tanstack/solid-store";
-import { BookOpen, Search } from "@lucide/solid";
 import {
+	type Component,
 	createMemo,
 	createSignal,
 	For,
 	Match,
 	Show,
 	Switch,
-	type Component,
 } from "solid-js";
 import { uniqueStepsAtom } from "@/atoms/state";
+import { StepDefinitionCard } from "@/components/cucumber/StepDefinitionCard";
 import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { SectionLabel } from "@/components/shared/SectionLabel";
-import { StepDefinitionCard } from "@/components/cucumber/StepDefinitionCard";
 import { Input } from "@/components/ui/input";
 import {
 	PRIMARY_STEP_TYPES,

@@ -4,8 +4,8 @@ import { createMemo, Match, Switch } from "solid-js";
 import { e2eReportAtom, foldersAtom, metadataAtom } from "@/atoms/state";
 import { E2eFeatureContent } from "@/components/e2e/E2eFeatureContent";
 import { E2eScenarioContent } from "@/components/e2e/E2eScenarioContent";
-import { buildFeatureUrl, resolveFeatureBySlug } from "@/functions/feature";
 import { scenarioUrl } from "@/functions/e2e";
+import { buildFeatureUrl, resolveFeatureBySlug } from "@/functions/feature";
 
 /**
  * `/e2e/features/<folder…>/<feature>` and its scenario pages `…/scenarios/<n>` (1-based): the

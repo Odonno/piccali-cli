@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/solid-router";
 import { BookOpen, FileText, ListChecks } from "@lucide/solid";
+import { Link } from "@tanstack/solid-router";
 import type { Component } from "solid-js";
 import { Show } from "solid-js";
 import { StatCard } from "@/components/shared/StatCard";

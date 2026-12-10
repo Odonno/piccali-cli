@@ -1,7 +1,7 @@
-import { describe, expect, test } from "vitest";
 import { v4 as uuidv4 } from "uuid";
-import type { ReportScenario } from "@/schemas/report";
+import { describe, expect, test } from "vitest";
 import type { FolderNode } from "@/schemas/data";
+import type { ReportScenario } from "@/schemas/report";
 import {
 	bySeverity,
 	failedSteps,

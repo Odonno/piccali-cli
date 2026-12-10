@@ -9,9 +9,9 @@ import {
 import { scenarioImprovementsAtom } from "@/atoms/scenarioImprovements";
 import { ExamplesTable } from "@/components/cucumber/ExamplesTable";
 import { ImprovementHint } from "@/components/cucumber/ImprovementHint";
-import { MarkdownContent } from "@/components/shared/MarkdownContent";
 import { ScenarioHead } from "@/components/cucumber/ScenarioHead";
 import { StepList } from "@/components/cucumber/StepList";
+import { MarkdownContent } from "@/components/shared/MarkdownContent";
 import { type ExampleRowKey, resolveExampleVars } from "@/functions/examples";
 import { isScenarioOutline } from "@/functions/scenario";
 import { cn } from "@/lib/utils";

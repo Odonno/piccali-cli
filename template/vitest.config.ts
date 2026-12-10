@@ -1,6 +1,6 @@
 import path from "node:path";
-import tailwindcss from "@tailwindcss/vite";
 import solid from "@solidjs/vite-plugin";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({

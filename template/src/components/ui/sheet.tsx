@@ -2,17 +2,17 @@
 import type { ComponentProps } from "@solidjs/web";
 import {
 	Dialog as SdkDialog,
-	DialogTrigger as SdkDialogTrigger,
-	DialogClose as SdkDialogClose,
 	DialogBackdrop as SdkDialogBackdrop,
+	DialogClose as SdkDialogClose,
 	DialogContent as SdkDialogContent,
-	DialogTitle as SdkDialogTitle,
 	DialogDescription as SdkDialogDescription,
+	DialogTitle as SdkDialogTitle,
+	DialogTrigger as SdkDialogTrigger,
 } from "@ui-sdk/solid/dialog";
-import { merge, omit, Show, type Component } from "solid-js";
-
-import { cn } from "@/lib/utils";
+import { type Component, merge, omit, Show } from "solid-js";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
 type SheetProps = ComponentProps<typeof SdkDialog>;
 const Sheet: Component<SheetProps> = (props) => <SdkDialog {...props} />;
 type SheetTriggerProps = Omit<
@@ -150,6 +150,7 @@ const SheetDescription = (props: SheetDescriptionProps) => (
 		class={cn("text-sm text-muted-foreground", props.class)}
 	/>
 );
+
 export {
 	Sheet,
 	SheetClose,

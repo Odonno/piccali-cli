@@ -1,11 +1,11 @@
-import { useSelector } from "@tanstack/solid-store";
 import { CircleX } from "@lucide/solid";
+import { useSelector } from "@tanstack/solid-store";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { foldersAtom } from "@/atoms/state";
 import { ReportFailureCard } from "@/components/report/ReportFailureCard";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { buildFeatureUrl } from "@/functions/feature";
-import { plural, type JoinedReportFeature } from "@/functions/report";
+import { type JoinedReportFeature, plural } from "@/functions/report";
 
 type Props = {
 	joined: JoinedReportFeature[];

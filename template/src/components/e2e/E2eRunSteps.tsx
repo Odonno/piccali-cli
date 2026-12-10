@@ -3,7 +3,7 @@ import { createMemo, For, Show } from "solid-js";
 import { StepList, type StepStatus } from "@/components/cucumber/StepList";
 import { E2eAttachmentThumb } from "@/components/e2e/E2eAttachmentThumb";
 import { ReportErrorPanel } from "@/components/report/ReportErrorPanel";
-import { STATUS_COLOR, STATUS_ICON, keywordColor } from "@/constants/report";
+import { keywordColor, STATUS_COLOR, STATUS_ICON } from "@/constants/report";
 import { isImage } from "@/functions/e2e";
 import type { Scenario } from "@/schemas/data";
 import type { E2eReportRun } from "@/schemas/e2eReport";

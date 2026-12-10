@@ -3,6 +3,7 @@ import { Separator as SdkSeparator } from "@ui-sdk/solid/separator";
 import { merge, omit } from "solid-js";
 
 import { cn } from "@/lib/utils";
+
 type SeparatorProps = Omit<ComponentProps<typeof SdkSeparator>, "class"> & {
 	class?: string;
 	"data-slot"?: string;
@@ -31,4 +32,5 @@ const Separator = (props: SeparatorProps) => {
 		/>
 	);
 };
+
 export { Separator, type SeparatorProps };

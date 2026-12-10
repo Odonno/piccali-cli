@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
+import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { defineConfig } from "vite";
-import solid from "@solidjs/vite-plugin";
 
 // https://vite.dev/config/
 export default defineConfig({

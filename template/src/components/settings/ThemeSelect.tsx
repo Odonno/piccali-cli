@@ -1,6 +1,6 @@
+import { Dynamic } from "@solidjs/web";
 import type { Component } from "solid-js";
 import { For, Show } from "solid-js";
-import { Dynamic } from "@solidjs/web";
 import { THEME_ICONS } from "@/components/settings/Icons";
 import {
 	THEME_GROUPS,

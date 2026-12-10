@@ -1,8 +1,8 @@
 import { FileCode, FileText, FlaskConical } from "@lucide/solid";
 import { Show } from "solid-js";
-import { MarkdownContent } from "@/components/shared/MarkdownContent";
 import { ReportProgressBar } from "@/components/report/ReportProgressBar";
 import { ReportStatusChip } from "@/components/report/ReportStatusChip";
+import { MarkdownContent } from "@/components/shared/MarkdownContent";
 import { formatDuration, plural, sumDuration } from "@/functions/report";
 import type { Feature } from "@/schemas/data";
 import type { ReportFeature } from "@/schemas/report";

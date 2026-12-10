@@ -8,8 +8,8 @@ import {
 	STATUS_COLOR,
 	STATUS_ICON,
 } from "@/constants/report";
-import { formatDuration } from "@/functions/report";
 import { sumDurations, videosOf } from "@/functions/e2e";
+import { formatDuration } from "@/functions/report";
 import type { Scenario } from "@/schemas/data";
 import type { E2eReportScenario } from "@/schemas/e2eReport";
 

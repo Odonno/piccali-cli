@@ -1,12 +1,12 @@
+import { ChevronDown, ChevronUp, FileText } from "@lucide/solid";
 import { Link } from "@tanstack/solid-router";
 import { useSelector } from "@tanstack/solid-store";
-import { ChevronDown, ChevronUp, FileText } from "@lucide/solid";
-import { For, Show, type Component } from "solid-js";
-import { cn } from "@/lib/utils";
+import { type Component, For, Show } from "solid-js";
 import { foldersAtom } from "@/atoms/state";
 import { STEP_TYPE_COLORS } from "@/constants/steps";
 import { buildFeatureUrl, buildRuleUrl } from "@/functions/feature";
 import { splitPattern } from "@/functions/steps";
+import { cn } from "@/lib/utils";
 import type { StepGroup } from "@/types/steps";
 
 type StepDefinitionCardProps = {

@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/solid-router";
 import { useSelector } from "@tanstack/solid-store";
 import { Show } from "solid-js";
 import { metadataAtom, reportAtom, reportJoinAtom } from "@/atoms/state";
-import { LoadingState } from "@/components/shared/LoadingState";
 import { ReportOverview } from "@/components/report/ReportOverview";
+import { LoadingState } from "@/components/shared/LoadingState";
 
 const ReportIndexPage = () => {
 	const report = useSelector(reportAtom);

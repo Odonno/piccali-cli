@@ -1,14 +1,15 @@
 // @vitest-environment jsdom
+
+import { render, screen } from "@solidjs/testing-library";
 import {
 	createMemoryHistory,
 	createRootRoute,
 	createRouter,
 	RouterContextProvider,
 } from "@tanstack/solid-router";
-import { render, screen } from "@solidjs/testing-library";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { ThemeProvider } from "@/context/ThemeProvider";
-import { beforeEach, describe, expect, test, vi } from "vitest";
 import { AppHeader } from "./AppHeader";
 
 // jsdom has no matchMedia; the theme provider only reads `.matches` and listens for changes.

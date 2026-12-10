@@ -1,6 +1,6 @@
+import { Clock, Globe, Settings, Terminal } from "@lucide/solid";
 import { Link } from "@tanstack/solid-router";
 import { useSelector } from "@tanstack/solid-store";
-import { Clock, Globe, Settings, Terminal } from "@lucide/solid";
 import { type Component, createMemo, createSignal, lazy, Show } from "solid-js";
 import { metadataAtom } from "@/atoms/state";
 import { SearchBar } from "@/components/search/SearchBar";

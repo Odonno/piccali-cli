@@ -1,3 +1,4 @@
+import { render } from "@solidjs/testing-library";
 import type { JSX } from "@solidjs/web";
 // @vitest-environment jsdom
 import {
@@ -6,7 +7,6 @@ import {
 	createRouter,
 	RouterContextProvider,
 } from "@tanstack/solid-router";
-import { render } from "@solidjs/testing-library";
 
 import { describe, expect, test } from "vitest";
 import type { ReportFeature } from "@/schemas/report";

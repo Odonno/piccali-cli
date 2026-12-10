@@ -1,6 +1,6 @@
+import { TriangleAlert } from "@lucide/solid";
 import { createFileRoute } from "@tanstack/solid-router";
 import { useSelector } from "@tanstack/solid-store";
-import { TriangleAlert } from "@lucide/solid";
 import { createMemo, For, Show } from "solid-js";
 import { scenarioImprovementsAtom } from "@/atoms/scenarioImprovements";
 import {
@@ -11,11 +11,11 @@ import {
 	uniqueStepsAtom,
 } from "@/atoms/state";
 import {
-	FolderCard,
 	FOLDER_GRID_CLASS,
+	FolderCard,
 } from "@/components/cucumber/FolderCard";
-import { SectionLabel } from "@/components/shared/SectionLabel";
 import { StatsRow } from "@/components/cucumber/StatsRow";
+import { SectionLabel } from "@/components/shared/SectionLabel";
 import { buildFolderUrl, countFeaturesInFolders } from "@/functions/feature";
 
 const IndexPage = () => {

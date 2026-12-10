@@ -1,5 +1,5 @@
-import { Show } from "solid-js";
 import { FileText, Play } from "@lucide/solid";
+import { Show } from "solid-js";
 import { E2eAttachmentLabel } from "@/components/e2e/E2eAttachmentLabel";
 import { STATUS_COLOR } from "@/constants/report";
 import { formatClock, isImage, isVideo } from "@/functions/e2e";

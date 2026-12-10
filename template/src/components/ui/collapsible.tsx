@@ -1,10 +1,11 @@
 import type { ComponentProps } from "@solidjs/web";
 import {
 	Collapsible as SdkCollapsible,
-	CollapsibleTrigger as SdkCollapsibleTrigger,
 	CollapsiblePanel as SdkCollapsiblePanel,
+	CollapsibleTrigger as SdkCollapsibleTrigger,
 } from "@ui-sdk/solid/collapsible";
 import { omit } from "solid-js";
+
 type CollapsibleProps = Omit<ComponentProps<typeof SdkCollapsible>, "class"> & {
 	class?: string;
 };
@@ -39,4 +40,5 @@ const CollapsibleContent = (props: CollapsibleContentProps) => {
 		</SdkCollapsiblePanel>
 	);
 };
+
 export { Collapsible, CollapsibleContent, CollapsibleTrigger };

@@ -2,10 +2,10 @@ import { describe, expect, test } from "vitest";
 import type { FolderNode } from "@/schemas/data";
 import {
 	openKeysForLocation,
-	resizeRailWidth,
-	resizeSidebarWidth,
 	RAIL_MAX_WIDTH,
 	RAIL_MIN_WIDTH,
+	resizeRailWidth,
+	resizeSidebarWidth,
 	SIDEBAR_MAX_WIDTH,
 	SIDEBAR_MIN_WIDTH,
 } from "./sidebar";

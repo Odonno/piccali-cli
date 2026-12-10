@@ -1,13 +1,13 @@
-import type { JSX } from "@solidjs/web";
+import dialects from "@cucumber/gherkin/dist/gherkin-languages.json";
 
 import {
 	CircleCheck,
-	CircleX,
 	CircleMinus,
+	CircleX,
 	Clapperboard,
 	FlaskConical,
 } from "@lucide/solid";
-import dialects from "@cucumber/gherkin/dist/gherkin-languages.json";
+import type { JSX } from "@solidjs/web";
 import { CONJUNCTION_KEYWORDS } from "@/constants/conjunctionKeywords";
 import type { ReportStatus } from "@/schemas/report";
 

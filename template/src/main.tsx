@@ -1,9 +1,9 @@
+import { render } from "@solidjs/web";
 import {
 	createHashHistory,
 	createRouter,
 	RouterProvider,
 } from "@tanstack/solid-router";
-import { render } from "@solidjs/web";
 import "./index.css";
 import { ThemeProvider } from "@/context/ThemeProvider.tsx";
 import { routeTree } from "./routeTree.gen";

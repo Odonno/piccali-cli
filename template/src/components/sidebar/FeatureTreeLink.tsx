@@ -1,6 +1,6 @@
-import type { JSX } from "@solidjs/web";
 import { ChevronRight, FileText } from "@lucide/solid";
-import { omit, Show, type ComponentProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { type ComponentProps, omit, Show } from "solid-js";
 import {
 	CHEVRON_CLASS,
 	featureRowClass,

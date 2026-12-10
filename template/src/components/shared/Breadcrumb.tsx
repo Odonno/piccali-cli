@@ -1,10 +1,10 @@
 import { createLink } from "@tanstack/solid-router";
 import { type Component, createMemo, For, Show } from "solid-js";
 import {
-	Breadcrumb as BreadcrumbRoot,
 	BreadcrumbItem,
 	BreadcrumbLink,
 	BreadcrumbList,
+	Breadcrumb as BreadcrumbRoot,
 	BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import type { Crumb } from "@/functions/feature";

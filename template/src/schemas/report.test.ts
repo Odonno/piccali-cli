@@ -1,5 +1,5 @@
-import { describe, expect, test } from "vitest";
 import * as v from "valibot";
+import { describe, expect, test } from "vitest";
 import fixture from "./__fixtures__/report.json";
 import { ReportSchema } from "./report";
 

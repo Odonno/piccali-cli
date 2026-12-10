@@ -1,7 +1,7 @@
 import DOMPurify from "dompurify";
 import { marked } from "marked";
-import { MARKDOWN_SCHEMA } from "@/constants/markdownSchema";
 import { createMemo } from "solid-js";
+import { MARKDOWN_SCHEMA } from "@/constants/markdownSchema";
 
 /**
  * The Gherkin parser strips blank lines from description blocks, which causes

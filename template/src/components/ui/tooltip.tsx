@@ -1,14 +1,16 @@
 type TooltipProps = ComponentProps<typeof SdkTooltip>;
+
 import type { ComponentProps } from "@solidjs/web";
 import {
 	Tooltip as SdkTooltip,
-	TooltipTrigger as SdkTooltipTrigger,
-	TooltipContent as SdkTooltipContent,
 	TooltipArrow as SdkTooltipArrow,
+	TooltipContent as SdkTooltipContent,
+	TooltipTrigger as SdkTooltipTrigger,
 } from "@ui-sdk/solid/tooltip";
 import { omit } from "solid-js";
 
 import { cn } from "@/lib/utils";
+
 const Tooltip = (props: TooltipProps) => <SdkTooltip delay={0} {...props} />;
 type TooltipTriggerProps = Omit<
 	ComponentProps<typeof SdkTooltipTrigger>,
@@ -40,4 +42,5 @@ const TooltipContent = (props: TooltipContentProps) => {
 		</SdkTooltipContent>
 	);
 };
+
 export { Tooltip, TooltipContent, TooltipTrigger };

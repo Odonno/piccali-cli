@@ -1,16 +1,16 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import {
-	dynamic,
 	type ComponentProps,
-	type ValidComponent,
+	dynamic,
 	type JSX,
+	type ValidComponent,
 } from "@solidjs/web";
 import {
-	isStatic,
+	type Accessor,
 	createContext,
+	isStatic,
 	omit,
 	useContext,
-	type Accessor,
 } from "solid-js";
 
 import { cn } from "@/lib/utils";

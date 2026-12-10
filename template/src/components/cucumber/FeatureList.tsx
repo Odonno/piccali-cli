@@ -1,6 +1,6 @@
+import { FileText, TriangleAlert } from "@lucide/solid";
 import { Link } from "@tanstack/solid-router";
 import { useSelector } from "@tanstack/solid-store";
-import { FileText, TriangleAlert } from "@lucide/solid";
 import { type Component, createMemo, For, Show } from "solid-js";
 import { warningScenariosAtom } from "@/atoms/scenarioImprovements";
 import { foldersAtom } from "@/atoms/state";

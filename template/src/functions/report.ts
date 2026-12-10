@@ -1,3 +1,5 @@
+import { exampleChips, resolveExampleVars } from "@/functions/examples";
+import type { Feature, FolderNode, Scenario } from "@/schemas/data";
 import type {
 	ReportCounts,
 	ReportError,
@@ -7,8 +9,6 @@ import type {
 	ReportStatus,
 	ReportStep,
 } from "@/schemas/report";
-import { exampleChips, resolveExampleVars } from "@/functions/examples";
-import type { Feature, FolderNode, Scenario } from "@/schemas/data";
 import type { FeaturePath } from "@/types/navigation";
 
 export const STATUS_ORDER: Record<ReportStatus, number> = {

@@ -1,14 +1,14 @@
 import { CircleDashed } from "@lucide/solid";
 import { Dynamic } from "@solidjs/web";
 import { For, Show } from "solid-js";
-import { cn } from "@/lib/utils";
-import { MarkdownContent } from "@/components/shared/MarkdownContent";
-import { ReportErrorPanel } from "@/components/report/ReportErrorPanel";
 import { StepTable } from "@/components/cucumber/StepTable";
 import { StepTextWithVars } from "@/components/cucumber/StepTextWithVars";
+import { ReportErrorPanel } from "@/components/report/ReportErrorPanel";
+import { MarkdownContent } from "@/components/shared/MarkdownContent";
 import { CONJUNCTION_KEYWORDS } from "@/constants/conjunctionKeywords";
 import { STATUS_COLOR, STATUS_ICON } from "@/constants/report";
 import { PRIMARY_STEP_TYPES } from "@/constants/steps";
+import { cn } from "@/lib/utils";
 import type { Step } from "@/schemas/data";
 import type { ReportError, ReportStatus } from "@/schemas/report";
 

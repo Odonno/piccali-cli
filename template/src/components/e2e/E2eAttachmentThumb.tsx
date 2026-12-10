@@ -1,5 +1,5 @@
-import { Show } from "solid-js";
 import { FileText, Play } from "@lucide/solid";
+import { Show } from "solid-js";
 import { STATUS_COLOR } from "@/constants/report";
 import { isImage, isVideo } from "@/functions/e2e";
 import { cn } from "@/lib/utils";
