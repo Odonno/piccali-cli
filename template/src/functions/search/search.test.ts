@@ -34,6 +34,13 @@ const { folders } = v.parse(DataSchema, {
 						scenario("Successful login", "a registered user"),
 						scenario("Failed login", "an error is shown", {
 							tags: [{ name: "wip" }],
+							examples: [
+								{
+									keyword: "Examples",
+									tags: [{ name: "slow" }],
+									table: { header: ["attempt"], rows: [["1"]] },
+								},
+							],
 						}),
 					],
 					rules: [
@@ -108,5 +115,26 @@ describe("searchData", () => {
 				"feature",
 			),
 		).toHaveLength(50);
+	});
+});
+
+describe("buildSearchDocuments", () => {
+	test("rows that belong to a scenario carry its 0-based index; feature, rule and feature-tag rows carry none", () => {
+		const docs = buildSearchDocuments(folders);
+		const indexes = (kind: string, label: string) =>
+			docs
+				.filter((d) => d.kind === kind && d.label === label)
+				.map((d) => d.scenarioIndex);
+		// Second scenario of "Login": its step, its tag and its Examples tag follow it.
+		expect(indexes("scenario", "Failed login")).toEqual([1]);
+		expect(indexes("step", "Given an error is shown")).toEqual([1]);
+		expect(indexes("tag", "Failed login")).toEqual([1, 1]);
+		// First scenario of the rule "Password policy".
+		expect(indexes("scenario", "Login with expired password")).toEqual([0]);
+		expect(indexes("step", "Given the user resets it")).toEqual([0]);
+		// Feature, rule and feature-tag rows land on the page only.
+		expect(indexes("feature", "Login")).toEqual([undefined]);
+		expect(indexes("rule", "Password policy")).toEqual([undefined]);
+		expect(indexes("tag", "Login")).toEqual([undefined]);
 	});
 });

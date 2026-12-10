@@ -7,8 +7,9 @@ import {
 	searchIndexAtom,
 	searchIsOpenAtom,
 	searchQueryAtom,
+	searchSelectionAtom,
 } from "@/atoms/search";
-import { foldersAtom } from "@/atoms/state";
+import { foldersAtom, reportFeaturesAtom } from "@/atoms/state";
 import { SearchInput } from "@/components/search/SearchInput";
 import { SearchResultsPanel } from "@/components/search/SearchResultsPanel";
 import {
@@ -16,15 +17,17 @@ import {
 	buildRuleUrl,
 	resolveFeature,
 } from "@/functions/feature";
+import { reportScenarioIndex } from "@/functions/report";
 import { searchData } from "@/functions/search/search";
-import type { SelectedFeature } from "@/types/navigation";
 import type { SearchResult } from "@/types/search";
 
 export const SearchBar: Component = () => {
 	const [query, setQuery] = useAtom(searchQueryAtom);
 	const [isOpen, setIsOpen] = useAtom(searchIsOpenAtom);
 	const [activeIndex, setActiveIndex] = useAtom(searchActiveIndexAtom);
+	const [, bumpSelection] = useAtom(searchSelectionAtom);
 	const folders = useSelector(foldersAtom);
+	const reportFeatures = useSelector(reportFeaturesAtom);
 	const navigate = useNavigate();
 	const location = useRouterState({ select: (s) => s.location.pathname });
 	const base = () =>
@@ -55,27 +58,39 @@ export const SearchBar: Component = () => {
 		{ preventDefault: true },
 	);
 
-	const handleSelectResult = (selection: SelectedFeature) => {
+	/** Scenario rows land on their card: `?scenario=N` (1-based) on the docs page, `#scenario-N` on the report page. */
+	const handleSelectResult = ({ selection, scenarioIndex }: SearchResult) => {
 		const feature = resolveFeature(
 			folders(),
 			selection.path.folderPath,
 			selection.path.featureIndex,
 		);
 		if (!feature) return;
-		if (selection.type === "rule") {
-			const rule = feature.rules?.[selection.ruleIndex];
-			if (rule) {
-				navigate({
-					to: buildRuleUrl(folders(), selection.path, feature, rule, base()),
-				});
-				return;
-			}
+		const rule =
+			selection.type === "rule"
+				? feature.rules?.[selection.ruleIndex]
+				: undefined;
+		const to = rule
+			? buildRuleUrl(folders(), selection.path, feature, rule, base())
+			: buildFeatureUrl(folders(), selection.path, base());
+		if (scenarioIndex === undefined) {
+			navigate({ to });
+			return;
 		}
-		navigate({ to: buildFeatureUrl(folders(), selection.path, base()) });
+		if (base() !== "/report/features") {
+			navigate({ to, search: { scenario: scenarioIndex + 1 } });
+			return;
+		}
+		const scenario = (rule ?? feature).scenarios?.[scenarioIndex];
+		const report = reportFeatures().find((f) => f.name === feature.name);
+		const index =
+			scenario && report && reportScenarioIndex(report, scenario, rule?.name);
+		navigate(index === undefined ? { to } : { to, hash: `scenario-${index}` });
 	};
 
 	const handleSelect = (result: SearchResult) => {
-		handleSelectResult(result.selection);
+		handleSelectResult(result);
+		bumpSelection((n) => n + 1);
 		setIsOpen(false);
 		setQuery("");
 		inputRef?.blur();

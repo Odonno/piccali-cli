@@ -126,6 +126,25 @@ export const matchBlock = (
 	);
 };
 
+/**
+ * Reverse of `matchBlock`: the index in the report's scenario list of the data.json block with
+ * the same rule scope, keyword (any case) and name; undefined when the report lacks it. Names
+ * may repeat, so the first match wins.
+ */
+export const reportScenarioIndex = (
+	report: Pick<ReportFeature, "scenarios">,
+	scenario: Pick<Scenario, "name" | "keyword">,
+	ruleName?: string,
+): number | undefined => {
+	const index = report.scenarios.findIndex(
+		(s) =>
+			s.name === scenario.name &&
+			s.rule === ruleName &&
+			s.keyword.trim().toLowerCase() === scenario.keyword.trim().toLowerCase(),
+	);
+	return index === -1 ? undefined : index;
+};
+
 /** Sum of the durations the report gives; undefined when none ran (every step skipped). */
 export const sumDuration = (scenarios: ReportScenario[]) => {
 	const ran = scenarios.filter((s) => s.durationMs !== undefined);

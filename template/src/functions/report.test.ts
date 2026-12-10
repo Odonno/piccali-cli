@@ -11,6 +11,7 @@ import {
 	isOutline,
 	joinReportFeatures,
 	plural,
+	reportScenarioIndex,
 	rowsOf,
 	statusSegments,
 } from "./report";
@@ -183,5 +184,33 @@ describe("joinReportFeatures", () => {
 		expect(joined[0].path).toEqual({ folderPath: [0, 0], featureIndex: 0 });
 		expect(joined[1].path).toEqual({ folderPath: [0, 1], featureIndex: 1 });
 		expect(joined[2].path).toBeUndefined();
+	});
+});
+
+describe("reportScenarioIndex", () => {
+	const report = {
+		scenarios: [
+			scenario({ name: "A", keyword: "Scenario" }),
+			scenario({ name: "A", keyword: "Scenario", rule: "R" }),
+			scenario({ name: "B", keyword: "Scénario" }),
+		],
+	};
+
+	test("joins a data scenario by rule scope, keyword (any case) and name; first match wins", () => {
+		expect(
+			reportScenarioIndex(report, { name: "A", keyword: "Scenario" }),
+		).toBe(0);
+		expect(
+			reportScenarioIndex(report, { name: "A", keyword: "Scenario" }, "R"),
+		).toBe(1);
+		expect(
+			reportScenarioIndex(report, { name: "B", keyword: "scénario" }),
+		).toBe(2);
+	});
+
+	test("undefined when the report lacks the scenario", () => {
+		expect(
+			reportScenarioIndex(report, { name: "C", keyword: "Scenario" }),
+		).toBeUndefined();
 	});
 });

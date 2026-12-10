@@ -28,37 +28,51 @@ const inside = (scope: Scope, label: string): Scope => ({
 const joinText = (parts: Array<string | undefined>): string =>
 	parts.filter(Boolean).join("\n");
 
-const tagDocs = (scope: Scope, label: string, tags: Tag[] = []): Draft[] =>
+/** `scenarioIndex`: the 0-based position of the scenario these tags sit on, when they do. */
+const tagDocs = (
+	scope: Scope,
+	label: string,
+	tags: Tag[] = [],
+	scenarioIndex?: number,
+): Draft[] =>
 	tags.map((matchedTag) =>
-		doc("tag", scope, { label, text: matchedTag.name, matchedTag }),
+		doc("tag", scope, {
+			label,
+			text: matchedTag.name,
+			matchedTag,
+			scenarioIndex,
+		}),
 	);
 
 const stepDocs = (
 	scope: Scope,
 	scenarioName: string,
 	steps: Step[] = [],
+	scenarioIndex?: number,
 ): Draft[] =>
 	steps.map((step) =>
 		doc("step", scope, {
 			label: `${step.keyword.trim()} ${step.text}`,
 			text: step.text,
 			scenarioName,
+			scenarioIndex,
 		}),
 	);
 
 const scenarioDocs = (scope: Scope, scenarios: Scenario[] = []): Draft[] =>
-	scenarios.flatMap((scenario) => {
+	scenarios.flatMap((scenario, scenarioIndex) => {
 		const label = scenario.name || scenario.keyword;
 		return [
 			doc("scenario", scope, {
 				label,
 				text: joinText([label, scenario.description]),
+				scenarioIndex,
 			}),
-			...tagDocs(scope, label, scenario.tags),
+			...tagDocs(scope, label, scenario.tags, scenarioIndex),
 			...(scenario.examples ?? []).flatMap((examples) =>
-				tagDocs(scope, label, examples.tags),
+				tagDocs(scope, label, examples.tags, scenarioIndex),
 			),
-			...stepDocs(scope, label, scenario.steps),
+			...stepDocs(scope, label, scenario.steps, scenarioIndex),
 		];
 	});
 

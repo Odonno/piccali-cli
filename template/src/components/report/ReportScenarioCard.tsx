@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronRight } from "@lucide/solid";
 import { Dynamic } from "@solidjs/web";
-import { createSignal, Show } from "solid-js";
+import { createEffect, createSignal, Show } from "solid-js";
 import { ReportScenarioRows } from "@/components/report/ReportScenarioRows";
 import { ReportStatusChip } from "@/components/report/ReportStatusChip";
 import {
@@ -9,6 +9,7 @@ import {
 	STATUS_ICON,
 } from "@/constants/report";
 import { formatDuration } from "@/functions/report";
+import { cn } from "@/lib/utils";
 import type { Scenario } from "@/schemas/data";
 import type { ReportScenario } from "@/schemas/report";
 
@@ -18,13 +19,20 @@ type Props = {
 	dataScenario?: Scenario;
 	/** 0-based position in the feature's scenario list; the card's anchor id. */
 	index: number;
-	/** True to start expanded (deep-linked from the overview). */
-	initiallyOpen?: boolean;
+	/** Deep-linked through `#scenario-N` (search, overview): highlighted, expanded and scrolled into view by the router. */
+	active?: boolean;
 };
 
 export const ReportScenarioCard = (props: Props) => {
 	const [collapsed, setCollapsed] = createSignal(
-		!(props.initiallyOpen || props.scenario.status !== "passed"),
+		!(props.active || props.scenario.status !== "passed"),
+	);
+	// A card that becomes the deep-linked one opens, like the docs page's selected scenario.
+	createEffect(
+		() => props.active,
+		(active) => {
+			if (active) setCollapsed(false);
+		},
 	);
 	const s = () => props.scenario;
 	const title = () => s().name || s().keyword;
@@ -33,7 +41,10 @@ export const ReportScenarioCard = (props: Props) => {
 	return (
 		<div
 			id={`scenario-${props.index}`}
-			class="scroll-mt-4 flex flex-col gap-3 border bg-card p-4.5"
+			class={cn(
+				"scroll-mt-4 flex flex-col gap-3 border bg-card p-4.5",
+				props.active && "ring-2 ring-primary",
+			)}
 			style={STATUS_CARD_STYLE[s().status]}
 		>
 			<div class="flex w-full items-center gap-2.5">

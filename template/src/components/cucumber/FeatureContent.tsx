@@ -1,5 +1,13 @@
 import { BookOpen } from "@lucide/solid";
-import { type Component, createMemo, createSignal, Show } from "solid-js";
+import { useSelector } from "@tanstack/solid-store";
+import {
+	type Component,
+	createEffect,
+	createMemo,
+	createSignal,
+	Show,
+} from "solid-js";
+import { searchSelectionAtom } from "@/atoms/search";
 import { FeatureHeader } from "@/components/cucumber/FeatureHeader";
 import { FeatureRail } from "@/components/cucumber/FeatureRail";
 import { RulesList } from "@/components/cucumber/RulesList";
@@ -32,6 +40,23 @@ export const FeatureContent: Component<FeatureContentProps> = (props) => {
 	// Collapsed scenario indexes; everything starts expanded and nothing is persisted.
 	const [collapsed, setCollapsed] = createSignal<ReadonlySet<number>>(
 		new Set(),
+	);
+	// A scenario selected through the URL opens and comes into view — on arrival and when the
+	// search selects it again while it is already active (same URL, so the counter carries it).
+	const searchSelection = useSelector(searchSelectionAtom);
+	createEffect(
+		() => [props.activeScenario(), searchSelection()] as const,
+		([index]) => {
+			if (index === undefined) return;
+			setCollapsed((current) => {
+				const next = new Set(current);
+				next.delete(index - 1);
+				return next;
+			});
+			document
+				.getElementById(`scenario-${index}`)
+				?.scrollIntoView({ block: "start" });
+		},
 	);
 
 	// Feature with rules and no rule selected: show rules list

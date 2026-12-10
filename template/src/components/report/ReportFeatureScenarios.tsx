@@ -1,4 +1,5 @@
 import { ListChecks } from "@lucide/solid";
+import { useRouterState } from "@tanstack/solid-router";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { ReportScenarioCard } from "@/components/report/ReportScenarioCard";
 import { SectionHeader } from "@/components/shared/SectionHeader";
@@ -39,10 +40,12 @@ export const ReportFeatureScenarios = (props: Props) => {
 			cards: cards().filter((c) => c.scenario.rule === rule),
 		}));
 	});
-	const hashIndex = () => {
-		const match = location.hash.match(/^#scenario-(\d+)$/);
+	// `#scenario-N` (0-based) deep-links a card: highlighted, expanded and never folded behind the limit.
+	const hash = useRouterState({ select: (s) => s.location.hash });
+	const hashIndex = createMemo(() => {
+		const match = hash().match(/^scenario-(\d+)$/);
 		return match ? Number(match[1]) : undefined;
-	};
+	});
 	const isLimited = (index: number) =>
 		!showAll() && index >= SCENARIO_LIMIT && hashIndex() !== index;
 	const hiddenCount = createMemo(() =>
@@ -70,7 +73,7 @@ export const ReportFeatureScenarios = (props: Props) => {
 											scenario={card.scenario}
 											dataScenario={card.dataScenario}
 											index={card.index}
-											initiallyOpen={hashIndex() === card.index}
+											active={hashIndex() === card.index}
 										/>
 									</Show>
 								)}

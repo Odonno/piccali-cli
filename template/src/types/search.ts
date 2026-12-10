@@ -13,6 +13,8 @@ export type SearchResult = {
 	selection: SelectedFeature;
 	/** Scenario name — present when kind is "step" */
 	scenarioName?: string;
+	/** 0-based position of the row's scenario in its feature's or rule's `scenarios`; present on scenario, step and scenario-level tag rows, which land on that scenario */
+	scenarioIndex?: number;
 	/** The exact matched text fragment to highlight */
 	matchText: string;
 	/** Matched tag — present when kind is "tag" */
