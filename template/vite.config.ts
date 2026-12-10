@@ -55,6 +55,16 @@ export default defineConfig({
 						{ name: "Icon", test: /Icons\.tsx|@lucide\/solid/ },
 						// ui-sdk core+solid into its own chunk: stays cached when app code changes
 						{ name: "UiSdk", test: /@ui-sdk\// },
+						{ name: "MiniSearch", test: /node_modules\/minisearch\// },
+						// pin the core packages too: they only land here while nothing in src/ imports them directly
+						{
+							name: "TanStackRouter",
+							test: /node_modules\/@tanstack\/(solid-router|router-core|history)\//,
+						},
+						{
+							name: "TanStackHotkeys",
+							test: /node_modules\/@tanstack\/(solid-hotkeys|hotkeys)\//,
+						},
 					],
 				},
 			},
