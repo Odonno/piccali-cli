@@ -33156,7 +33156,7 @@
               "fill": "$text-secondary",
               "textGrowth": "fixed-width",
               "width": "fill_container",
-              "content": "Odonno/piccali-cli",
+              "content": "Odonno/piccali",
               "fontFamily": "$font-body",
               "fontSize": 12,
               "fontWeight": "normal"

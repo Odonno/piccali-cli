@@ -4,7 +4,7 @@ version = "0.1.0"
 schema_version = 1
 authors = ["David Bottiau"]
 description = "Gherkin (.feature) support for Zed: syntax highlighting, plus check warnings and format-on-save powered by the piccali-cli language server."
-repository = "https://github.com/Odonno/piccali-cli"
+repository = "https://github.com/Odonno/piccali"
 
 [grammars.gherkin]
 repository = "https://github.com/binhtddev/tree-sitter-gherkin"

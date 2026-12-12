@@ -100,12 +100,12 @@ describe("AppSidebar", () => {
 		setMetadata("0.15.0");
 		renderSidebar();
 
-		const [link] = await screen.findAllByRole("link", { name: /piccali-cli/ });
-		expect(link.getAttribute("href")).toBe(
-			"https://github.com/Odonno/piccali-cli",
-		);
+		const [link] = await screen.findAllByRole("link", {
+			name: /Odonno\/piccali/,
+		});
+		expect(link.getAttribute("href")).toBe("https://github.com/Odonno/piccali");
 		expect(link.getAttribute("target")).toBe("_blank");
-		expect(link.textContent).toContain("Odonno/piccali-cli");
+		expect(link.textContent).toContain("Odonno/piccali");
 		expect(link.textContent).toContain("v0.15.0");
 	});
 
@@ -184,6 +184,6 @@ describe("AppSidebar", () => {
 
 		// The sidebar itself rendered (desktop + mobile copies); only the branding footer is missing.
 		expect(screen.getAllByText("Features").length).toBeGreaterThan(0);
-		expect(screen.queryByRole("link", { name: /piccali-cli/ })).toBeNull();
+		expect(screen.queryByRole("link", { name: /Odonno\/piccali/ })).toBeNull();
 	});
 });

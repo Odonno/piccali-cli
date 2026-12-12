@@ -1,4 +1,4 @@
-# AGENTS.md — piccali-cli
+# AGENTS.md — piccali
 
 ## Project Summary
 
@@ -15,7 +15,7 @@ Embed Solid/Vite viewer, serve via built-in HTTP server.
 ## Repo Layout
 
 ```text
-piccali-cli/
+piccali/
 ├── src/
 │   ├── main.rs
 │   ├── cli.rs

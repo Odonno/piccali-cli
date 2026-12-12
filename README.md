@@ -1,20 +1,20 @@
 <div align="center">
-  <img src="images/logo.svg" alt="piccali-cli logo" width="64" />
+  <img src="images/logo.svg" alt="Piccali logo" width="64" />
 
-# piccali-cli
+# Piccali
 
 </div>
 
-[![CI](https://img.shields.io/github/actions/workflow/status/Odonno/piccali-cli/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Odonno/piccali-cli/actions)
+[![CI](https://img.shields.io/github/actions/workflow/status/Odonno/piccali/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Odonno/piccali/actions)
 [![crates.io](https://img.shields.io/crates/v/piccali-cli?style=flat-square)](https://crates.io/crates/piccali-cli)
 [![Rust](https://img.shields.io/badge/rust-2024_edition-orange?style=flat-square&logo=rust)](https://www.rust-lang.org/)
 [![Solid](https://img.shields.io/badge/solid-2-2C4F7C?style=flat-square&logo=solid&logoColor=white)](https://solidjs.com/)
 [![TanStack Router](https://img.shields.io/badge/TanStack_Router-v1-FF4154?style=flat-square)](https://tanstack.com/router)
 [![Biome](https://img.shields.io/badge/biome-2-60A5FA?style=flat-square&logo=biome&logoColor=white)](https://biomejs.dev/)
 [![Gherkin](https://img.shields.io/badge/gherkin-.feature-23D96C?style=flat-square)](https://cucumber.io/docs/gherkin/)
-[![License](https://img.shields.io/github/license/Odonno/piccali-cli?style=flat-square)](./LICENSE)
+[![License](https://img.shields.io/github/license/Odonno/piccali?style=flat-square)](./LICENSE)
 
-**piccali-cli** turns your Gherkin `.feature` files into living documentation — either as a static JSON/HTML artifact or as a locally-served interactive viewer you can open in any browser.
+**Piccali** turns your Gherkin `.feature` files into living documentation — either as a static JSON/HTML artifact or as a locally-served interactive viewer you can open in any browser.
 
 **Live demo here** — <https://piccali-cli.vercel.app/>
 
@@ -80,8 +80,8 @@ cargo install piccali-cli
 **Build from source:**
 
 ```bash
-git clone https://github.com/Odonno/piccali-cli
-cd piccali-cli
+git clone https://github.com/Odonno/piccali
+cd piccali
 cd template
 bun install
 bun run build:spa

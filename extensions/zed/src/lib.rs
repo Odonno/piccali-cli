@@ -9,7 +9,7 @@
 use zed_extension_api::{self as zed, LanguageServerId, Result, settings::LspSettings};
 
 const BINARY_NAME: &str = "piccali-cli";
-const GITHUB_REPO: &str = "Odonno/piccali-cli";
+const GITHUB_REPO: &str = "Odonno/piccali";
 const LSP_NAME: &str = "piccali";
 
 struct PiccaliExtension {

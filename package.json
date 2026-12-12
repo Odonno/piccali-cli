@@ -1,5 +1,5 @@
 {
-  "name": "piccali-cli",
+  "name": "piccali",
   "scripts": {
     "build": "bun run scripts/demo.ts",
     "build:template": "cd template && bun run turbo -- build",

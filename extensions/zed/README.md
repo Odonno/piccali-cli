@@ -1,6 +1,6 @@
 # zed-piccali
 
-[Piccali](https://github.com/Odonno/piccali-cli) support for [Zed](https://zed.dev): Gherkin (`.feature`) syntax highlighting, lint warnings, and format-on-save.
+[Piccali](https://github.com/Odonno/piccali) support for [Zed](https://zed.dev): Gherkin (`.feature`) syntax highlighting, lint warnings, and format-on-save.
 
 Published in the Zed extension registry as **`piccali`**.
 
@@ -34,7 +34,7 @@ The extension launches `piccali-cli lsp` and finds the binary in this order:
    ```
 
 2. An existing install on your `PATH` (`piccali-cli` or `piccali` — mise/cargo/npm installs are picked up automatically).
-3. Otherwise it downloads the latest release from [piccali-cli releases](https://github.com/Odonno/piccali-cli/releases) and caches it inside the extension's data directory.
+3. Otherwise it downloads the latest release from [Piccali releases](https://github.com/Odonno/piccali/releases) and caches it inside the extension's data directory.
 
 Requires a piccali-cli version that ships the `lsp` subcommand.
 
