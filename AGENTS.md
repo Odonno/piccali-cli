@@ -10,6 +10,7 @@ Embed Solid/Vite viewer, serve via built-in HTTP server.
 - Gherkin samples: `features/`
 - Example Vitest project: `examples/vitest/` — runs some of those features with `@amiceli/vitest-cucumber` and produces the Vitest JSON report the viewer's Test report feature is built against
 - Example Playwright project: `examples/playwright/` — runs other features with `playwright-bdd` against a tiny fake app and produces the Playwright JSON report (with screenshot and video attachments) the viewer's E2E report feature is built against
+- Zed editor extension: `extensions/zed/` — standalone Rust WASM (`wasm32-wasip2`) crate + Gherkin grammar queries (`extension.toml`, `languages/Gherkin/`)
 
 ## Repo Layout
 
@@ -39,6 +40,13 @@ piccali-cli/
 │       ├── scripts/
 │       ├── src/steps/
 │       └── playwright.config.ts
+├── extensions/
+│   └── zed/
+│       ├── extension.toml
+│       ├── Cargo.toml
+│       ├── LICENSE
+│       ├── languages/Gherkin/
+│       └── src/lib.rs
 └── template/
     ├── package.json
     ├── biome.json
@@ -119,6 +127,16 @@ Snapshots stored in `tests/snapshots/`. Commit updated `.snap` files when behavi
 - Lint: `bun run lint`
 - Format check: `bun run format`
 - Same rule for the root `features/`: referenced by absolute path, never edited. The red comes from a deliberate bug in `app/`, the skip from `@skip` on the example's own `features/DealerSearch.feature`. Report shape and library quirks: `examples/playwright/README.md`
+
+### Zed extension (run from `extensions/zed/`)
+
+Standalone Rust crate (not part of a root Cargo workspace), targeting `wasm32-wasip2`.
+
+- Build: `cargo build --target wasm32-wasip2`
+- Lint: `cargo clippy --target wasm32-wasip2 -- -D warnings`
+- Format check: `cargo fmt --check`
+- Dev install in Zed: command palette → `zed: install dev extension` → select `extensions/zed` (requires rustup).
+- Keep `extensions/zed/LICENSE` present — Zed's registry CI checks for a license inside the `path` directory, not the repo root.
 
 ## Code Style Guidelines
 
@@ -231,3 +249,7 @@ Snapshots stored in `tests/snapshots/`. Commit updated `.snap` files when behavi
   - `bun run lint`
   - `bun run format`
   - `bun run report`
+- the `extensions/zed` verification gates should succeed (when `extensions/zed/` changes)
+  - `cargo fmt --check`
+  - `cargo clippy --target wasm32-wasip2 -- -D warnings`
+  - `cargo build --target wasm32-wasip2`

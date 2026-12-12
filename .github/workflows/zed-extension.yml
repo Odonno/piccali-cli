@@ -1,0 +1,42 @@
+name: Zed Extension
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "extensions/zed/**"
+      - ".github/workflows/zed-extension.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "extensions/zed/**"
+      - ".github/workflows/zed-extension.yml"
+
+jobs:
+  zed-extension:
+    name: Zed Extension
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: extensions/zed
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip2
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: extensions/zed
+
+      - name: Format check
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --target wasm32-wasip2 -- -D warnings
+
+      - name: Build
+        run: cargo build --target wasm32-wasip2
